@@ -88,7 +88,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
                     ApplyNativeState(value.TryGetProperty("data", out var data) ? data : value); break;
                 case "markerMapToolsDismissRequested":
                     if (Text(value, "profileId") == profile && Number(value, "sessionId") == sessionId)
-                        await CloseAsync("已返回路线规划", true);
+                        await CloseAsync("ルート計画に戻りました", true);
                     break;
             }
         }
@@ -105,11 +105,11 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
     private string appliedFilterSignature = "";
     private void SynchronizeRouteFilter(RoutePlanningState value)
     {
-        if(filterProfile.Length>0&&filterProfile!=value.ProfileId){EndRouteFilterLoan("档案已变化，恢复点位筛选");appliedFilterSignature="";}
+        if(filterProfile.Length>0&&filterProfile!=value.ProfileId){EndRouteFilterLoan("プロフィールが変わったため、地点フィルターを復元しました");appliedFilterSignature="";}
         filterProfile=value.ProfileId;
         var active=value.Active;
         if(active is null||value.NavigationStatus=="finished"){
-            EndRouteFilterLoan("路线导航已结束，恢复了导航前的点位筛选");appliedFilterSignature="";return;
+            EndRouteFilterLoan("ルート案内が終了し、案内前の地点フィルターに戻しました");appliedFilterSignature="";return;
         }
         if(value.NavigationStatus=="paused")return;
         var kinds=active.FilterByRoute?active.Stops.Where(p=>p.StopKind!="free"&&!string.IsNullOrWhiteSpace(p.NameId)).Select(p=>p.NameId).Distinct().ToArray():[];
@@ -135,11 +135,11 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             window.RenderRoutes(core.RoutePlanning, RouteFilterActive, FilteredRouteName, FilteredKindCount);
         }
         if (e.PropertyName == nameof(CoreHostService.IsConnected) && !core.IsConnected)
-            _ = CloseAsync("核心连接已断开", true);
+            _ = CloseAsync("コア接続が切断されました", true);
     }
     private void OnFilterChanged(object? sender, FilterSelectionChange args)
     {
-        if (window?.CanvasTool != "pan" && window is not null) _ = CancelCanvasAsync("筛选已变化，本次未提交选区已取消");
+        if (window?.CanvasTool != "pan" && window is not null) _ = CancelCanvasAsync("フィルターが変わったため、未送信の選択範囲をキャンセルしました");
         geometryDirty = true;
     }
 
@@ -197,13 +197,13 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             { await UnregisterAsync(registered); return; }
             sessionId = registered;
             if (!identity.IsCurrent || GetForegroundWindow() != game)
-            { await CloseAsync("打开期间焦点已变化", false); return; }
-            if (sessionId == 0) throw new InvalidOperationException("工具台窗口登记失败");
+            { await CloseAsync("開いている間にフォーカスが変更されました", false); return; }
+            if (sessionId == 0) throw new InvalidOperationException("ツール台ウィンドウの登録に失敗しました");
             // Register the real occlusion rectangle before any activation/animation.
             await UpdateAsync(interactive: false);
             var activated = await GamepadWindowActivation.TryActivateAsync(created, game, cancellation.Token);
             core.ReportGamepadDiagnostic("map-tools-open", activated.ToString());
-            if (!activated.Success) throw new InvalidOperationException("工具台未取得焦点：" + activated.Reason);
+            if (!activated.Success) throw new InvalidOperationException("ツールパネルがフォーカスを取得できませんでした：" + activated.Reason);
             await created.AnimateAsync(true, cancellation.Token);
             created.RenderRoute(core.RoutePlanning);
             // Reopening on the route list needs its rows: the window restores the page, so the data
@@ -222,7 +222,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
         {
             core.ReportGamepadDiagnostic("map-tools-open-failed", e.Message);
             if (operation == generation)
-            { Report("地图工具未打开：" + e.Message); await CloseAsync("打开工具台失败", true); }
+            { Report("マップツールが開いていません：" + e.Message); await CloseAsync("ツールパネルを開けませんでした", true); }
         }
         finally
         {
@@ -240,10 +240,10 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
         // The coordinator owns the lease and cancels its own request on timeout.
         // Do not retire the source while a delayed activation still depends on it.
         if (handoff) return;
-        if (!gameIdentity.IsCurrent) { await CloseAsync("游戏窗口已变化", false); return; }
-        if (!OwnsForeground()) { await CloseAsync("工具台已失去焦点", false); return; }
+        if (!gameIdentity.IsCurrent) { await CloseAsync("ゲームウィンドウが変化しました", false); return; }
+        if (!OwnsForeground()) { await CloseAsync("ツールパネルがフォーカスを失いました", false); return; }
         if (!core.IsConnected || core.Status.CoreState is not ("running" or "recovering"))
-        { await CloseAsync("游戏叠加已停止", true); return; }
+        { await CloseAsync("ゲームオーバーレイを停止しました", true); return; }
         if (commandBusy) return;
         window.LayoutForGame();
         long now = Environment.TickCount64;
@@ -254,12 +254,12 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
         {
             await UpdateAsync(!commandBusy && !returnFailed);
             if (operation == generation && window is not null && canvasControllerOwned && now - lastSampleAt > 300 && window.CanvasTool != "pan" && lastSampleAt != 0)
-                await CancelCanvasAsync("手柄输入中断，未提交选区已取消");
+                await CancelCanvasAsync("コントローラー入力が中断しました。未確定の選択範囲をキャンセルしました");
         }
         catch (Exception e)
         {
             core.ReportGamepadDiagnostic("map-tools-update-failed", e.Message);
-            if (operation == generation && window is not null && !handoff) await CloseAsync("工具台连接已中断", true);
+            if (operation == generation && window is not null && !handoff) await CloseAsync("ツールパネルの接続が切断されました", true);
         }
         finally { if (operation == generation) querying = false; }
     }
@@ -325,7 +325,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             navigation.Reset(); samples.Clear();
             bool cancel = controllerConnected && canvasControllerOwned;
             controllerConnected = canvasControllerOwned = false; lastSampleAt = 0;
-            if (cancel && window.CanvasTool != "pan") _ = CancelCanvasAsync("手柄已断开，可继续使用鼠标操作工具台");
+            if (cancel && window.CanvasTool != "pan") _ = CancelCanvasAsync("コントローラーが切断されました。マウスでツールパネルを操作し続けられます");
             return;
         }
         controllerConnected = true;
@@ -342,12 +342,12 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             return;
         }
         if (canvasControllerOwned && lastSampleAt != 0 && now - lastSampleAt > 250)
-        { _ = CancelCanvasAsync("手柄输入中断，未提交选区已取消"); return; }
+        { _ = CancelCanvasAsync("コントローラー入力が中断しました。未確定の選択範囲をキャンセルしました"); return; }
         if (sample.Buttons != GamepadButtons.None || !sample.AxesNeutral) canvasControllerOwned = true;
         bool edge = sample.Buttons != previous.Buttons || Other(sample) != Other(previous);
         if (!edge && now - lastSampleAt < 16) return;
         if (samples.Count >= 24 || samples.First is { } oldest && now - oldest.Value.At >= 180)
-        { _ = CancelCanvasAsync("手柄输入延迟，未提交选区已取消"); return; }
+        { _ = CancelCanvasAsync("コントローラー入力が遅延したため、未確定の選択範囲をキャンセルしました"); return; }
         if (!edge && samples.Last is { } last && last.Value.Sample.Buttons == sample.Buttons && Other(last.Value.Sample) == Other(sample))
             last.Value = (sample, now);
         else samples.AddLast((sample, now));
@@ -366,7 +366,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             while (operation == generation && samples.First is { } first && window?.CanvasTool != "pan")
             {
                 var (sample, at) = first.Value; samples.RemoveFirst();
-                if (!OwnsForeground() || Environment.TickCount64 - at >= 180) { await CancelCanvasAsync("输入已过期，选区未提交"); break; }
+                if (!OwnsForeground() || Environment.TickCount64 - at >= 180) { await CancelCanvasAsync("入力の有効期限が切れたため、選択範囲は送信されませんでした"); break; }
                 await transport.WaitAsync();
                 try
                 {
@@ -383,7 +383,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             }
         }
         catch (Exception e)
-        { core.ReportGamepadDiagnostic("map-tools-input-failed", e.Message); if (operation == generation) await CancelCanvasAsync("手柄绘制已取消"); }
+        { core.ReportGamepadDiagnostic("map-tools-input-failed", e.Message); if (operation == generation) await CancelCanvasAsync("コントローラー描画をキャンセルしました"); }
         finally { if (operation == generation) sending = false; }
     }
 
@@ -405,20 +405,20 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
         catch (Exception e)
         {
             core.ReportGamepadDiagnostic("map-tools-action-failed", $"{action}: {e.Message}");
-            if (operation == generation && window is not null) Report("操作未完成，请重试：" + e.Message);
+            if (operation == generation && window is not null) Report("操作が完了しませんでした。再試行してください：" + e.Message);
         }
     }
 
     private async Task RunCommandAsync(string action)
     {
         if (window is null || opening || closing || handoff || commandBusy || !OwnsForeground()) return;
-        if (returnFailed || action == "close") { await CloseAsync("已返回游戏", true); return; }
+        if (returnFailed || action == "close") { await CloseAsync("ゲームに戻りました", true); return; }
         if (action == "back")
         {
             core.ReportGamepadDiagnostic("map-tools-back", $"page={window.Page} canvas={window.CanvasTool} foreground={GetForegroundWindow()}");
-            if (window.CanvasTool != "pan") await CancelCanvasAsync("已取消绘制，保留已确认选点");
+            if (window.CanvasTool != "pan") await CancelCanvasAsync("描画をキャンセルし、確定済みの選択地点を保持しました");
             else if (window.Page != "home") { ShowPage("home"); navigation.Reset(); await UpdateAsync(true); }
-            else await CloseAsync("已返回游戏", true);
+            else await CloseAsync("ゲームに戻りました", true);
             return;
         }
         if (action.StartsWith("page:", StringComparison.Ordinal))
@@ -441,14 +441,14 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
                 // The filter follows the navigation: there is nothing to undo by hand, because
                 // leaving the navigation is what gives the map back. Only explain when asked.
                 Report(RouteFilterActive
-                    ? "当前处于路线导航中，点位筛选会随导航自动切换，退出导航后自动恢复"
-                    : "当前没有正在导航的路线，点位筛选由你自己设置");
+                    ? "現在ルートナビゲーション中のため、地点フィルターはナビゲーションに合わせて自動切替され、終了後に自動で戻ります"
+                    : "現在ナビゲーション中のルートはありません。地点フィルターはご自身で設定してください");
                 return;
             }
             if (action is "saveCurrent" or "deleteCurrent")
             {
                 var current = core.RoutePlanning.CurrentRoute;
-                if (current is null) { Report("当前没有可操作的路线"); return; }
+                if (current is null) { Report("現在操作できるルートがありません"); return; }
                 var savedRow = core.RoutePlanning.SavedRoutes.FirstOrDefault(row => row.Id == current.Id);
                 if (action == "saveCurrent")
                 {
@@ -463,7 +463,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
                             new Dictionary<string, object?> { ["profileId"] = profile, ["target"] = "preview", ["name"] = current.Name },
                             sessionCancellation?.Token ?? default);
                 }
-                else if (savedRow is null) { Report("这条路线还没有保存"); return; }
+                else if (savedRow is null) { Report("このルートはまだ保存されていません"); return; }
                 else
                 {
                     await core.ExecuteRoutePlanningAsync("delete",
@@ -528,7 +528,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             if(action.StartsWith("handStart:",StringComparison.Ordinal)){handCategory=action["handStart:".Length..];action="handStart";}
             if (action is "handStart" or "handUndo" or "handCancel" or "handCommit" or "handFinish" or "handDiscard")
             {
-                var name = string.IsNullOrWhiteSpace(window.HandRouteName) ? "我的路线" : window.HandRouteName.Trim();
+                var name = string.IsNullOrWhiteSpace(window.HandRouteName) ? "マイルート" : window.HandRouteName.Trim();
                 var handArguments = new Dictionary<string, object?>
                     {
                         ["profileId"] = profile,
@@ -576,14 +576,14 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
                 bool applied = await core.ConfigureAsync(gapFillModeEnabled: !core.Configuration.GapFillModeEnabled,
                     expectedGapFillModeEnabled: core.Configuration.GapFillModeEnabled,
                     cancellationToken: sessionCancellation?.Token ?? default);
-                if (!applied) Report("查漏补缺设置尚未应用：" + core.LastFault);
+                if (!applied) Report("漏れ補完設定がまだ適用されていません：" + core.LastFault);
                 return;
             }
             if (action == "autoReplan")
             {
                 bool applied = await core.ConfigureAsync(autoReplanEnabled: !core.Configuration.AutoReplanEnabled,
                     expectedAutoReplanProfile: profile, cancellationToken: sessionCancellation?.Token ?? default);
-                if (!applied) Report("实时规划设置尚未应用：" + core.LastFault);
+                if (!applied) Report("リアルタイム計画の設定はまだ適用されていません：" + core.LastFault);
                 return;
             }
             var state = core.RoutePlanning;
@@ -625,11 +625,11 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
                 // Finish the panel reflow before publishing canvas input permission.
                 await Task.Delay(32, sessionCancellation?.Token ?? default);
             }
-            else if (action == "tool:pan") { await CloseAsync("已返回游戏，可拖动地图", true); return; }
+            else if (action == "tool:pan") { await CloseAsync("ゲームに戻りました。マップをドラッグできます", true); return; }
             await UpdateAsync(true);
         }
         catch (Exception e) when (e is not StackOverflowException)
-        { if (operation == generation) { Report("操作未完成：" + e.Message); core.ReportGamepadDiagnostic("map-tools-command-failed", $"{action}: {e.Message}"); } }
+        { if (operation == generation) { Report("操作が完了していません：" + e.Message); core.ReportGamepadDiagnostic("map-tools-command-failed", $"{action}: {e.Message}"); } }
         finally
         {
             if (operation == generation && window is { } current)
@@ -666,7 +666,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
     {
         if (kinds.Length == 0)
         {
-            Report("这条路线没有可筛选的点位类型（手绘的自由点没有类型）");
+            Report("このルートにはフィルター可能な地点タイプがありません（手描きの自由地点にはタイプがありません）");
             return Task.CompletedTask;
         }
         var current = filters.Rows.ToDictionary(row => row.Id, row => row.IsEnabled, StringComparer.Ordinal);
@@ -681,7 +681,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
         loanedRouteId = routeId;
         FilteredRouteName = routeName;
         FilteredKindCount = plan.Kept;
-        Report($"已按路线筛选：导航期间只显示这条路线用到的 {plan.Kept} 种点位，退出导航后自动恢复");
+        Report($"ルートで絞り込みました：案内中はこのルートで使う {plan.Kept} 種類の地点のみを表示し、案内を終了すると自動で戻ります");
         return Task.CompletedTask;
     }
 
@@ -712,7 +712,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
         if (loanedRouteId.Length == 0) return;
         var active = core.RoutePlanning.Active;
         if (active is not null && core.RoutePlanning.NavigationStatus != "finished") return;
-        EndRouteFilterLoan("已退出路线导航，恢复了导航前的点位筛选");
+        EndRouteFilterLoan("ルートナビを終了し、ナビ前の地点フィルターを復元しました");
     }
     public GamepadHandoffLease? AcquireHandoff(nint source)
     {
@@ -726,7 +726,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             handoff = false;
             core.ReportGamepadDiagnostic("map-tools-handoff", $"source={source} target={target} confirmed={confirmed} foreground={GetForegroundWindow()}");
             if (confirmed && target != 0 && GetForegroundWindow() == target || !OwnsForeground()) _ = RetireAsync();
-            else _ = CloseAsync("攻略未打开，返回游戏", true);
+            else _ = CloseAsync("ガイドを開かずにゲームに戻ります", true);
         });
     }
 
@@ -750,7 +750,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
                 if (!result.Success && OwnsForeground())
                 {
                     returnFailed = true;
-                    current.SetReturnFailed("未能返回游戏。松开按键后按 B 重试，或点击游戏窗口。");
+                    current.SetReturnFailed("ゲームに戻れませんでした。ボタンを離してBで再試行するか、ゲームウィンドウをクリックしてください。");
                     return;
                 }
             }
@@ -764,7 +764,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
             core.ReportGamepadDiagnostic("map-tools-close-failed", e.Message);
             if (operation == generation && ReferenceEquals(window, current))
             {
-                if (OwnsForeground()) { returnFailed = true; current.SetReturnFailed("返回游戏未完成，请按 B 重试。"); }
+                if (OwnsForeground()) { returnFailed = true; current.SetReturnFailed("ゲームへの復帰が完了していません。B を押して再試行してください。"); }
                 else await RetireAsync();
             }
         }
@@ -803,7 +803,7 @@ public sealed class MapToolsController : IMapToolsController, IDisposable
         timer.Stop(); timer.Tick -= OnTimer;
         core.MarkerEvent -= OnMarkerEvent; core.RoutePlanningChanged -= OnRouteChanged; core.PropertyChanged -= OnCoreChanged;
         filters.SelectionChanged -= OnFilterChanged;
-        _ = CloseAsync("工具台已关闭", true);
+        _ = CloseAsync("ツールパネルを閉じました", true);
     }
 
     private static string Text(JsonElement data, string key) => data.ValueKind == JsonValueKind.Object && data.TryGetProperty(key, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() ?? "" : "";

@@ -258,7 +258,7 @@ void UpdateGesture(POINT desktop) {
     if (next.x != gesture.current.x || next.y != gesture.current.y) ++gesture.pathRevision;
     gesture.current = next;
     if (gesture.tool == "lasso" && std::hypot(gesture.current.x - gesture.path.back().x, gesture.current.y - gesture.path.back().y) >= 2.0) {
-        if (gesture.path.size() >= 8192) { gesture.cancelled = true; planningNotice = "套索过长，请分次圈选"; }
+        if (gesture.path.size() >= 8192) { gesture.cancelled = true; planningNotice = "投げ縄が長すぎます。分けて範囲選択してください"; }
         else gesture.path.push_back(gesture.current);
     }
 }
@@ -290,7 +290,7 @@ std::vector<std::size_t> GestureMatches(const PlanningGesture& value, const std:
 }
 
 void PlanningResult(const nlohmann::json& result) {
-    planningNotice = result.value("accepted", false) ? std::string{} : result.value("message", "操作未完成");
+    planningNotice = result.value("accepted", false) ? std::string{} : result.value("message", "操作が完了していません");
 }
 nlohmann::json PlanningContext(const PlanningBinding& binding) {
     return {{"profileId", binding.profile}, {"expectedSceneId", binding.scene}, {"expectedGeneration", binding.generation},
@@ -309,11 +309,11 @@ const std::string& DisplayName(const std::string& id) {
             &DrawItemBase::itemsJsonData_Darkplain, &DrawItemBase::itemsJsonData_TimeRiftRuins,
             &DrawItemBase::itemsJsonData_MengshuTianluo}) {
             if (!source->is_array()) continue;
-            for (const auto& category : *source) result[category.value("id", "")] = category.value("name", "标记");
+            for (const auto& category : *source) result[category.value("id", "")] = category.value("name", "マーカー");
         }
         return result;
     }();
-    static const std::string unknown = "标记";
+    static const std::string unknown = "マーカー";
     const auto name = names.find(id);
     return name == names.end() ? unknown : name->second;
 }
@@ -367,7 +367,7 @@ LRESULT CALLBACK KeyboardProcedure(int code, WPARAM message, LPARAM value) {
                     if(handCommands.size()<16)handCommands.push_back({{"action","handRemove"},{"nodeId",node},
                         {"profileId",handView.profileId},{"expectedSceneId",handView.handDrawnSceneId},
                         {"expectedGeneration",handView.generation},{"expectedHandRevision",handView.handRevision}});
-                } else if(handDelete.Armed())planningNotice="再次操作就会删除哦";
+                } else if(handDelete.Armed())planningNotice="もう一度操作すると削除されますよ";
                 return 1;
             }
         }
@@ -798,85 +798,85 @@ ToolbarUi BuildPlanningToolbar(const RoutePlanningView& view, const RECT& rect) 
         ui.buttons.push_back({std::move(label), std::move(key), active, enabled, group});
     };
     const auto realtime = [&](int group) {
-        add(view.autoReplanEnabled ? "实时规划：开" : "实时规划：关",
+        add(view.autoReplanEnabled ? "リアルタイム計画：オン" : "リアルタイム計画：オフ",
             view.autoReplanEnabled ? "route:autoReplan:off" : "route:autoReplan:on", view.autoReplanEnabled, !autoReplanPending.has_value(), group);
     };
     const auto guideKey = RuntimeHotkeys::Snapshot().currentTargetGuideKey;
-    const auto guide = std::string("目标攻略") + (guideKey > 0 ? " [" + RuntimeHotkeys::Label(guideKey) + "]" : "");
+    const auto guide = std::string("目標攻略") + (guideKey > 0 ? " [" + RuntimeHotkeys::Label(guideKey) + "]" : "");
     if (!view.enabled && !view.active) {
-        add(view.selected.empty() ? "路线规划" : "继续选点", view.selected.empty() ? "route:new" : "route:tool:pan", true);
-        if (!view.selected.empty()) add("新建路线", "route:new");
+        add(view.selected.empty() ? "ルート計画" : "地点選択を続ける", view.selected.empty() ? "route:new" : "route:tool:pan", true);
+        if (!view.selected.empty()) add("ルートを新規作成", "route:new");
     } else if (!view.enabled) {
-        ui.caption = "路线导航";
+        ui.caption = "ルートナビゲーション";
         if (view.currentTargetIndex >= 0 && view.currentTargetIndex < static_cast<int>(view.active->stops.size())) {
             const auto& target = view.active->stops[view.currentTargetIndex];
             ui.caption += "  ·  " + std::to_string(view.currentTargetIndex + 1) + " / " + std::to_string(view.active->stops.size()) +
                 "  " + DisplayName(target.nameId);
         }
-        ui.caption += view.navigationStatus == "paused" ? "  ·  已暂停" :
-            view.navigationStatus == "finished" ? "  ·  已结束" : "  ·  指引中";
-        if (view.navigationStatus == "navigating" || view.navigationStatus == "waitingForLocation") add("暂停", "route:pause");
-        else add("继续指引", "route:resume", true, view.currentTargetIndex >= 0);
+        ui.caption += view.navigationStatus == "paused" ? "  ·  一時停止中" :
+            view.navigationStatus == "finished" ? "  ·  終了" : "  ·  案内中";
+        if (view.navigationStatus == "navigating" || view.navigationStatus == "waitingForLocation") add("一時停止", "route:pause");
+        else add("案内を続ける", "route:resume", true, view.currentTargetIndex >= 0);
         add(guide, "route:guide", false, view.currentTargetIndex >= 0);
-        add("跳过目标", "route:skip", false, view.currentTargetIndex >= 0);
-        add("撤销跳过", "route:undoSkip", false, !view.active->skipped.empty());
+        add("目標をスキップ", "route:skip", false, view.currentTargetIndex >= 0);
+        add("スキップを取り消す", "route:undoSkip", false, !view.active->skipped.empty());
         realtime(0);
-        add(view.farmMode ? "刷怪采集：开" : "刷怪采集：关",
+        add(view.farmMode ? "敵周回採取：オン" : "敵周回収集：オフ",
             view.farmMode ? "route:farm:off" : "route:farm:on", view.farmMode);
-        add("重新规划", "route:replan", false, !view.computing, 1);
-        add("编辑选点", "route:tool:pan", false, true, 1);
-        add("新建路线", "route:new", false, true, 1);
-        add("退出导航", "route:stop", false, true, 1);
+        add("再計画", "route:replan", false, !view.computing, 1);
+        add("地点の選択を編集", "route:tool:pan", false, true, 1);
+        add("ルートを新規作成", "route:new", false, true, 1);
+        add("ナビゲーションを終了", "route:stop", false, true, 1);
         ui.notice = !planningNotice.empty() ? planningNotice : view.message;
-        if (view.autoReplanComputing) ui.notice = "正在根据当前位置调整路线…";
+        if (view.autoReplanComputing) ui.notice = "現在位置に基づいてルートを調整しています…";
         if (ui.notice.empty()) ui.notice = view.farmMode
-            ? "走到路线目标附近会自动标记采集物和敌人 · 收集物仍需手动标记 · 已记在这条路线上"
-            : view.autoReplanEnabled ? "实时规划已开启 · 接近目标不会自动标记完成"
-            : "LB 聚焦工具栏 · 左摇杆选择 · A 确认 · B 返回游戏";
+            ? "ルート目標の近くまで行くと採取物と敵が自動でマークされます · 収集物は手動マークが必要です · このルートに記録済みです"
+            : view.autoReplanEnabled ? "リアルタイム計画が有効です · 目標に近づいても完了は自動マークされません"
+            : "LB ツールバーにフォーカス · 左スティックで選択 · A 決定 · B ゲームに戻る";
     } else {
-        ui.caption = "路线规划  ·  已选 " + std::to_string(view.selected.size()) + " / " + std::to_string(AutoRoute::MaxTargets);
-        if (view.hiddenCount) ui.caption += "  ·  " + std::to_string(view.hiddenCount) + " 个在视野外";
-        if (view.computing) ui.caption += "  ·  正在计算";
-        add("移动地图", "route:tool:pan", view.tool == "pan");
-        add("单点选择", "route:tool:point", view.tool == "point");
-        add("矩形框选", "route:tool:box", view.tool == "box");
-        add("自由套索", "route:tool:lasso", view.tool == "lasso");
-        add("指定起点", "route:tool:start", view.tool == "start");
-        add("加入当前视野", "route:addVisible");
-        add("撤销", "route:undo");
-        add("清空", "route:clear", false, !view.selected.empty());
-        add("生成预览", "route:generate", true, !view.computing && view.start.valid && !view.selected.empty(), 1);
-        add("开始指引", "route:activate", true, !view.computing && view.preview.has_value(), 1);
-        add("退出选点", "route:end", false, true, 1);
+        ui.caption = "ルート計画  ·  選択済み " + std::to_string(view.selected.size()) + " / " + std::to_string(AutoRoute::MaxTargets);
+        if (view.hiddenCount) ui.caption += "  ·  " + std::to_string(view.hiddenCount) + " 件が視野外です";
+        if (view.computing) ui.caption += "  ·  計算中";
+        add("マップを移動", "route:tool:pan", view.tool == "pan");
+        add("単一地点選択", "route:tool:point", view.tool == "point");
+        add("矩形選択", "route:tool:box", view.tool == "box");
+        add("自由なげなわ", "route:tool:lasso", view.tool == "lasso");
+        add("開始地点を指定", "route:tool:start", view.tool == "start");
+        add("現在の表示範囲に追加", "route:addVisible");
+        add("元に戻す", "route:undo");
+        add("クリア", "route:clear", false, !view.selected.empty());
+        add("プレビューを生成", "route:generate", true, !view.computing && view.start.valid && !view.selected.empty(), 1);
+        add("ガイド開始", "route:activate", true, !view.computing && view.preview.has_value(), 1);
+        add("地点選択を終了", "route:end", false, true, 1);
         if (view.active) {
             add(guide, "route:guide", false, view.currentTargetIndex >= 0, 2);
             if (view.navigationStatus == "navigating" || view.navigationStatus == "waitingForLocation")
-                add("暂停", "route:pause", false, true, 2);
-            else add("继续指引", "route:resume", false, view.currentTargetIndex >= 0, 2);
-            add("跳过目标", "route:skip", false, view.currentTargetIndex >= 0, 2);
-            add("撤销跳过", "route:undoSkip", false, !view.active->skipped.empty(), 2);
-            add("重新规划", "route:replan", false, !view.computing, 2);
+                add("一時停止", "route:pause", false, true, 2);
+            else add("案内を続ける", "route:resume", false, view.currentTargetIndex >= 0, 2);
+            add("目標をスキップ", "route:skip", false, view.currentTargetIndex >= 0, 2);
+            add("スキップを取り消す", "route:undoSkip", false, !view.active->skipped.empty(), 2);
+            add("再計画", "route:replan", false, !view.computing, 2);
             realtime(2);
-            add("退出导航", "route:stop", false, true, 2);
+            add("ナビゲーションを終了", "route:stop", false, true, 2);
         }
-        ui.hint = RouteGamepadFocused() ? (view.tool == "pan" ? "左摇杆选择 · A 确认 · B 返回游戏" : view.tool == "point" ?
-            "左摇杆移动光标 · A 切换点位 · B 返回工具栏" : "左摇杆移动光标 · 按住 A 绘制，松开提交 · B 取消") :
-            view.tool == "start" ? "点击地图指定起点 · Esc 取消" : view.tool == "pan" ?
-            "拖动空白处移动地图 · 点击点位切换选中 · Shift + 左键框选" : view.tool == "point" ?
-            "手柄单点选择模式 · 键鼠可直接点击点位切换选中" : "按住左键绘制选区 · 松开追加点位 · Esc 取消";
+        ui.hint = RouteGamepadFocused() ? (view.tool == "pan" ? "左スティックで選択 · A 決定 · B ゲームに戻る" : view.tool == "point" ?
+            "左スティックでカーソル移動 · A 地点を切り替え · B ツールバーに戻る" : "左スティックでカーソル移動 · A 長押しで描画、離して確定 · B キャンセル") :
+            view.tool == "start" ? "マップをクリックして起点を指定 · Esc キャンセル" : view.tool == "pan" ?
+            "空白部分をドラッグしてマップ移動 · 地点をクリックして選択を切り替え · Shift + 左クリックで範囲選択" : view.tool == "point" ?
+            "コントローラー単一点選択モード · キーボード・マウスでは地点を直接クリックして選択を切り替えられます" : "左ボタンを長押しして選択範囲を描画 · 離すと地点を追加 · Esc キャンセル";
         ui.notice = !planningNotice.empty() ? planningNotice : view.message;
-        if (ui.notice.empty()) ui.notice = view.start.valid ? (view.start.source == "manual" ? "起点：手动指定" : "起点：打开地图前最后确认的位置") :
-            "起点未知，请指定起点或返回游戏完成定位";
+        if (ui.notice.empty()) ui.notice = view.start.valid ? (view.start.source == "manual" ? "起点：手動指定" : "起点：マップを開く前に最後に確認した位置") :
+            "起点が不明です。起点を指定するか、ゲームに戻って位置特定を完了してください";
     }
-    ToolbarButton gap{view.gapFillModeEnabled ? "查漏补缺：开" : "查漏补缺：关",
+    ToolbarButton gap{view.gapFillModeEnabled ? "漏れ補完：オン" : "取りこぼしチェック：オフ",
         view.gapFillModeEnabled ? "route:gapFill:off" : "route:gapFill:on", view.gapFillModeEnabled, !gapFillPending.has_value(), 0};
     auto farm = std::find_if(ui.buttons.begin(), ui.buttons.end(), [](const auto& button){return button.key.starts_with("route:farm:");});
     ui.buttons.insert(farm==ui.buttons.end()?ui.buttons.end():std::next(farm), std::move(gap));
-    if (view.gapFillModeEnabled && !view.gapFillCatalogAvailable) ui.notice="查漏补缺名录不可用，已隐藏普通点位；可关闭此模式恢复显示";
+    if (view.gapFillModeEnabled && !view.gapFillCatalogAvailable) ui.notice="取り漏らしチェックのリストを利用できないため、通常地点を非表示にしました。このモードをオフにすると表示に戻ります";
     const auto returning = RouteGamepadBridge::Shared().ReturnDisplay(game, view.profileId);
     if (returning.visible) {
         ui.notice = returning.Message();
-        if (!ui.hint.empty()) ui.hint = "路线操作已停止 · B 仅用于重试返回游戏";
+        if (!ui.hint.empty()) ui.hint = "ルート操作は停止しています · B はゲームに戻る再試行にのみ使用します";
         for (auto& button : ui.buttons) button.enabled = false;
     }
     std::vector<OverlayPanel::ButtonMeasure> measures;
@@ -978,7 +978,7 @@ void DrawGesturePreview(const RECT& rect) {
         const auto point = gesture.binding.positions[i];
         draw->AddCircle(ImVec2(static_cast<float>(point.x), static_cast<float>(point.y)), 15, IM_COL32(103, 255, 193, 255), 0, 2);
     }
-    const auto label = "将新增 " + std::to_string(added) + " 个";
+    const auto label = "新たに " + std::to_string(added) + " 件";
     const auto size = ScaledSize(OverlayUiScale::Part::Hint, label.c_str());
     const ImVec2 position(static_cast<float>(std::clamp(gesture.current.x + 16, 6.0, std::max(6.0, rect.right - size.x - 16.0))),
         static_cast<float>(std::clamp(gesture.current.y + 16, 6.0, std::max(6.0, rect.bottom - size.y - 8.0))));
@@ -1005,7 +1005,7 @@ void CommitPendingGesture() {
     auto pending = std::move(*pendingGesture); pendingGesture.reset();
     if (!SamePlanningView(pending.binding, planningBinding) ||
         (pending.binding.toolsSession && !ToolsCanvasFocused())) {
-        planningNotice = "地图或选择已变化，本次圈选已取消";
+        planningNotice = "マップまたは選択が変化したため、今回の範囲選択をキャンセルしました";
         FinishToolsCanvas(pending.binding.toolsSession, planningNotice); return;
     }
     if (pending.tool == "start") {
@@ -1015,7 +1015,7 @@ void CommitPendingGesture() {
         return;
     }
     const auto polygon = GesturePolygon(pending);
-    if (polygon.empty()) { FinishToolsCanvas(pending.binding.toolsSession, "圈选范围过小，未添加点位"); return; }
+    if (polygon.empty()) { FinishToolsCanvas(pending.binding.toolsSession, "選択範囲が小さすぎるため、地点を追加しませんでした"); return; }
     std::vector<ItemDatas> additions;
     for (const auto i : GestureMatches(pending, polygon)) additions.push_back(pending.binding.candidates[i]);
     if (!additions.empty()) PlanningResult(RoutePlanningService::AddPoints(additions, PlanningContext(pending.binding)));
@@ -1046,7 +1046,7 @@ void ProcessMapTools(const RECT& rect, POINT origin) {
         const auto update = toolsControls.Update(sample.buttons, sample.leftX, sample.leftY, sample.otherInput,
             true, planningBinding.tool == "start", stamp, planningBinding.tool == "point");
         if (update.cancelDraw) { CancelGesture(); gesture = {}; }
-        if (update.exit) { CancelGesture(); gesture = {}; FinishToolsCanvas(state.sessionId, "已返回路线工具"); return; }
+        if (update.exit) { CancelGesture(); gesture = {}; FinishToolsCanvas(state.sessionId, "ルートツールに戻りました"); return; }
         const double speed = std::max(220.0, rect.right * .30);
         toolsCursor.x = std::clamp(toolsCursor.x + update.dx * speed, 0.0, static_cast<double>(rect.right));
         toolsCursor.y = std::clamp(toolsCursor.y + update.dy * speed, 0.0, static_cast<double>(rect.bottom));
@@ -1074,7 +1074,7 @@ void ProcessMapTools(const RECT& rect, POINT origin) {
         if (update.commitDraw) {
             if (gesture.active && !gesture.cancelled && SamePlanningView(gesture.binding, planningBinding) && ToolsCanvasFocused()) {
                 pendingGesture = std::move(gesture); gesture = {}; CommitPendingGesture();
-            } else { CancelGesture(); gesture = {}; FinishToolsCanvas(state.sessionId, "地图画面已变化，本次圈选已取消"); }
+            } else { CancelGesture(); gesture = {}; FinishToolsCanvas(state.sessionId, "マップ画面が変化したため、今回の範囲選択をキャンセルしました"); }
             return;
         }
     }
@@ -1117,15 +1117,15 @@ void ProcessRouteGamepad(const RECT& rect, POINT origin, bool suppressFrameInput
         return;
     }
     if (!state.active) return;
-    if (!RouteGamepadFocused()) { CancelRouteGamepad("输入窗口已失焦，已取消本次操作"); return; }
+    if (!RouteGamepadFocused()) { CancelRouteGamepad("入力ウィンドウのフォーカスが外れたため、今回の操作をキャンセルしました"); return; }
     if (state.phase == "handoff") {
         for (const auto& sample : bridge.Drain(routeGamepadSession)) {
             const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(sample.receivedAt.time_since_epoch()).count();
             const auto update = routeGamepadControls.Update(sample.buttons, sample.leftX, sample.leftY, sample.otherInput, false, false, now);
-            if (update.exit) { CancelRouteGamepad("已取消打开攻略"); return; }
+            if (update.exit) { CancelRouteGamepad("攻略を開く操作をキャンセルしました"); return; }
         }
         ScaledText(ImGui::GetForegroundDrawList(), OverlayUiScale::Part::Hint, ImVec2(20, static_cast<float>(rect.bottom - 34*OverlayUiScale::Frame(OverlayUiScale::Part::Hint))),
-            IM_COL32(255, 230, 155, 255), "正在打开当前目标攻略 · B 取消并退出");
+            IM_COL32(255, 230, 155, 255), "現在の目標攻略を開いています · B キャンセルして終了");
         return;
     }
     if (routeGamepadSession != state.sessionId) {
@@ -1135,7 +1135,7 @@ void ProcessRouteGamepad(const RECT& rect, POINT origin, bool suppressFrameInput
         routeGamepadSelected.clear(); routeGamepadToolbarSignature.clear(); routeGamepadRequestedTool.clear();
     }
     const auto buttons = RouteGamepadButtons();
-    if (buttons.empty()) { CancelRouteGamepad("当前没有可用的路线按钮"); return; }
+    if (buttons.empty()) { CancelRouteGamepad("現在利用できるルートボタンがありません"); return; }
     std::string signature;
     for (const auto& button : buttons) signature += button.key + "|";
     if (signature != routeGamepadToolbarSignature) {
@@ -1153,7 +1153,7 @@ void ProcessRouteGamepad(const RECT& rect, POINT origin, bool suppressFrameInput
     const auto frameSamples = suppressFrameInput ? std::vector<RouteGamepadBridge::Sample>{} : bridge.Drain(routeGamepadSession);
     for (const auto& sample : frameSamples) {
         if (!RouteGamepadFocused() || Clock::now() - sample.receivedAt > std::chrono::milliseconds(200)) {
-            CancelRouteGamepad("焦点或输入时效已变化，已取消本次操作"); return;
+            CancelRouteGamepad("フォーカスまたは入力の有効期限が変化したため、今回の操作をキャンセルしました"); return;
         }
         const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(sample.receivedAt.time_since_epoch()).count();
         const auto pointMode = planningBinding.tool == "point";
@@ -1169,7 +1169,7 @@ void ProcessRouteGamepad(const RECT& rect, POINT origin, bool suppressFrameInput
                 PlanningResult(result);
                 if (!result.value("accepted",false)) { CancelRouteGamepad(planningNotice); return; }
                 routeGamepadCursorMode = false; routeGamepadControls.Reset(); routeGamepadSelected = "route:tool:pan";
-            } else { CancelRouteGamepad("已退出路线工具栏"); return; }
+            } else { CancelRouteGamepad("ルートツールバーを終了しました"); return; }
             break;
         }
         if (update.direction) NavigateRouteToolbar(buttons, update.direction);
@@ -1182,9 +1182,9 @@ void ProcessRouteGamepad(const RECT& rect, POINT origin, bool suppressFrameInput
                     if (route.profileId != displayedProfile || !route.active || route.active->id != displayedRouteId ||
                         route.currentTargetIndex < 0 || route.currentTargetIndex >= static_cast<int>(route.active->stops.size()) ||
                         AutoRoute::Key(route.active->stops[route.currentTargetIndex]) != displayedRouteTarget) {
-                        planningNotice = "当前目标已变化，请重新选择"; break;
+                        planningNotice = "現在の目標が変化しました。選び直してください"; break;
                     }
-                    bridge.Update(routeGamepadSession, "handoff", routeGamepadSelected, planningBinding.tool, false, "正在打开当前目标攻略");
+                    bridge.Update(routeGamepadSession, "handoff", routeGamepadSelected, planningBinding.tool, false, "現在の目標攻略を開いています");
                     routeGamepadControls.Reset();
                     DrawItemBase::PublishMarkerEvent({{"type", "markerGuideShortcut"}, {"gamepad", true},
                         {"profileId", displayedProfile}, {"gameHwnd", state.gameHwnd}, {"sourceHwnd", state.hostHwnd},
@@ -1239,7 +1239,7 @@ void ProcessRouteGamepad(const RECT& rect, POINT origin, bool suppressFrameInput
                     if (result.value("accepted", false) && !notice.empty()) planningNotice = notice;
                 }
                 routeGamepadCursorMode = false; routeGamepadControls.Reset();
-            } else { CancelGesture(); gesture = {}; planningNotice = "地图画面已变化，本次圈选已取消"; }
+            } else { CancelGesture(); gesture = {}; planningNotice = "マップ画面が変化したため、今回の範囲選択をキャンセルしました"; }
             break;
         }
     }
@@ -1255,8 +1255,8 @@ void ProcessRouteGamepad(const RECT& rect, POINT origin, bool suppressFrameInput
         draw->AddRect(ImVec2(static_cast<float>(button.left - origin.x - 2), static_cast<float>(button.top - origin.y - 2)),
             ImVec2(static_cast<float>(button.right - origin.x + 2), static_cast<float>(button.bottom - origin.y + 2)), IM_COL32(99, 216, 232, 255), 6, 0, 3);
     const char* hint = routeGamepadCursorMode ? (planningBinding.tool == "point" ?
-        "左摇杆移动光标 · A 切换点位 · B 返回工具栏" : "左摇杆移动光标 · 按住 A 圈选，松开提交 · B 退出") :
-        "左摇杆 / 方向键选择 · A 确认 · B 退出";
+        "左スティックでカーソル移動 · A 地点を切り替え · B ツールバーに戻る" : "左スティックでカーソル移動 · A 長押しで範囲選択、離して確定 · B 終了") :
+        "左スティック / 方向キーで選択 · A 決定 · B 終了";
     draw->AddText(RuntimeStatusBar::UiFont(), 18 * OverlayUiScale::Frame(OverlayUiScale::Part::Hint),
         ImVec2(20, static_cast<float>(rect.bottom - 34 * OverlayUiScale::Frame(OverlayUiScale::Part::Hint))), IM_COL32(150, 239, 248, 255), hint);
 }
@@ -1280,7 +1280,7 @@ void DrawMarkerInteraction::Initialize(HWND gameWindow) {
     keyboardHook = SetWindowsHookExW(WH_KEYBOARD_LL, KeyboardProcedure, GetModuleHandleW(nullptr), 0);
     if (!keyboardHook) {
         StructuredLogger::Record("error", "routes", "route-escape-input-unavailable", std::to_string(GetLastError()));
-        planningNotice = "Esc 接管不可用，请用工具条切换移动模式";
+        planningNotice = "Esc による引き継ぎを利用できません。ツールバーで移動モードを切り替えてください";
     }
     SyncMouseHook();
 }
@@ -1387,7 +1387,7 @@ void DrawMarkerInteraction::BeginFrame() {
     dismissRequested = false;
     escapeWasDown = escape;
     const auto gamepad = RouteGamepadBridge::Shared().Read();
-    if (gamepad.active && !RouteGamepadFocused()) CancelRouteGamepad("输入窗口已失焦，已取消本次操作");
+    if (gamepad.active && !RouteGamepadFocused()) CancelRouteGamepad("入力ウィンドウのフォーカスが外れたため、今回の操作をキャンセルしました");
     if (!DrawItemBase::IsMarkerGameFocused(game) && !ToolsFocused()) {
         leftCapture.cancelled = true; rightCapture.cancelled = true;
         if (!RouteGamepadFocused()) { clicks.clear(); CancelGesture(); }
@@ -1415,7 +1415,7 @@ void DrawMarkerInteraction::Clear() {
     GamepadCursorGeometry::Shared().Clear();
     MapToolsBridge::Shared().PublishFrame(false);
     RouteGamepadBridge::Shared().PublishFrame(false, {}, 0);
-    CancelRouteGamepad("地图画面不可用，已取消本次操作");
+    CancelRouteGamepad("マップ画面を利用できないため、今回の操作をキャンセルしました");
     routeGamepadSession = 0;
     autoReplanPending.reset();gapFillPending.reset();
     mapInteractive = false; regions.clear(); clicks.clear();
@@ -1585,7 +1585,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
         GamepadCursorTargets::Shared().Clear();GamepadCursorGeometry::Shared().Clear();
     }
     if(gapFillPending && (*gapFillPending==GapFillFilter::Enabled() || Clock::now()-gapFillRequestedAt>std::chrono::seconds(3))) {
-        planningNotice=*gapFillPending==GapFillFilter::Enabled()?"查漏补缺设置已更新":"查漏补缺设置未生效，请重试";gapFillPending.reset();
+        planningNotice=*gapFillPending==GapFillFilter::Enabled()?"取り漏らしチェックの設定を更新しました":"取り漏らしチェックの設定が反映されませんでした。再試行してください";gapFillPending.reset();
     }
     const float markerScale = OverlayUiScale::Frame(OverlayUiScale::Part::MapMarker);
     const float radius = OverlayUiScale::MarkerRadius(OverlayUiScale::Part::MapMarker);
@@ -1601,9 +1601,9 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
     const int displayedScene = Scene::SceneNameToId(frame.sceneName);
     if (autoReplanPending) {
         if (*autoReplanPending == previousPlanning.autoReplanEnabled) {
-            autoReplanPending.reset(); planningNotice = previousPlanning.autoReplanEnabled ? "实时规划已开启" : "实时规划已关闭";
+            autoReplanPending.reset(); planningNotice = previousPlanning.autoReplanEnabled ? "リアルタイム計画を有効にしました" : "リアルタイム計画をオフにしました";
         } else if (Clock::now() - autoReplanRequestedAt > std::chrono::seconds(3)) {
-            autoReplanPending.reset(); planningNotice = "实时规划设置未生效，请重试";
+            autoReplanPending.reset(); planningNotice = "リアルタイム計画の設定が反映されませんでした。再試行してください";
         }
     }
     if (previousPlanning.farmNoticeSerial != observedFarmNoticeSerial) {
@@ -1650,7 +1650,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
     }
     planningBinding = std::move(currentBinding);
     if (gesture.active && !gesture.cancelled && !SamePlanningView(gesture.binding, planningBinding)) {
-        gesture.cancelled = true; planningNotice = "地图或选择已变化，本次圈选已取消";
+        gesture.cancelled = true; planningNotice = "マップまたは選択が変化したため、今回の範囲選択をキャンセルしました";
     }
     CommitPendingGesture();
     planning = RoutePlanningService::View();
@@ -1791,7 +1791,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
         }
         cursorGeometry.footprints.push_back(std::move(groupFootprint));
         if ((planning.enabled || drafting) && selectedCount > 0) {
-            const auto label = group.members.size() > 1 ? std::to_string(selectedCount) + "/" + std::to_string(group.members.size()) : std::string("已选");
+            const auto label = group.members.size() > 1 ? std::to_string(selectedCount) + "/" + std::to_string(group.members.size()) : std::string("選択済み");
             const auto size = ScaledSize(OverlayUiScale::Part::Hint, label.c_str());
             auto* draw = ImGui::GetBackgroundDrawList();
             draw->AddRectFilled(ImVec2(anchor.x - size.x / 2 - 3, anchor.y + radius + 1),
@@ -1907,13 +1907,13 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
         if (planning.enabled) {
             const float y = list ? top + static_cast<float>(end - begin) * row + 82*uiScale : std::min(static_cast<float>(rect.bottom) - 26, orbitCenter.y + orbit + radius + 26);
             const float x = list ? left + panelWidth/2 : orbitCenter.x;
-            const auto label = "加入全部 " + std::to_string(expandedMembers.size()) + " 个";
+            const auto label = "すべて追加 " + std::to_string(expandedMembers.size()) + " 件";
             const auto size = OverlayTextFont::For(label.c_str())->CalcTextSizeA(15*uiScale,FLT_MAX,0, label.c_str());
             draw->AddRectFilled(ImVec2(x - size.x / 2 - 12*uiScale, y - 13*uiScale), ImVec2(x + size.x / 2 + 12*uiScale, y + 13*uiScale), IM_COL32(26, 99, 77, 250), 5);
             draw->AddText(RuntimeStatusBar::UiFont(),15*uiScale, ImVec2(x - size.x / 2, y - size.y / 2), IM_COL32_WHITE, label.c_str());
             AddRegion(x, y, size.x / 2 + 12*uiScale, 13*uiScale, origin, "route:addGroup");
         }
-        const char* help = planning.enabled ? "Esc 收起 · 点击成员切换选中" : "Esc 收起 · 左键攻略 · 右键完成";
+        const char* help = planning.enabled ? "Esc 閉じる · メンバーをクリックして選択を切り替え" : "Esc 閉じる · 左クリックで攻略 · 右クリックで完了";
         const float helpWidth = RuntimeStatusBar::UiFont()->CalcTextSizeA(15*uiScale,FLT_MAX,0,help).x;
         const float helpSize = list ? 15*uiScale*std::min(1.0f,(panelWidth-16)/std::max(1.0f,helpWidth)) : 15*uiScale;
         const ImVec2 helpPosition = list ? ImVec2(left+8,top+static_cast<float>(end-begin)*row+3*uiScale) :
@@ -1924,7 +1924,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
         const bool previewing = !drafting && planning.enabled && planning.preview.has_value();
         const auto* plan = drafting ? &*planning.handDraft : previewing ? &*planning.preview : showActiveRouteOnMap&&planning.active ? &*planning.active : nullptr;
         const auto* scene = Scene::Find(sceneId);
-        // The "起" glyph used to require selection mode; a drawing has a start too, and so does a
+        // The "始" glyph used to require selection mode; a drawing has a start too, and so does a
         // hand-drawn route being followed, so it follows whether there is a plan to show at all.
         if (plan && plan->sceneId == sceneId && plan->start.valid && scene) {
             const auto position = MapImageToScreen(planningBinding, {scene->originX + plan->start.roc.x, scene->originY - plan->start.roc.y});
@@ -1933,8 +1933,8 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
                 const ImVec2 center(static_cast<float>(position.x), static_cast<float>(position.y));
                 draw->AddCircleFilled(center, 12*OverlayUiScale::Frame(OverlayUiScale::Part::HandNode), IM_COL32(19, 92, 78, 250));
                 draw->AddCircle(center, 14*OverlayUiScale::Frame(OverlayUiScale::Part::HandNode), IM_COL32(110, 250, 190, 255), 0, 2);
-                const auto text = ScaledSize(OverlayUiScale::Part::HandNode, "起");
-                ScaledText(draw, OverlayUiScale::Part::HandNode, ImVec2(center.x - text.x / 2, center.y - text.y / 2), IM_COL32_WHITE, "起");
+                const auto text = ScaledSize(OverlayUiScale::Part::HandNode, "始");
+                ScaledText(draw, OverlayUiScale::Part::HandNode, ImVec2(center.x - text.x / 2, center.y - text.y / 2), IM_COL32_WHITE, "始");
             }
         }
         // The far end of the path. On a planned route the last stop is reached and disappears, so
@@ -1947,8 +1947,8 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
                 const ImVec2 center(static_cast<float>(position.x), static_cast<float>(position.y));
                 draw->AddCircleFilled(center, 12*OverlayUiScale::Frame(OverlayUiScale::Part::HandNode), IM_COL32(120, 62, 22, 250));
                 draw->AddCircle(center, 14*OverlayUiScale::Frame(OverlayUiScale::Part::HandNode), IM_COL32(255, 193, 73, 255), 0, 2);
-                const auto text = ScaledSize(OverlayUiScale::Part::HandNode, "终");
-                ScaledText(draw, OverlayUiScale::Part::HandNode, ImVec2(center.x - text.x / 2, center.y - text.y / 2), IM_COL32_WHITE, "终");
+                const auto text = ScaledSize(OverlayUiScale::Part::HandNode, "終");
+                ScaledText(draw, OverlayUiScale::Part::HandNode, ImVec2(center.x - text.x / 2, center.y - text.y / 2), IM_COL32_WHITE, "終");
             }
         }
         if (!drafting && plan && plan->sceneId == sceneId && scene) {
@@ -2009,7 +2009,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
         }
         if(handMouse.active&&!handMouse.cancelled&&!handMouse.fromNode.empty()&&handMouse.pointer.Moved())
             if(const auto* from=AutoRoute::FindHandNode(editor,handMouse.fromNode))arrow(project(from->point),handMouse.current,IM_COL32(255,193,73,255));
-        if(!handDelete.Armed()&&!editor.edges.empty()&&order.empty())planningNotice="存在多段路线，请连接成一条后保存";
+        if(!handDelete.Armed()&&!editor.edges.empty()&&order.empty())planningNotice="複数のルート区間があります。1本につないでから保存してください";
     }
     if(!planning.handDrawnTypeChoosing||planning.generation!=handFarmPromptGeneration)handFarmPrompt=false;
     if(planningBinding.valid && (planning.handDrawnTypeChoosing || handDrawMode)) {
@@ -2034,10 +2034,10 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
             draw->AddRectFilled({0,0},{static_cast<float>(rect.right),static_cast<float>(rect.bottom)},IM_COL32(0,0,0,120));
             draw->AddRectFilled({left,top},{left+width,top+height},IM_COL32(25,44,58,255),10*scale);
             draw->AddRect({left,top},{left+width,top+height},IM_COL32(102,201,222,255),10*scale);
-            draw->AddText(RuntimeStatusBar::UiFont(),15*scale, {left+20*scale,top+22*scale},IM_COL32_WHITE,"为此路线开启刷怪采集模式？");
+            draw->AddText(RuntimeStatusBar::UiFont(),15*scale, {left+20*scale,top+22*scale},IM_COL32_WHITE,"このルートでモンスター周回収集モードを有効にしますか？");
             draw->AddText(RuntimeStatusBar::UiFont(),15*scale*0.85f,{left+20*scale,top+65*scale},IM_COL32(190,207,218,255),
-                "导航时，接近当前目标并停留片刻会自动标记完成，然后指引下一个目标；无需逐个手动标记。此模式不会代替游戏内的战斗或拾取操作。",nullptr,width-40*scale);
-            const char* labels[]={"开启并绘制","不开启并绘制","取消"};
+                "ナビ中は、現在の目標に近づいて少し留まると自動で完了になり、次の目標を案内します。手動で1つずつマークする必要はありません。このモードがゲーム内の戦闘や拾得操作を代行することはありません。",nullptr,width-40*scale);
+            const char* labels[]={"オンにして描画","有効化せずに描く","キャンセル"};
             const char* keys[]={"route:hand:farm:on","route:hand:farm:off","route:hand:farm:cancel"};
             const float buttonWidth=(width-60*scale)/3,buttonTop=top+height-58*scale;
             for(int i=0;i<3;++i) {
@@ -2049,7 +2049,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
             }
         } else if(planning.handDrawnTypeChoosing) {
             for(int i=0;i<2;++i) {
-                const auto label=i==0?"收集物路线":"非收集物路线";
+                const auto label=i==0?"収集物ルート":"非収集物ルート";
                 const float y=top+i*(2*r+gap),width=std::max(150.0f*scale,RuntimeStatusBar::UiFont()->CalcTextSizeA(15*scale,FLT_MAX,0, label).x+20*scale);
                 draw->AddRectFilled({x-r,y-r},{x-r+width,y+r},IM_COL32(25,44,58,245),4);
                 draw->AddText(RuntimeStatusBar::UiFont(),15*scale, {x-r+10*scale,y-RuntimeStatusBar::UiFont()->CalcTextSizeA(15*scale,FLT_MAX,0, label).y/2},IM_COL32_WHITE,label);
@@ -2070,7 +2070,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
                 if(monsterIconsExpanded){
                     // The transparent bridge belongs to the palette, so crossing the gap cannot draw a point.
                     AddRegion((x+childX)/2,parentY+(2*r+gap)/2,(childX-x+2*r)/2,(4*r+gap)/2,origin,"route:hand:panel");
-                    circle(x,parentY,"怪","route:hand:icon:monster",planning.handIcon==FreePointIcon::Monster);
+                    circle(x,parentY,"敵","route:hand:icon:monster",planning.handIcon==FreePointIcon::Monster);
                     circle(childX,parentY,"1C","route:hand:icon:monster1C",planning.handIcon==FreePointIcon::Monster1C);
                     circle(childX,parentY+2*r+gap,"3C","route:hand:icon:monster3C",planning.handIcon==FreePointIcon::Monster3C);
                 }
@@ -2095,7 +2095,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
             ImVec2(static_cast<float>(mouseX), static_cast<float>(mouseY + radius + 8)), colour, 1.0f);
         const auto key = RuntimeHotkeys::Label(RuntimeHotkeys::Snapshot().manualRouteKey);
         const auto editNode=HandNodeAtHit(Hit(mouseX+origin.x,mouseY+origin.y),planning);
-        const auto label = !editNode.empty()?std::string("按住拖拽修改连接 · 双击 Backspace 移除点位") : incompatible ? std::string("该点位与路线类型不匹配，无法连接") : onPoint ? "点击加入这个点位，再拖拽连接（或按 " + key + "）" : "点击记下这里 · " + std::string(AutoRoute::CategoryLabel(planning.handCategory)) + " · " + (planning.handIcon==FreePointIcon::Number?std::string("数"):AutoRoute::FreePointLabel(planning.handIcon,0)) + "（或按 " + key + "）";
+        const auto label = !editNode.empty()?std::string("長押しドラッグで接続を変更 · Backspace 2回押しで地点を削除") : incompatible ? std::string("この地点はルートタイプと一致しないため、接続できません") : onPoint ? "クリックしてこの地点を追加し、ドラッグで接続してください（または " + key + "）" : "クリックしてここを記録 · " + std::string(AutoRoute::CategoryLabel(planning.handCategory)) + " · " + (planning.handIcon==FreePointIcon::Number?std::string("数"):AutoRoute::FreePointLabel(planning.handIcon,0)) + "（または " + key + "）";
         const auto size = ScaledSize(OverlayUiScale::Part::Hint, label.c_str());
         const ImVec2 text(mouseX - size.x / 2, mouseY + radius + 10);
         draw->AddRectFilled(ImVec2(text.x - 4, text.y - 2), ImVec2(text.x + size.x + 4, text.y + size.y + 2),
@@ -2124,7 +2124,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
                 RouteGamepadFocused(), ToolsCanvasFocused()) ||
             !planningBinding.valid || !planningBinding.presented.Fresh())) {
             if (click.fromToolsGamepad) continue;
-            CancelRouteGamepad("焦点或地图画面已变化，操作未执行"); break;
+            CancelRouteGamepad("フォーカスまたはマップ画面が変化したため、操作は実行されませんでした"); break;
         }
         if (click.profile != DrawItemBase::MarkerProfile()) continue;
         if (click.target == "route:hand:point") {
@@ -2185,14 +2185,14 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
                 if(gapFillPending)continue;
                 const bool enabled=click.target=="route:gapFill:on";gapFillPending=enabled;gapFillRequestedAt=Clock::now();
                 DrawItemBase::PublishMarkerEvent({{"type","markerGapFillRequested"},{"enabled",enabled},{"expectedEnabled",!enabled}});
-                planningNotice="正在保存查漏补缺设置…";
+                planningNotice="取り漏らしチェックの設定を保存しています…";
             } else if (click.target.starts_with("route:autoReplan:")) {
                 const bool enabled = click.target == "route:autoReplan:on";
                 if (autoReplanPending) continue;
                 autoReplanPending = enabled; autoReplanRequestedAt = Clock::now();
                 DrawItemBase::PublishMarkerEvent({{"type", "markerAutoReplanRequested"}, {"profileId", click.profile},
                     {"enabled", enabled}, {"expectedEnabled", !enabled}});
-                planningNotice = "正在保存实时规划设置…";
+                planningNotice = "リアルタイム計画の設定を保存しています…";
             } else if (click.target == "route:addGroup") {
                 std::vector<ItemDatas> additions;
                 for (const auto& key : expandedMembers) {
@@ -2256,7 +2256,7 @@ void DrawMarkerInteraction::DrawMap(const RECT& rect, HWND gameWindow, const Ite
         const auto tool = std::exchange(routeGamepadRequestedTool, {});
         const auto current = RoutePlanningService::View();
         if (current.enabled && current.tool == tool && RouteGamepadFocused()) {
-            if (tool == "pan") CancelRouteGamepad("已返回游戏，可移动地图后再按 LB 进入");
+            if (tool == "pan") CancelRouteGamepad("ゲームに戻りました。マップを移動してから LB を押して入ることができます");
             else { routeGamepadCursorMode = true; routeGamepadControls.Reset(); }
         }
     }

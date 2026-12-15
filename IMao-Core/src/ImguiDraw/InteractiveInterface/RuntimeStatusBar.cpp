@@ -28,19 +28,19 @@ struct StatusLayout {
 StatusLayout layout;
 ImFont* uiFont = nullptr;
 const char* GameStateText(const std::string& state) {
-    if (state == "gameplay") return "小地图";
-    if (state == "bigMap") return "大地图";
-    if (state == "enteringBigMap") return "正在打开大地图";
-    if (state == "leavingBigMap") return "正在返回游戏";
-    return "等待游戏界面";
+    if (state == "gameplay") return "ミニマップ";
+    if (state == "bigMap") return "全体マップ";
+    if (state == "enteringBigMap") return "全体マップを開いています";
+    if (state == "leavingBigMap") return "ゲームに戻っています";
+    return "ゲーム画面を待っています";
 }
 std::string LocalizationText(const std::string& state) {
-    if (state == "tracking") return "小地图追踪中";
-    if (state == "mapTracking") return "大地图定位完成";
-    if (state == "mapLocating") return "大地图定位中";
-    if (state == "stale") return "等待更新定位";
-    if (state == "recovering") return "正在恢复定位";
-    return "等待定位";
+    if (state == "tracking") return "ミニマップ追跡中";
+    if (state == "mapTracking") return "全体マップの位置特定が完了しました";
+    if (state == "mapLocating") return "全体マップの位置を特定しています";
+    if (state == "stale") return "位置情報の更新を待っています";
+    if (state == "recovering") return "位置特定を復旧しています";
+    return "位置特定を待っています";
 }
 }
 
@@ -68,10 +68,10 @@ void RuntimeStatusBar::Prepare(HWND gameWindow, bool bigMap) {
     const float width = std::min(450 * s, std::max(1.0f, client.right - 32 * s));
     layout.first = "IMao  ·  " + LocalizationText(status.localization);
     layout.second = std::string(GameStateText(status.gameState));
-    if (status.gameState == "bigMap") layout.second += " · " + std::to_string(status.mapMarkers) + " 个标记";
-    else if (status.gameState == "gameplay") layout.second += " · " + std::to_string(status.minimapMarkers) + " 个标记";
+    if (status.gameState == "bigMap") layout.second += " · " + std::to_string(status.mapMarkers) + " 件のマーカー";
+    else if (status.gameState == "gameplay") layout.second += " · " + std::to_string(status.minimapMarkers) + " 件のマーカー";
     if (status.frameMilliseconds > 0) layout.second += " · " + std::to_string(status.frameMilliseconds) + " ms";
-    if (status.localization == "stale") layout.second += " · 定位暂留";
+    if (status.localization == "stale") layout.second += " · 位置情報を一時保持";
     if (status.localization == "faulted") layout.color = IM_COL32(245, 118, 123, 255);
     else if (status.localization == "recovering" || status.localization == "stale" || status.localization == "mapLocating")
         layout.color = IM_COL32(233, 191, 113, 255);
@@ -84,7 +84,7 @@ void RuntimeStatusBar::Prepare(HWND gameWindow, bool bigMap) {
     }
     const auto returning = RouteGamepadBridge::Shared().ReturnDisplay(gameWindow, DrawItemBase::MarkerProfile());
     if (returning.visible) {
-        layout.first = returning.failed ? "IMao  ·  未能返回游戏" : "IMao  ·  正在返回游戏";
+        layout.first = returning.failed ? "IMao  ·  ゲームに戻れませんでした" : "IMao  ·  ゲームに戻っています";
         layout.second = returning.Message();
         layout.color = IM_COL32(233, 191, 113, 255);
     }

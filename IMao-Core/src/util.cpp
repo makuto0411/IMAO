@@ -65,7 +65,7 @@ bool IsWindowFocused(HWND windowHwnd) {
 WindowCorners GetWindowClientCorners(HWND hwnd) {
     RECT clientRect;
     if (!GetClientRect(hwnd, &clientRect)) {
-        std::cout << "无法获取客户区矩形" << std::endl;
+        std::cout << "クライアント領域の矩形を取得できません" << std::endl;
         return {};
     }
 
@@ -78,7 +78,7 @@ WindowCorners GetWindowClientCorners(HWND hwnd) {
         !ClientToScreen(hwnd, &topRight) ||
         !ClientToScreen(hwnd, &bottomLeft) ||
         !ClientToScreen(hwnd, &bottomRight)) {
-        std::cout << "无法转换为屏幕坐标" << std::endl;
+        std::cout << "画面座標に変換できません" << std::endl;
         return {};
     }
 
@@ -244,7 +244,7 @@ vector<fs::path> findFilesByExtensions(const string& folderPath,const unordered_
 
     try {
         if (!fs::exists(folderPath) || !fs::is_directory(folderPath)) {
-            cerr << "错误: 路径不存在或不是文件夹 - " << folderPath << endl;
+            cerr << "エラー: パスが存在しないか、フォルダーではありません - " << folderPath << endl;
             return resultFiles;
         }
 
@@ -260,10 +260,10 @@ vector<fs::path> findFilesByExtensions(const string& folderPath,const unordered_
         }
     }
     catch (const fs::filesystem_error& e) {
-        cerr << "文件系统错误: " << e.what() << endl;
+        cerr << "ファイルシステムエラー: " << e.what() << endl;
     }
     catch (const exception& e) {
-        cerr << "错误: " << e.what() << endl;
+        cerr << "エラー: " << e.what() << endl;
     }
 
     return resultFiles;

@@ -23,7 +23,7 @@
     <BaseOutputPath>..\</BaseOutputPath>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefaultLanguage>en-US</DefaultLanguage>
-    <SupportedLanguages>en-US;zh-CN</SupportedLanguages>
+    <SupportedLanguages>en-US;zh-CN;ja-JP</SupportedLanguages>
     <GenerateAllLanguageResourcePacks>false</GenerateAllLanguageResourcePacks>
     <GenerateResourceResourcePacks>false</GenerateResourceResourcePacks>
     <!-- The repository asset is the icon's single source of truth: release staging copies it into the
@@ -163,9 +163,11 @@
     <!-- 保留根目录的 en-us/zh-CN -->
     <KeepFolders Include="$(RootOutputDir)\en-us" />
     <KeepFolders Include="$(RootOutputDir)\zh-CN" />
+    <KeepFolders Include="$(RootOutputDir)\ja-JP" />
     <!-- 保留子目录中的 en-us/zh-CN（如 runtimes\win-x64\native\en-us） -->
     <KeepFolders Include="$(RootOutputDir)\**\en-us" />
     <KeepFolders Include="$(RootOutputDir)\**\zh-CN" />
+    <KeepFolders Include="$(RootOutputDir)\**\ja-JP" />
   </ItemGroup>
 
   <ItemGroup>

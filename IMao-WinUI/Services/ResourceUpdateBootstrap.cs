@@ -11,7 +11,7 @@ internal static class ResourceUpdateBootstrap
     {
         string path = Path.Combine(AppContext.BaseDirectory, "build-info.json");
         return File.Exists(path) ? JsonSerializer.Deserialize<BuildInfo>(File.ReadAllText(path), UpdateJson.Options)
-            ?? throw new InvalidDataException("程序版本信息无效。") : new BuildInfo();
+            ?? throw new InvalidDataException("プログラムバージョン情報が無効です。") : new BuildInfo();
     }
 
     public static ResourceSnapshotService CreateSnapshots(string? resourceStateRoot = null)
@@ -23,9 +23,9 @@ internal static class ResourceUpdateBootstrap
         if (File.Exists(descriptor))
         {
             var relative = JsonSerializer.Deserialize<ResourceSnapshot>(File.ReadAllText(descriptor), UpdateJson.Options)
-                ?? throw new InvalidDataException("内置资源清单无效。");
+                ?? throw new InvalidDataException("内蔵リソースの一覧が無効です。");
             if (!relative.Bundled || relative.FormatVersion != 1 || relative.BaselineId != info.BaselineId)
-                throw new InvalidDataException("内置资源与程序版本不一致，请重新安装完整程序包。");
+                throw new InvalidDataException("内蔵リソースがプログラムバージョンと一致しません。完全なパッケージを再インストールしてください。");
             bundled = relative with
             {
                 BaselineRoot = assets,
@@ -75,13 +75,13 @@ internal static class ResourceUpdateBootstrap
         try
         {
             keys = JsonSerializer.Deserialize<TrustedUpdateKeys>(File.ReadAllText(path), UpdateJson.Options)
-                ?? throw new InvalidDataException("更新公钥清单无效。");
-            if (keys.Keys is null || keys.Keys.Count == 0) throw new InvalidDataException("未配置可信发布公钥。");
+                ?? throw new InvalidDataException("更新用公開鍵リストが無効です。");
+            if (keys.Keys is null || keys.Keys.Count == 0) throw new InvalidDataException("信頼できる公開用公開鍵が設定されていません。");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
             keys = new();
-            initializationError = "更新功能暂不可用，请重新安装完整程序包：" + error.Message;
+            initializationError = "更新機能は現在利用できません。完全版パッケージを再インストールしてください：" + error.Message;
         }
         // The CDK is read on demand rather than cached: the player can change it in the settings page while the
         // program is running, and the next update attempt should use what is there then.
@@ -90,10 +90,10 @@ internal static class ResourceUpdateBootstrap
 
     private static string ResolveBundledPath(string assets, string relative)
     {
-        if (Path.IsPathRooted(relative)) throw new InvalidDataException("内置资源路径必须为相对路径。");
+        if (Path.IsPathRooted(relative)) throw new InvalidDataException("内蔵リソースのパスは相対パスでなければなりません。");
         string result = Path.GetFullPath(Path.Combine(assets, relative));
         if (!result.StartsWith(Path.GetFullPath(assets) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("内置资源路径越界。");
+            throw new InvalidDataException("内蔵リソースパスが範囲外です。");
         return result;
     }
 
@@ -103,7 +103,7 @@ internal static class ResourceUpdateBootstrap
         timeout.CancelAfter(TimeSpan.FromMinutes(5));
         var checkToken = timeout.Token;
         string expectedId = JsonSerializer.Deserialize<ResourceSnapshot>(await File.ReadAllTextAsync(snapshotPath, checkToken), UpdateJson.Options)?.SnapshotId
-            ?? throw new InvalidDataException("候选资源快照无效。");
+            ?? throw new InvalidDataException("候補リソースのスナップショットが無効です。");
         string exe = Path.Combine(AppContext.BaseDirectory, "IMao-CoreHost.exe");
         using var process = new Process { StartInfo = new ProcessStartInfo(exe)
         {
@@ -112,16 +112,16 @@ internal static class ResourceUpdateBootstrap
         } };
         process.StartInfo.ArgumentList.Add("--check-resource-snapshot");
         process.StartInfo.ArgumentList.Add(snapshotPath);
-        if (!process.Start()) throw new IOException("无法启动资源验证进程。");
+        if (!process.Start()) throw new IOException("リソース検証プロセスを起動できません。");
         using var registration = checkToken.Register(() => { try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } });
         Task<string> output = process.StandardOutput.ReadToEndAsync(checkToken);
         Task<string> error = process.StandardError.ReadToEndAsync(checkToken);
         try { await process.WaitForExitAsync(checkToken).ConfigureAwait(false); }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        { throw new TimeoutException("资源预检超过五分钟，请检查磁盘状态后重试。"); }
+        { throw new TimeoutException("リソースの事前確認が5分を超えました。ディスクの状態を確認して再試行してください。"); }
         string report = await output.ConfigureAwait(false), diagnostic = await error.ConfigureAwait(false);
         if (process.ExitCode != 0)
-            throw new InvalidDataException("候选地图资源未通过完整验证：" + (report + " " + diagnostic).Trim());
+            throw new InvalidDataException("候補マップリソースが完全検証に合格しませんでした：" + (report + " " + diagnostic).Trim());
         // Require a positive machine-readable response, not only process exit status.
         bool ready = false;
         foreach (string line in report.Split('\n', StringSplitOptions.RemoveEmptyEntries))
@@ -134,6 +134,6 @@ internal static class ResourceUpdateBootstrap
             }
             catch (JsonException) { }
         }
-        if (!ready) throw new InvalidDataException("资源验证进程未返回就绪确认。");
+        if (!ready) throw new InvalidDataException("リソース検証プロセスが準備完了の確認を返しませんでした。");
     }
 }

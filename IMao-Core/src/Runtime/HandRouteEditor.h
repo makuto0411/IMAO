@@ -10,16 +10,16 @@ inline const HandRouteNode* FindHandNode(const HandRouteEditor& editor,const std
 // Validate the entire forest, including disconnected fragments. Empty order means it
 // has no single navigable chain, rather than silently choosing the first fragment.
 inline std::vector<std::string> HandRouteOrder(const HandRouteEditor& editor) {
-    if(editor.nodes.size()>MaxTargets)throw std::invalid_argument("单条路线最多 500 点");
+    if(editor.nodes.size()>MaxTargets)throw std::invalid_argument("1本のルートは最大 500 地点までです");
     std::unordered_set<std::string> ids,points;
     for(const auto& node:editor.nodes)
         if(node.id.empty()||!ids.insert(node.id).second||!points.insert(Key(node.point)).second)
-            throw std::invalid_argument("编辑点位身份无效或重复");
+            throw std::invalid_argument("編集地点の識別情報が無効か、重複しています");
     std::map<std::string,std::string> next,previous;
     for(const auto& edge:editor.edges) {
         if(edge.from==edge.to||!ids.contains(edge.from)||!ids.contains(edge.to)||
             !next.emplace(edge.from,edge.to).second||!previous.emplace(edge.to,edge.from).second)
-            throw std::invalid_argument("路线不能自连接或分叉");
+            throw std::invalid_argument("ルートは自己接続や分岐ができません");
     }
     std::vector<std::string> order;std::size_t chains=0,visited=0;
     for(const auto& [from,to]:next)if(!previous.contains(from)) {
@@ -28,7 +28,7 @@ inline std::vector<std::string> HandRouteOrder(const HandRouteEditor& editor) {
         while(next.contains(id)){++visited;id=next.at(id);chain.push_back(id);}
         if(chains==1)order=std::move(chain);
     }
-    if(visited!=editor.edges.size())throw std::invalid_argument("路线不能形成闭环");
+    if(visited!=editor.edges.size())throw std::invalid_argument("ルートは閉じたループにできません");
     return chains==1?order:std::vector<std::string>{};
 }
 inline std::vector<ItemDatas> HandRouteStops(const HandRouteEditor& editor) {

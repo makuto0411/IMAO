@@ -25,7 +25,7 @@ export function isAccountId(value) {
 
 /** 生成账号对应的 WebDAV 文件名 */
 export function accountFileName(accountId) {
-  if (!isAccountId(accountId)) throw new Error("无效的库街区账号 ID（仅支持纯数字）。");
+  if (!isAccountId(accountId)) throw new Error("無効なKuroBBSアカウントIDです（数字のみ対応）。");
   return `kuro_${accountId}.json`;
 }
 
@@ -52,22 +52,22 @@ export function isPrivateOrLoopbackHost(host) {
 /** 校验并规范化 WebDAV 基础地址（末尾补齐斜杠；公网强制 HTTPS） */
 export function validateBaseUrl(rawUrl) {
   if (typeof rawUrl !== "string" || !rawUrl.trim()) {
-    throw new Error("请输入 WebDAV 服务地址。");
+    throw new Error("WebDAVサービスアドレスを入力してください。");
   }
   let url;
   try {
     url = new URL(rawUrl.trim());
   } catch {
-    throw new Error("WebDAV 地址格式无效，请输入完整 URL（如 https://dav.jianguoyun.com/dav/）。");
+    throw new Error("WebDAVアドレスの形式が無効です。完全なURLを入力してください（例：https://dav.jianguoyun.com/dav/）。");
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw new Error("WebDAV 地址仅支持 https://（局域网或本机可放行 http://）。");
+    throw new Error("WebDAVアドレスは https:// のみ対応しています（LANまたはこのPCでは http:// も許可されます）。");
   }
   if (url.protocol === "http:" && !isPrivateOrLoopbackHost(url.hostname)) {
-    throw new Error("公网 WebDAV 地址必须使用 https://，以防凭据明文传输。");
+    throw new Error("認証情報の平文送信を防ぐため、公開ネットワークのWebDAVアドレスは https:// を使用する必要があります。");
   }
   if (url.search || url.hash) {
-    throw new Error("WebDAV 地址不应包含查询参数或锚点。");
+    throw new Error("WebDAVアドレスにクエリパラメータやアンカーを含めることはできません。");
   }
   const href = url.href.endsWith("/") ? url.href : `${url.href}/`;
   return href;
@@ -128,16 +128,16 @@ export async function encryptEnvelopeWithMaterial({
   userInfoJson = "",
   timestampUtc = new Date().toISOString()
 }) {
-  if (!isAccountId(accountId)) throw new Error("无效的库街区账号 ID（仅支持纯数字）。");
-  if (!Number.isInteger(version) || version <= 0) throw new Error("版本号必须为正整数。");
+  if (!isAccountId(accountId)) throw new Error("無効なKuroBBSアカウントIDです（数字のみ対応）。");
+  if (!Number.isInteger(version) || version <= 0) throw new Error("バージョン番号は正の整数である必要があります。");
   if (typeof token !== "string" || !token.trim() || token.length > MAX_TOKEN_LENGTH) {
-    throw new Error("无效的库街区登录凭据。");
+    throw new Error("無効なKuroBBSログイン認証情報です。");
   }
-  if (typeof passphrase !== "string" || !passphrase) throw new Error("同步加密口令不能为空。");
-  if (salt.length !== SALT_BYTES || nonce.length !== NONCE_BYTES) throw new Error("加密随机参数长度无效。");
-  if (iterations < MIN_ITERATIONS || iterations > MAX_ITERATIONS) throw new Error("PBKDF2 迭代次数超出安全范围。");
+  if (typeof passphrase !== "string" || !passphrase) throw new Error("同期用暗号化パスフレーズは空にできません。");
+  if (salt.length !== SALT_BYTES || nonce.length !== NONCE_BYTES) throw new Error("暗号化ランダムパラメーターの長さが無効です。");
+  if (iterations < MIN_ITERATIONS || iterations > MAX_ITERATIONS) throw new Error("PBKDF2の反復回数が安全な範囲を超えています。");
   const safeUserInfo = typeof userInfoJson === "string" ? userInfoJson : "";
-  if (safeUserInfo.length > MAX_USER_INFO_LENGTH) throw new Error("用户信息载荷超过长度限制。");
+  if (safeUserInfo.length > MAX_USER_INFO_LENGTH) throw new Error("ユーザー情報ペイロードが長さ制限を超えています。");
 
   const payloadJson = JSON.stringify({
     accountId,
@@ -180,26 +180,26 @@ export async function encryptEnvelope(params) {
 
 /** 解密云端信封并校验 AAD 与账号一致性 */
 export async function decryptEnvelope(envelope, passphrase) {
-  if (!envelope || typeof envelope !== "object") throw new Error("云端凭证信封格式无效。");
+  if (!envelope || typeof envelope !== "object") throw new Error("クラウド認証情報エンベロープの形式が無効です。");
   if (envelope.schemaVersion !== SCHEMA_VERSION) {
     throw new Error(`不支持的云端凭证信封版本：${envelope.schemaVersion}。`);
   }
-  if (!isAccountId(envelope.accountId)) throw new Error("云端凭证账号 ID 无效。");
-  if (!Number.isInteger(envelope.version) || envelope.version <= 0) throw new Error("云端凭证版本号无效。");
-  if (typeof passphrase !== "string" || !passphrase) throw new Error("同步加密口令不能为空。");
+  if (!isAccountId(envelope.accountId)) throw new Error("クラウド認証情報のアカウント ID が無効です。");
+  if (!Number.isInteger(envelope.version) || envelope.version <= 0) throw new Error("クラウド認証情報のバージョン番号が無効です。");
+  if (typeof passphrase !== "string" || !passphrase) throw new Error("同期用暗号化パスフレーズは空にできません。");
   if (envelope.kdf?.alg !== KDF_ALG || envelope.cipher?.alg !== CIPHER_ALG) {
-    throw new Error("云端凭证加密算法不受支持。");
+    throw new Error("クラウド認証情報の暗号化アルゴリズムがサポートされていません。");
   }
   const iterations = envelope.kdf.iterations;
   if (!Number.isInteger(iterations) || iterations < MIN_ITERATIONS || iterations > MAX_ITERATIONS) {
-    throw new Error("云端凭证密钥派生迭代次数不合法。");
+    throw new Error("クラウド認証情報の鍵導出反復回数が不正です。");
   }
 
   const salt = base64ToBytes(envelope.kdf.salt);
   const nonce = base64ToBytes(envelope.cipher.nonce);
   const combined = base64ToBytes(envelope.cipher.ciphertext);
   if (salt.length !== SALT_BYTES || nonce.length !== NONCE_BYTES || combined.length <= TAG_BYTES) {
-    throw new Error("云端凭证密文结构损坏。");
+    throw new Error("クラウド認証情報の暗号文構造が破損しています。");
   }
 
   const key = await deriveAesKey(passphrase, salt, iterations);
@@ -211,15 +211,15 @@ export async function decryptEnvelope(envelope, passphrase) {
       combined
     );
   } catch {
-    throw new Error("解密失败：同步加密口令不正确或云端文件已被篡改。");
+    throw new Error("復号に失敗しました：同期用暗号化パスフレーズが正しくないか、クラウドファイルが改ざんされています。");
   }
 
   const payload = JSON.parse(decoder.decode(plaintextBuffer));
   if (payload?.accountId !== envelope.accountId) {
-    throw new Error("凭证载荷中的账号与信封声明不一致。");
+    throw new Error("認証情報ペイロードのアカウントがエンベロープの宣言と一致しません。");
   }
   if (typeof payload.token !== "string" || !payload.token.trim() || payload.token.length > MAX_TOKEN_LENGTH) {
-    throw new Error("解密后的登录凭据无效。");
+    throw new Error("復号後のログイン認証情報が無効です。");
   }
   return {
     accountId: payload.accountId,
@@ -244,7 +244,7 @@ export function encodeConfigBundle({ baseUrl, username, password, passphrase }) 
 
 /** 解码便携配置文本 */
 export function decodeConfigBundle(text) {
-  if (typeof text !== "string" || !text.trim()) throw new Error("配置文本为空。");
+  if (typeof text !== "string" || !text.trim()) throw new Error("設定テキストが空です。");
   const trimmed = text.trim();
   if (!trimmed.startsWith(CONFIG_BUNDLE_PREFIX)) {
     throw new Error(`配置文本格式不正确（应以 ${CONFIG_BUNDLE_PREFIX} 开头）。`);
@@ -253,7 +253,7 @@ export function decodeConfigBundle(text) {
   const pad = b64.length % 4;
   if (pad === 2) b64 += "==";
   else if (pad === 3) b64 += "=";
-  else if (pad !== 0) throw new Error("配置文本编码长度无效。");
+  else if (pad !== 0) throw new Error("設定テキストのエンコード長が無効です。");
 
   const parsed = JSON.parse(decoder.decode(base64ToBytes(b64)));
   const baseUrl = validateBaseUrl(parsed?.baseUrl);

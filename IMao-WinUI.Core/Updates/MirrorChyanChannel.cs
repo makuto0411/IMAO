@@ -166,13 +166,13 @@ public static class MirrorChyanChannel
         try
         {
             var response = JsonSerializer.Deserialize<Response>(json, UpdateJson.Options);
-            if (response?.Code is not int code) return Malformed("Mirror酱 的响应缺少状态码。");
+            if (response?.Code is not int code) return Malformed("Mirror酱のレスポンスにステータスコードがありません。");
             error = ToError(code);
             message = response.Msg ?? "";
             payload = response.Data;
-            if (error == MirrorChyanError.None && payload is null) return Malformed("Mirror酱 的响应缺少内容。");
+            if (error == MirrorChyanError.None && payload is null) return Malformed("Mirror酱のレスポンスに内容がありません。");
         }
-        catch (JsonException) { return Malformed("Mirror酱 的响应不是有效的 JSON。"); }
+        catch (JsonException) { return Malformed("Mirror酱のレスポンスは有効なJSONではありません。"); }
 
         var version = NormalizeVersion(payload?.VersionName);
         var result = new MirrorChyanResult
@@ -188,7 +188,7 @@ public static class MirrorChyanChannel
             CdkExpiresAt = payload?.CdkExpiredTime is long seconds and > 0 ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null,
         };
         if (error != MirrorChyanError.None) return result;
-        if (version.Length == 0) return result with { Error = MirrorChyanError.Malformed, Message = "Mirror酱 返回的版本号无法与本地比较。" };
+        if (version.Length == 0) return result with { Error = MirrorChyanError.Malformed, Message = "Mirror酱が返したバージョン番号をローカルと比較できません。" };
         return result with { HasUpdate = Compare(version, programVersion) > 0 };
     }
 
@@ -196,7 +196,7 @@ public static class MirrorChyanChannel
     public static MirrorChyanResult Unreachable(string reason) => new()
     {
         Error = MirrorChyanError.Unreachable,
-        Message = "Mirror酱 暂时无法访问：" + reason,
+        Message = "Mirror酱に現在アクセスできません：" + reason,
     };
 
     /// <summary>
@@ -249,16 +249,16 @@ public static class MirrorChyanChannel
     /// </summary>
     private static string Describe(MirrorChyanError error, string serverMessage) => error switch
     {
-        MirrorChyanError.KeyExpired => "Mirror酱 CDK 已过期，请在设置中更换或前往续费。",
-        MirrorChyanError.KeyInvalid => "Mirror酱 CDK 不正确，请在设置中检查。",
-        MirrorChyanError.QuotaExhausted => "Mirror酱 CDK 今日下载次数已达上限，请明日再试。",
-        MirrorChyanError.KeyMismatched => "这个 Mirror酱 CDK 不适用于本应用。",
-        MirrorChyanError.KeyBlocked => "Mirror酱 CDK 已被封禁，请联系 Mirror酱 售后。",
-        MirrorChyanError.ResourceNotFound => "Mirror酱 上暂时没有适用于当前平台的版本。",
+        MirrorChyanError.KeyExpired => "Mirror酱 CDKの有効期限が切れています。設定で交換するか、更新手続きを行ってください。",
+        MirrorChyanError.KeyInvalid => "Mirror酱 CDKが正しくありません。設定で確認してください。",
+        MirrorChyanError.QuotaExhausted => "Mirror酱 CDKの本日のダウンロード回数が上限に達しました。明日再試行してください。",
+        MirrorChyanError.KeyMismatched => "このMirror酱 CDKは本アプリには適用されません。",
+        MirrorChyanError.KeyBlocked => "Mirror酱 CDKはBANされています。Mirror酱のサポートに連絡してください。",
+        MirrorChyanError.ResourceNotFound => "Mirror酱には現在、現在のプラットフォーム向けのバージョンがありません。",
         MirrorChyanError.InvalidParams or MirrorChyanError.InvalidOs or MirrorChyanError.InvalidArch or MirrorChyanError.InvalidChannel =>
-            "Mirror酱 不接受这次请求的参数，这属于程序问题，请反馈给维护者。",
-        MirrorChyanError.Unexpected => "Mirror酱 报告了一个严重错误，请联系 Mirror酱 技术支持。" + Suffix(serverMessage),
-        _ => serverMessage.Length > 0 ? serverMessage : "Mirror酱 返回了未知错误。",
+            "Mirror酱が今回のリクエストパラメータを受け付けませんでした。これはプログラムの問題ですので、メンテナーに報告してください。",
+        MirrorChyanError.Unexpected => "Mirror酱が重大なエラーを報告しました。Mirror酱のテクニカルサポートに連絡してください。" + Suffix(serverMessage),
+        _ => serverMessage.Length > 0 ? serverMessage : "Mirror酱が不明なエラーを返しました。",
     };
 
     private static string Suffix(string serverMessage) => serverMessage.Length > 0 ? "（" + serverMessage + "）" : "";

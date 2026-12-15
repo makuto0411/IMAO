@@ -141,7 +141,7 @@ public sealed record ResourceSnapshot
 
 /// <summary>
 /// One progress report. <see cref="Stage"/> says what is happening right now and <see cref="Source"/> names the
-/// transport carrying it - "Mirror酱", "GitHub" or "本机已有文件" - which is empty while that is still being
+/// transport carrying it - "Mirror酱", "GitHub" or "このPCの既存ファイル" - which is empty while that is still being
 /// decided, so the interface can show "where from" and "what now" as two lines instead of guessing.
 ///
 /// <c>Total == 0</c> means this stage has no measurable unit yet. The interface renders that as a bar that is

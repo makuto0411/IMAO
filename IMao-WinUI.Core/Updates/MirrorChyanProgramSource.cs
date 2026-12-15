@@ -64,7 +64,7 @@ public sealed class MirrorChyanProgramSource : IProgramFileSupplier
         {
             if (!Uri.TryCreate(_package.Url, UriKind.Absolute, out var uri))
             {
-                LastRefusal = "镜像给出的下载地址无法解析。";
+                LastRefusal = "ミラーが提示したダウンロードアドレスを解析できません。";
                 return supplied;
             }
             var expected = package.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
@@ -91,22 +91,22 @@ public sealed class MirrorChyanProgramSource : IProgramFileSupplier
             // doubt; the signed shards are the better answer.
             if (_package.IsWholePackage && entries.Count != expected.Count)
             {
-                LastRefusal = $"镜像自称提供完整包，但压缩包只有 {entries.Count}/{expected.Count} 个清单文件。";
+                LastRefusal = $"ミラーは完全なパッケージを提供すると称していますが、アーカイブにはマニフェストファイルが {entries.Count}/{expected.Count} 個しかありません。";
                 return supplied;
             }
             var provided = package.Files.Where(f => entries.ContainsKey(f.Path)).ToList();
             if (provided.Count == 0)
             {
-                LastRefusal = "镜像的压缩包里没有签名清单中的任何文件。";
+                LastRefusal = "ミラーのアーカイブに署名マニフェストのファイルが1つもありません。";
                 return supplied;
             }
             // Recorded before extracting, so a failure part-way through can undo everything this source may
             // have touched. The fallback writes into the same directory with CreateNew, which a leftover file
             // would break.
             candidates.AddRange(provided.Select(f => f.Path));
-            _progress?.Report(new UpdateProgress("校验 Mirror酱提供的文件", 0, provided.Count, SourceName));
+            _progress?.Report(new UpdateProgress("Mirror酱が提供するファイルを検証", 0, provided.Count, SourceName));
             await ProgramPackageValidation.ExtractEntriesAsync(app, provided, entries, ct).ConfigureAwait(false);
-            _progress?.Report(new UpdateProgress("校验 Mirror酱提供的文件", provided.Count, provided.Count, SourceName));
+            _progress?.Report(new UpdateProgress("Mirror酱が提供するファイルを検証", provided.Count, provided.Count, SourceName));
             foreach (var path in candidates) supplied.Add(path);
             SuppliedCount = supplied.Count;
             return supplied;
@@ -135,7 +135,7 @@ public sealed class MirrorChyanProgramSource : IProgramFileSupplier
     /// Says which kind of download is moving: the small one that carries only what changed is the normal case,
     /// and a whole program package only arrives while MirrorChyan is still assembling the small one.
     /// </summary>
-    private string DownloadStage => _package.IsWholePackage ? "从 Mirror酱下载完整程序包" : "从 Mirror酱下载更新文件";
+    private string DownloadStage => _package.IsWholePackage ? "Mirror酱から完全なプログラムパッケージをダウンロード" : "Mirror酱から更新ファイルをダウンロード";
 
     private async Task CopyAsync(Stream input, Stream output, long ceiling, long total, CancellationToken ct)
     {
@@ -147,13 +147,13 @@ public sealed class MirrorChyanProgramSource : IProgramFileSupplier
             var count = await ReadAsync(input, buffer, watchdog, ct).ConfigureAwait(false);
             if (count == 0) break;
             copied = checked(copied + count);
-            if (copied > ceiling) throw new InvalidDataException("Mirror酱 的包超过了它可能的大小上限。");
+            if (copied > ceiling) throw new InvalidDataException("Mirror酱のパッケージが想定されるサイズ上限を超えています。");
             await output.WriteAsync(buffer.AsMemory(0, count), ct).ConfigureAwait(false);
             // Reported per read, exactly like the signed transport: the page throttles what it repaints, and a
             // stage that reports nothing is a stage the player cannot tell apart from a hang.
             _progress?.Report(new UpdateProgress(DownloadStage, copied, total, SourceName));
         }
-        if (copied == 0) throw new InvalidDataException("Mirror酱 返回了空包。");
+        if (copied == 0) throw new InvalidDataException("Mirror酱が空のパッケージを返しました。");
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public sealed class MirrorChyanProgramSource : IProgramFileSupplier
         watchdog.CancelAfter(StallTimeout);
         try { return await input.ReadAsync(buffer, watchdog.Token).ConfigureAwait(false); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        { throw new TimeoutException("Mirror酱 的下载停住不动了。"); }
+        { throw new TimeoutException("Mirror酱のダウンロードが停止しました。"); }
     }
 
     /// <summary>

@@ -39,7 +39,7 @@ public sealed class GuideImageWindow : Window
 
     public GuideImageWindow()
     {
-        Title = "攻略图片 · IMao";
+        Title = "攻略画像 · IMao";
         var root = new Grid { Padding = new Thickness(16), RowSpacing = 10 };
         GamepadWindowChrome.ApplyTheme(root);
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -48,7 +48,7 @@ public sealed class GuideImageWindow : Window
 
         title = new TextBlock { FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             Foreground = GamepadWindowChrome.Brush("IMaoTextBrush", 0xE7F0F7), VerticalAlignment = VerticalAlignment.Center };
-        root.Children.Add(GamepadWindowChrome.Header(this, title, CloseFromChromeAsync, "关闭大图"));
+        root.Children.Add(GamepadWindowChrome.Header(this, title, CloseFromChromeAsync, "拡大画像を閉じる"));
 
         picture = new Image { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center };
         scroll = new ScrollViewer
@@ -104,8 +104,8 @@ public sealed class GuideImageWindow : Window
         title.Text = header;
         status.Text = statusText;
         hint.Text = gamepad
-            ? "LT 缩小 · RT 放大 · 右摇杆/方向键平移 · B 返回攻略"
-            : "滚轮或按钮缩放 · 滚动条平移 · Enter / Esc 关闭大图";
+            ? "LT 縮小 · RT 拡大 · 右スティック/方向キーでパン · B ガイドに戻る"
+            : "ホイールまたはボタンでズーム · スクロールバーで移動 · Enter / Esc で拡大画像を閉じる";
         anchor = gameBounds;
         workArea = gameBounds is { } game
             ? DisplayArea.GetFromRect(game, DisplayAreaFallback.Nearest).WorkArea
@@ -178,7 +178,7 @@ public sealed class GuideImageWindow : Window
         // The decoder reports the pixel size asynchronously, which is the moment the window can
         // take the picture's aspect. Until then it keeps the half-screen frame it opened with.
         bitmap.ImageOpened += (_, _) => FitToPicture();
-        bitmap.ImageFailed += (_, _) => status.Text = "图片无法显示，可在库街区查看";
+        bitmap.ImageFailed += (_, _) => status.Text = "画像を表示できません。KuroBBS で確認できます";
         bitmap.UriSource = new Uri(path);
         currentBitmap = bitmap;
         picture.Source = bitmap;

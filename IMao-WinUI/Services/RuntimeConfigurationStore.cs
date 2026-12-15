@@ -26,7 +26,7 @@ internal sealed class RuntimeConfigurationStore
                 using var document = JsonDocument.Parse(text);
                 var root = document.RootElement;
                 var value = root.Deserialize<RuntimeConfiguration>()
-                    ?? throw new JsonException("配置必须是有效对象");
+                    ?? throw new JsonException("設定は有効なオブジェクトでなければなりません");
                 var hasStoredPerformanceProfile = root.TryGetProperty(nameof(RuntimeConfiguration.PerformanceProfile), out _);
                 value = Migrate(value, StoredSchemaVersion(root), hasStoredPerformanceProfile);
                 value.Validate();
@@ -43,16 +43,16 @@ internal sealed class RuntimeConfigurationStore
                 catch (Exception backupError) when (backupError is IOException or UnauthorizedAccessException)
                 {
                     writable = false;
-                    LoadError = "无法备份损坏的运行配置；修复文件权限后请重启：" + backupError.Message;
+                    LoadError = "破損した実行設定をバックアップできません。ファイル権限を修正してから再起動してください：" + backupError.Message;
                     return current = new();
                 }
-                LoadError = "运行配置损坏，已保留原始副本并恢复默认值：" + exception.Message;
+                LoadError = "実行設定が破損しています。元の複製を保持してデフォルト値に戻しました：" + exception.Message;
                 return current = new();
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
                 writable = false;
-                LoadError = "无法读取运行配置；修复文件权限后请重启：" + exception.Message;
+                LoadError = "実行設定を読み取れません。ファイル権限を修復してから再起動してください：" + exception.Message;
                 return current = new();
             }
         }

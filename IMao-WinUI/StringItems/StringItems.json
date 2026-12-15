@@ -2,853 +2,1064 @@
   "Chest": {
     "sx": {
       "en-US": "Sonance Chest",
-      "zh-CN": "声匣"
+      "zh-CN": "声匣",
+      "ja-JP": "音匣"
     },
     "sx_qq": {
       "en-US": "Sonance Chest Septimont",
-      "zh-CN": "声匣·七丘"
+      "zh-CN": "声匣·七丘",
+      "ja-JP": "音匣・セブン・ヒルズ"
     },
     "sx_lgn": {
       "en-US": "Sonance Chest Ragunna",
-      "zh-CN": "声匣·拉古那"
+      "zh-CN": "声匣·拉古那",
+      "ja-JP": "音匣・ラグーナ"
     },
     "qzx_01": {
       "en-US": "Basic Supply Chest",
-      "zh-CN": "朴素奇藏箱"
+      "zh-CN": "朴素奇藏箱",
+      "ja-JP": "素朴の秘蔵箱"
     },
     "qzx_02": {
       "en-US": "Standard Supply Chest",
-      "zh-CN": "基准奇藏箱"
+      "zh-CN": "基准奇藏箱",
+      "ja-JP": "普通の秘蔵箱"
     },
     "qzx_03": {
       "en-US": "Advanced Supply Chest",
-      "zh-CN": "精密奇藏箱"
+      "zh-CN": "精密奇藏箱",
+      "ja-JP": "精密の秘蔵箱"
     },
     "qzx_04": {
       "en-US": "Premium Supply Chest",
-      "zh-CN": "辉光奇藏箱"
+      "zh-CN": "辉光奇藏箱",
+      "ja-JP": "輝光の秘蔵箱"
     },
     "cx_01": {
       "en-US": "Tidal Heritage Green",
-      "zh-CN": "潮汐之遗·绿"
+      "zh-CN": "潮汐之遗·绿",
+      "ja-JP": "潮汐の遺産・緑"
     },
     "cx_02": {
       "en-US": "Tidal Heritage Purple",
-      "zh-CN": "潮汐之遗·紫"
+      "zh-CN": "潮汐之遗·紫",
+      "ja-JP": "潮汐の遺産・紫"
     },
     "cx_03": {
       "en-US": "Tidal Heritage Golden",
-      "zh-CN": "潮汐之遗·金"
+      "zh-CN": "潮汐之遗·金",
+      "ja-JP": "潮汐の遺産・金"
     },
     "Play_12": {
       "en-US": "Wind Chime",
-      "zh-CN": "定风铎"
+      "zh-CN": "定风铎",
+      "ja-JP": "定風鐸"
     },
     "xsd": {
       "en-US": "Rift Flutter",
-      "zh-CN": "隙声蝶"
+      "zh-CN": "隙声蝶",
+      "ja-JP": "隙声蝶"
     },
     "fls": {
       "en-US": "Sky Hunter",
-      "zh-CN": "飞猎手"
+      "zh-CN": "飞猎手",
+      "ja-JP": "飛翔ハンター"
     },
     "gjd": {
       "en-US": "Scenic Spot",
-      "zh-CN": "观景点"
+      "zh-CN": "观景点",
+      "ja-JP": "観光スポット"
     },
     "fsc": {
       "en-US": "Frost Hover Worm",
-      "zh-CN": "伏霜虫"
+      "zh-CN": "伏霜虫",
+      "ja-JP": "伏霜虫"
     },
     "YHYC": {
       "en-US": "Abyssal Legacy Cache",
-      "zh-CN": "渊海遗藏"
+      "zh-CN": "渊海遗藏",
+      "ja-JP": "淵海遺蔵"
     }
   },
   "3.0 new": {
     "zscj": {
       "en-US": "Final Sonance Fragment",
-      "zh-CN": "终声残卷"
+      "zh-CN": "终声残卷",
+      "ja-JP": "終声残巻"
     },
     "42601350": {
       "en-US": "Fern Cluster",
-      "zh-CN": "蕨团蕨"
+      "zh-CN": "蕨团蕨",
+      "ja-JP": "蕨団蕨"
     },
     "42601380": {
       "en-US": "Twin Mushroom Star",
-      "zh-CN": "双子蕈星"
+      "zh-CN": "双子蕈星",
+      "ja-JP": "双子蕈星"
     },
     "42601390": {
       "en-US": "Frost Message Flower",
-      "zh-CN": "霜信花"
+      "zh-CN": "霜信花",
+      "ja-JP": "霜信花"
     },
     "310000820": {
       "en-US": "Crackle Pop",
-      "zh-CN": "噼啪啪"
+      "zh-CN": "噼啪啪",
+      "ja-JP": "パチパチ"
     },
     "320000490": {
       "en-US": "Dual Polarity · Starrise Glow Blaster",
-      "zh-CN": "双极·星升辉铳"
+      "zh-CN": "双极·星升辉铳",
+      "ja-JP": "双極・星升輝銃"
     },
     "320000500": {
       "en-US": "Dual Polarity · Abyssal Fall Great Blade",
-      "zh-CN": "双极·渊陨重锋"
+      "zh-CN": "双极·渊陨重锋",
+      "ja-JP": "双極・淵隕重鋒"
     },
     "320000510": {
       "en-US": "Planter Warden",
-      "zh-CN": "莳植机麋"
+      "zh-CN": "莳植机麋",
+      "ja-JP": "蒔植機麋"
     },
     "320000520": {
       "en-US": "Ore Rock Warden",
-      "zh-CN": "矿岩机麋"
+      "zh-CN": "矿岩机麋",
+      "ja-JP": "鉱岩機麋"
     },
     "320000530": {
       "en-US": "Heavy Industry Iron Hoof",
-      "zh-CN": "重工铁蹄"
+      "zh-CN": "重工铁蹄",
+      "ja-JP": "重工鉄蹄"
     },
     "320000540": {
       "en-US": "Tunnel Seeker Mega Mech",
-      "zh-CN": "探隧重机"
+      "zh-CN": "探隧重机",
+      "ja-JP": "探隧重機"
     },
     "320000550": {
       "en-US": "Saw Strike Iron Phantom",
-      "zh-CN": "锯袭铁影"
+      "zh-CN": "锯袭铁影",
+      "ja-JP": "鋸襲鉄影"
     },
     "320000560": {
       "en-US": "Stealth Iron Phantom",
-      "zh-CN": "隐迹铁影"
+      "zh-CN": "隐迹铁影",
+      "ja-JP": "隠跡鉄影"
     },
     "320000570": {
       "en-US": "Frost Scale Mirage Shell",
-      "zh-CN": "霜鳞蜃甲"
+      "zh-CN": "霜鳞蜃甲",
+      "ja-JP": "霜鱗蜃甲"
     },
     "320000580": {
       "en-US": "Wind Scale Mirage Shell",
-      "zh-CN": "风鳞蜃甲"
+      "zh-CN": "风鳞蜃甲",
+      "ja-JP": "風鱗蜃甲"
     }
   },
   "Collection": {
     "T_IconC_029_UI": {
       "en-US": "Spar Feather Fruit",
-      "zh-CN": "雀翎果"
+      "zh-CN": "雀翎果",
+      "ja-JP": "雀翎果"
     },
     "T_IconC_030_UI": {
       "en-US": "Dragon's Breath Pearl",
-      "zh-CN": "龙吐珠"
+      "zh-CN": "龙吐珠",
+      "ja-JP": "龍吐珠"
     },
     "T_IconC_031_UI": {
       "en-US": "Silver Snow Lotus",
-      "zh-CN": "银雪莲"
+      "zh-CN": "银雪莲",
+      "ja-JP": "銀雪蓮"
     },
     "T_IconC_032_UI": {
       "en-US": "Dragon Glow Crystal",
-      "zh-CN": "龙萤石"
+      "zh-CN": "龙萤石",
+      "ja-JP": "龍蛍石"
     },
     "T_IconC_035_UI": {
       "en-US": "Cassia Fruit",
-      "zh-CN": "桂实"
+      "zh-CN": "桂实",
+      "ja-JP": "桂実"
     },
     "T_IconC_036_UI": {
       "en-US": "Corona Daisy",
-      "zh-CN": "日冕菊"
+      "zh-CN": "日冕菊",
+      "ja-JP": "日冕菊"
     },
     "T_IconC_037_UI": {
       "en-US": "Cloud Condensed Frankincense",
-      "zh-CN": "云凝乳香"
+      "zh-CN": "云凝乳香",
+      "ja-JP": "雲凝乳香"
     },
     "T_IconC_038_UI": {
       "en-US": "Green Branch Fruit",
-      "zh-CN": "青枝果"
+      "zh-CN": "青枝果",
+      "ja-JP": "青枝果"
     },
     "T_IconC_039_UI": {
       "en-US": "Shield Golden Beetle",
-      "zh-CN": "盾金龟"
+      "zh-CN": "盾金龟",
+      "ja-JP": "盾金亀"
     },
     "T_IconC_040_UI": {
       "en-US": "Clang Crab",
-      "zh-CN": "铛铛蟹"
+      "zh-CN": "铛铛蟹",
+      "ja-JP": "カランカラン蟹"
     },
     "T_IconC_041_UI": {
       "en-US": "Toxic Lettuce Skirt Algae",
-      "zh-CN": "毒莴裙藻"
+      "zh-CN": "毒莴裙藻",
+      "ja-JP": "毒レタス裙藻"
     },
     "T_IconC_042_UI": {
       "en-US": "Drooping Green Olive",
-      "zh-CN": "垂青橄榄"
+      "zh-CN": "垂青橄榄",
+      "ja-JP": "垂青オリーブ"
     },
     "T_IconC_043_UI": {
       "en-US": "Firework Capsule",
-      "zh-CN": "礼花蒴"
+      "zh-CN": "礼花蒴",
+      "ja-JP": "礼花蒴"
     },
     "T_IconC_044_UI": {
       "en-US": "Sword Calamus",
-      "zh-CN": "剑菖蒲"
+      "zh-CN": "剑菖蒲",
+      "ja-JP": "剣菖蒲"
     },
     "T_IconC_045_UI": {
       "en-US": "Golden Fleece",
-      "zh-CN": "“金羊毛”"
+      "zh-CN": "“金羊毛”",
+      "ja-JP": "「金羊毛」"
     },
     "T_IconC_046_UI": {
       "en-US": "Mica Glaze Rock",
-      "zh-CN": "云母釉岩"
+      "zh-CN": "云母釉岩",
+      "ja-JP": "雲母釉岩"
     },
     "T_IconC_047_UI": {
       "en-US": "Delusive Gold",
-      "zh-CN": "愚惑金"
+      "zh-CN": "愚惑金",
+      "ja-JP": "愚惑金"
     },
     "T_IconC_048_UI": {
       "en-US": "Cassia Leaf",
-      "zh-CN": "桂叶"
+      "zh-CN": "桂叶",
+      "ja-JP": "桂葉"
     },
     "T_IconC_049_UI": {
       "en-US": "Gold-Stealing Claw",
-      "zh-CN": "窃金指爪"
+      "zh-CN": "窃金指爪",
+      "ja-JP": "窃金指爪"
     },
     "T_IconC_051_UI": {
       "en-US": "Sea Hare Meat",
-      "zh-CN": "海兔肉"
+      "zh-CN": "海兔肉",
+      "ja-JP": "海兎肉"
     },
     "T_IconC_Com_004_1_UI": {
       "en-US": "Water Caltrop Fruit",
-      "zh-CN": "菱果"
+      "zh-CN": "菱果",
+      "ja-JP": "菱果"
     },
     "T_IconC_HuiYanGu_UI": {
       "en-US": "Earth Sprout Lotus",
-      "zh-CN": "地涌莲"
+      "zh-CN": "地涌莲",
+      "ja-JP": "地涌蓮"
     },
     "T_IconC_SM_Gat_01A_UI": {
       "en-US": "Water Lantern Flower",
-      "zh-CN": "水灯花"
+      "zh-CN": "水灯花",
+      "ja-JP": "水灯花"
     },
     "T_IconC_SM_Gat_01B_UI": {
       "en-US": "Fragrant Perilla",
-      "zh-CN": "香苏"
+      "zh-CN": "香苏",
+      "ja-JP": "香蘇"
     },
     "T_IconC_SM_Gat_06A_UI": {
       "en-US": "Pearl Grass",
-      "zh-CN": "珍珠草"
+      "zh-CN": "珍珠草",
+      "ja-JP": "真珠草"
     },
     "T_IconC_SM_Gat_07A_UI": {
       "en-US": "Pure Fragrance Grass",
-      "zh-CN": "清芬草"
+      "zh-CN": "清芬草",
+      "ja-JP": "清芬草"
     },
     "T_IconC_SM_Gat_08A_UI": {
       "en-US": "Cloud Dew",
-      "zh-CN": "云露"
+      "zh-CN": "云露",
+      "ja-JP": "雲露"
     },
     "T_IconC_SM_Gat_09A_UI": {
       "en-US": "Night Breath Fragrance",
-      "zh-CN": "夜息香"
+      "zh-CN": "夜息香",
+      "ja-JP": "夜息香"
     },
     "T_IconC_SM_Gat_10A_UI": {
       "en-US": "Mandarin Duck Flower",
-      "zh-CN": "鸳鸯花"
+      "zh-CN": "鸳鸯花",
+      "ja-JP": "鴛鴦花"
     },
     "T_IconC_SM_Gat_12A_UI": {
       "en-US": "Cliff Fairy",
-      "zh-CN": "崖仙子"
+      "zh-CN": "崖仙子",
+      "ja-JP": "崖仙子"
     },
     "T_IconC_SM_Gat_13A_UI": {
       "en-US": "Umbrella Guest",
-      "zh-CN": "伞下客"
+      "zh-CN": "伞下客",
+      "ja-JP": "傘下客"
     },
     "T_IconC_SM_Gat_14A_UI": {
       "en-US": "Dragon Bead Holder",
-      "zh-CN": "龙衔珠"
+      "zh-CN": "龙衔珠",
+      "ja-JP": "龍銜珠"
     },
     "T_IconC_SM_Gat_15A_UI": {
       "en-US": "Flower Mushroom",
-      "zh-CN": "花蕈"
+      "zh-CN": "花蕈",
+      "ja-JP": "花蕈"
     },
     "T_IconC_SM_Gat_19A_UI": {
       "en-US": "Plant Amber",
-      "zh-CN": "植珀"
+      "zh-CN": "植珀",
+      "ja-JP": "植珀"
     },
     "T_IconC_SM_Gat_20A_UI": {
       "en-US": "Amethyst Cluster",
-      "zh-CN": "紫晶簇"
+      "zh-CN": "紫晶簇",
+      "ja-JP": "紫晶簇"
     },
     "T_IconC_SM_Gat_21A_UI": {
       "en-US": "Bright Glow Crystal",
-      "zh-CN": "辉萤石"
+      "zh-CN": "辉萤石",
+      "ja-JP": "輝蛍石"
     },
     "T_IconC_SM_Gat_22A_UI": {
       "en-US": "Red Needle Crystal Cluster",
-      "zh-CN": "红针晶簇"
+      "zh-CN": "红针晶簇",
+      "ja-JP": "紅針晶簇"
     },
     "T_IconC_SM_Gat_24A_UI": {
       "en-US": "Viola Chinensis",
-      "zh-CN": "地丁堇"
+      "zh-CN": "地丁堇",
+      "ja-JP": "地丁菫"
     },
     "T_IconC_SM_Gat_25A_UI": {
       "en-US": "Fragrant Lemon Grass",
-      "zh-CN": "香柠草"
+      "zh-CN": "香柠草",
+      "ja-JP": "香檸草"
     },
     "T_IconC_SM_Gat_26A_UI": {
       "en-US": "Brocade Shell",
-      "zh-CN": "锦色贝"
+      "zh-CN": "锦色贝",
+      "ja-JP": "錦色貝"
     },
     "T_IconC_SM_Gat_27A_UI": {
       "en-US": "Rain Sound Snail",
-      "zh-CN": "雨声蜗"
+      "zh-CN": "雨声蜗",
+      "ja-JP": "雨声蝸"
     },
     "T_IconC_SM_Gat_28A_UI": {
       "en-US": "Hidden Fire Slough",
-      "zh-CN": "隐火蜕"
+      "zh-CN": "隐火蜕",
+      "ja-JP": "隠火蜕"
     },
     "T_IconC_Sep_021_UI": {
       "en-US": "Lotus Seed",
-      "zh-CN": "莲实"
+      "zh-CN": "莲实",
+      "ja-JP": "蓮実"
     },
     "T_IconC_Sep_061_UI": {
       "en-US": "Purple Coral",
-      "zh-CN": "紫珊瑚"
+      "zh-CN": "紫珊瑚",
+      "ja-JP": "紫珊瑚"
     },
     "T_IconC_bianzhuhua_UI": {
       "en-US": "Iris Tectorum",
-      "zh-CN": "扁竹花"
+      "zh-CN": "扁竹花",
+      "ja-JP": "扁竹花"
     },
     "T_IconC_denglongguo_UI": {
       "en-US": "Lantern Fruit",
-      "zh-CN": "灯笼果"
+      "zh-CN": "灯笼果",
+      "ja-JP": "灯籠果"
     },
     "T_IconC_fuguyoulan_UI": {
       "en-US": "Eclipse Night Orchid",
-      "zh-CN": "蚀夜幽兰"
+      "zh-CN": "蚀夜幽兰",
+      "ja-JP": "蝕夜幽蘭"
     },
     "T_IconC_limuguo_UI": {
       "en-US": "Oak Fruit",
-      "zh-CN": "栎木果"
+      "zh-CN": "栎木果",
+      "ja-JP": "櫟木果"
     },
     "T_IconC_xueyejiami_UI": {
       "en-US": "Blood Leaf Viburnum",
-      "zh-CN": "血叶荚蒾"
+      "zh-CN": "血叶荚蒾",
+      "ja-JP": "血葉莢蒾"
     },
     "T_IconC_yuezao_UI": {
       "en-US": "Moon Algae",
-      "zh-CN": "月藻"
+      "zh-CN": "月藻",
+      "ja-JP": "月藻"
     },
     "T_IconRup_SM_Gat_18A_UI": {
       "en-US": "Golden Sun Phoenix",
-      "zh-CN": "金阳凤"
+      "zh-CN": "金阳凤",
+      "ja-JP": "金陽鳳"
     },
     "T_IconRup_SM_Gat_23A_UI": {
       "en-US": "Wood Lotus",
-      "zh-CN": "木莲"
+      "zh-CN": "木莲",
+      "ja-JP": "木蓮"
     },
     "T_IconRup_SM_Gat_29A_UI": {
       "en-US": "Wonderful Yi Flower",
-      "zh-CN": "妙弋花"
+      "zh-CN": "妙弋花",
+      "ja-JP": "妙弋花"
     },
     "T_IconRup_SM_Gat_30A_UI": {
       "en-US": "Cloud Ganoderma",
-      "zh-CN": "云芝"
+      "zh-CN": "云芝",
+      "ja-JP": "雲芝"
     },
     "T_IconRup_SM_Gat_31A_UI": {
       "en-US": "Proud Frost Bell",
-      "zh-CN": "傲寒钟"
+      "zh-CN": "傲寒钟",
+      "ja-JP": "傲寒鐘"
     },
     "T_IconRup_SM_Gat_32A_UI": {
       "en-US": "Golden Bell Seed",
-      "zh-CN": "金铃子"
+      "zh-CN": "金铃子",
+      "ja-JP": "金鈴子"
     },
     "T_IconRup_SM_Gat_33A_UI": {
       "en-US": "Iris Flower",
-      "zh-CN": "鸢尾花"
+      "zh-CN": "鸢尾花",
+      "ja-JP": "鳶尾花"
     },
     "T_IconTask_Task_084_UI": {
       "en-US": "Temporary Star",
-      "zh-CN": "暂星"
+      "zh-CN": "暂星",
+      "ja-JP": "暫星"
     },
     "T_IconTask_Task_085_UI": {
       "en-US": "False Fritillary",
-      "zh-CN": "伪贝母"
+      "zh-CN": "伪贝母",
+      "ja-JP": "偽貝母"
     },
     "T_IconC_054_UI": {
       "en-US": "Afterlife",
-      "zh-CN": "“来生”"
+      "zh-CN": "“来生”",
+      "ja-JP": "「来生」"
     },
     "T_IconC_053_UI": {
       "en-US": "Abyssal Lure Lamp",
-      "zh-CN": "暗渊引灯"
+      "zh-CN": "暗渊引灯",
+      "ja-JP": "暗淵引灯"
     },
     "T_IconTask_Task_144_UI": {
       "en-US": "Sea Float Thorn",
-      "zh-CN": "海浮棘"
+      "zh-CN": "海浮棘",
+      "ja-JP": "海浮棘"
     },
     "T_IconC_yanhaipo_UI": {
       "en-US": "Salt Sea Amber",
-      "zh-CN": "盐海珀"
+      "zh-CN": "盐海珀",
+      "ja-JP": "塩海珀"
     },
     "T_IconC_056_UI": {
       "en-US": "Stone Rose",
-      "zh-CN": "石蔷薇"
+      "zh-CN": "石蔷薇",
+      "ja-JP": "石薔薇"
     },
     "T_IconC_057_UI": {
       "en-US": "Moon-Seeking Flower",
-      "zh-CN": "见月花"
+      "zh-CN": "见月花",
+      "ja-JP": "見月花"
     },
     "T_IconC_058_UI": {
       "en-US": "Bright Glow Golden Calyx",
-      "zh-CN": "辉光金盏"
+      "zh-CN": "辉光金盏",
+      "ja-JP": "輝光金盞"
     }
   },
   "Enemy": {
     "SP_IconMonsterHead_015_UI": {
       "en-US": "Vanguard Young Rock",
-      "zh-CN": "先锋幼岩"
+      "zh-CN": "先锋幼岩",
+      "ja-JP": "先鋒幼岩"
     },
     "SP_IconMonsterHead_025_UI": {
       "en-US": "Fission Young Rock",
-      "zh-CN": "裂变幼岩"
+      "zh-CN": "裂变幼岩",
+      "ja-JP": "裂変幼岩"
     },
     "SP_IconMonsterHead_035_UI": {
       "en-US": "Awakening Hunter",
-      "zh-CN": "惊蛰猎手"
+      "zh-CN": "惊蛰猎手",
+      "ja-JP": "驚蟄ハンター"
     },
     "SP_IconMonsterHead_045_UI": {
       "en-US": "Weeping Warrior",
-      "zh-CN": "鸣泣战士"
+      "zh-CN": "鸣泣战士",
+      "ja-JP": "鳴泣戦士"
     },
     "SP_IconMonsterHead_055_UI": {
       "en-US": "Judgment Warrior",
-      "zh-CN": "审判战士"
+      "zh-CN": "审判战士",
+      "ja-JP": "審判戦士"
     },
     "SP_IconMonsterHead_065_UI": {
       "en-US": "Crackle Clack",
-      "zh-CN": "咔嚓嚓"
+      "zh-CN": "咔嚓嚓",
+      "ja-JP": "カチャチャ"
     },
     "SP_IconMonsterHead_075_UI": {
       "en-US": "Zizizi",
-      "zh-CN": "阿嗞嗞"
+      "zh-CN": "阿嗞嗞",
+      "ja-JP": "アジジ"
     },
     "SP_IconMonsterHead_085_UI": {
       "en-US": "Whoosh Whiz",
-      "zh-CN": "呼咻咻"
+      "zh-CN": "呼咻咻",
+      "ja-JP": "フシュシュ"
     },
     "SP_IconMonsterHead_095_UI": {
       "en-US": "Wuka Kaka",
-      "zh-CN": "呜咔咔"
+      "zh-CN": "呜咔咔",
+      "ja-JP": "ウカカ"
     },
     "SP_IconMonsterHead_1000_UI": {
       "en-US": "Traffic Light Golem",
-      "zh-CN": "通行灯偶"
+      "zh-CN": "通行灯偶",
+      "ja-JP": "通行灯偶"
     },
     "SP_IconMonsterHead_1001_UI": {
       "en-US": "Ding Dong Dong",
-      "zh-CN": "叮咚咚"
+      "zh-CN": "叮咚咚",
+      "ja-JP": "ディンドンドン"
     },
     "SP_IconMonsterHead_1003_UI": {
       "en-US": "Patrol Machine Golem",
-      "zh-CN": "巡哨机傀"
+      "zh-CN": "巡哨机傀",
+      "ja-JP": "巡哨機傀"
     },
     "SP_IconMonsterHead_1005_UI": {
       "en-US": "Turbulent Trick Ape",
-      "zh-CN": "躁乱戏猿"
+      "zh-CN": "躁乱戏猿",
+      "ja-JP": "躁乱戯猿"
     },
     "SP_IconMonsterHead_1005_UI_1": {
       "en-US": "Sharp Claw Young Ape",
-      "zh-CN": "锐爪幼猿"
+      "zh-CN": "锐爪幼猿",
+      "ja-JP": "鋭爪幼猿"
     },
     "SP_IconMonsterHead_105_UI": {
       "en-US": "Frost Breaker Hunter",
-      "zh-CN": "破霜猎手"
+      "zh-CN": "破霜猎手",
+      "ja-JP": "破霜ハンター"
     },
     "SP_IconMonsterHead_115_UI": {
       "en-US": "Coo Puffer",
-      "zh-CN": "咕咕河豚"
+      "zh-CN": "咕咕河豚",
+      "ja-JP": "ググ河豚"
     },
     "SP_IconMonsterHead_125_UI": {
       "en-US": "Purple Feather Heron",
-      "zh-CN": "紫羽鹭"
+      "zh-CN": "紫羽鹭",
+      "ja-JP": "紫羽鷺"
     },
     "SP_IconMonsterHead_135_UI": {
       "en-US": "Green Feather Heron",
-      "zh-CN": "青羽鹭"
+      "zh-CN": "青羽鹭",
+      "ja-JP": "青羽鷺"
     },
     "SP_IconMonsterHead_145_UI": {
       "en-US": "Condensed Prism",
-      "zh-CN": "冷凝棱镜"
+      "zh-CN": "冷凝棱镜",
+      "ja-JP": "凝縮プリズム"
     },
     "SP_IconMonsterHead_155_UI": {
       "en-US": "Hot Melt Prism",
-      "zh-CN": "热熔棱镜"
+      "zh-CN": "热熔棱镜",
+      "ja-JP": "焦熱プリズム"
     },
     "SP_IconMonsterHead_165_UI": {
       "en-US": "Diffraction Prism",
-      "zh-CN": "衍射棱镜"
+      "zh-CN": "衍射棱镜",
+      "ja-JP": "回折プリズム"
     },
     "SP_IconMonsterHead_175_UI": {
       "en-US": "Annihilation Prism",
-      "zh-CN": "湮灭棱镜"
+      "zh-CN": "湮灭棱镜",
+      "ja-JP": "消滅プリズム"
     },
     "SP_IconMonsterHead_185_UI": {
       "en-US": "Solid Rock Fighter",
-      "zh-CN": "坚岩斗士"
+      "zh-CN": "坚岩斗士",
+      "ja-JP": "堅岩闘士"
     },
     "SP_IconMonsterHead_195_UI": {
       "en-US": "Decree Musician",
-      "zh-CN": "奏谕乐师"
+      "zh-CN": "奏谕乐师",
+      "ja-JP": "奏諭楽師"
     },
     "SP_IconMonsterHead_205_UI": {
       "en-US": "Chime Shaker Musician",
-      "zh-CN": "振铎乐师"
+      "zh-CN": "振铎乐师",
+      "ja-JP": "振鐸楽師"
     },
     "SP_IconMonsterHead_215_UI": {
       "en-US": "Abyssal Guard",
-      "zh-CN": "冥渊守卫"
+      "zh-CN": "冥渊守卫",
+      "ja-JP": "冥淵守衛"
     },
     "SP_IconMonsterHead_235_UI": {
       "en-US": "Patrolling Hunter",
-      "zh-CN": "巡徊猎手"
+      "zh-CN": "巡徊猎手",
+      "ja-JP": "巡徊ハンター"
     },
     "SP_IconMonsterHead_245_UI": {
       "en-US": "Rock Solid Guard",
-      "zh-CN": "磐石守卫"
+      "zh-CN": "磐石守卫",
+      "ja-JP": "磐石守衛"
     },
     "SP_IconMonsterHead_255_UI": {
       "en-US": "Wandering Flutter",
-      "zh-CN": "游弋蝶"
+      "zh-CN": "游弋蝶",
+      "ja-JP": "遊弋蝶"
     },
     "SP_IconMonsterHead_265_UI": {
       "en-US": "Broken Tusk Boar",
-      "zh-CN": "碎獠猪"
+      "zh-CN": "碎獠猪",
+      "ja-JP": "砕獠猪"
     },
     "SP_IconMonsterHead_275_UI": {
       "en-US": "Burrowing Rat",
-      "zh-CN": "遁地鼠"
+      "zh-CN": "遁地鼠",
+      "ja-JP": "遁地鼠"
     },
     "SP_IconMonsterHead_285_UI": {
       "en-US": "Green Molten Lizard (Juvenile)",
-      "zh-CN": "绿熔蜥（稚形）"
+      "zh-CN": "绿熔蜥（稚形）",
+      "ja-JP": "緑熔蜥（稚形）"
     },
     "SP_IconMonsterHead_295_UI": {
       "en-US": "Green Molten Lizard",
-      "zh-CN": "绿熔蜥"
+      "zh-CN": "绿熔蜥",
+      "ja-JP": "緑熔蜥"
     },
     "SP_IconMonsterHead_305_UI": {
       "en-US": "Thorn Rose Mushroom (Juvenile)",
-      "zh-CN": "刺玫菇（稚形）"
+      "zh-CN": "刺玫菇（稚形）",
+      "ja-JP": "刺玫菇（稚形）"
     },
     "SP_IconMonsterHead_31037_UI": {
       "en-US": "Wind Mane Wolf",
-      "zh-CN": "风鬃狼"
+      "zh-CN": "风鬃狼",
+      "ja-JP": "風鬣狼"
     },
     "SP_IconMonsterHead_31038_UI": {
       "en-US": "Thunder Mane Wolf",
-      "zh-CN": "雷鬃狼"
+      "zh-CN": "雷鬃狼",
+      "ja-JP": "雷鬣狼"
     },
     "SP_IconMonsterHead_31039_UI": {
       "en-US": "Frost Mane Wolf",
-      "zh-CN": "霜鬃狼"
+      "zh-CN": "霜鬃狼",
+      "ja-JP": "霜鬣狼"
     },
     "SP_IconMonsterHead_31040_UI": {
       "en-US": "Floating Spirit Golem · Hyde",
-      "zh-CN": "浮灵偶·海德"
+      "zh-CN": "浮灵偶·海德",
+      "ja-JP": "浮霊偶・ハイド"
     },
     "SP_IconMonsterHead_31041_UI": {
       "en-US": "Floating Spirit Golem · Lev",
-      "zh-CN": "浮灵偶·蕾弗"
+      "zh-CN": "浮灵偶·蕾弗",
+      "ja-JP": "浮霊偶・レヴ"
     },
     "SP_IconMonsterHead_31042_UI": {
       "en-US": "Floating Spirit Golem · Wright",
-      "zh-CN": "浮灵偶·莱特"
+      "zh-CN": "浮灵偶·莱特",
+      "ja-JP": "浮霊偶・ライト"
     },
     "SP_IconMonsterHead_31043_UI": {
       "en-US": "幽翎火",
-      "zh-CN": "幽翎火"
+      "zh-CN": "幽翎火",
+      "ja-JP": "幽翎火"
     },
     "SP_IconMonsterHead_31044_UI": {
       "en-US": "Cloud Sea Fairy",
-      "zh-CN": "云海妖精"
+      "zh-CN": "云海妖精",
+      "ja-JP": "雲海妖精"
     },
     "SP_IconMonsterHead_31045_UI": {
       "en-US": "Mr. Magic",
-      "zh-CN": "魔术先生"
+      "zh-CN": "魔术先生",
+      "ja-JP": "魔術師先生"
     },
     "SP_IconMonsterHead_31046_UI": {
       "en-US": "Miss Lonely",
-      "zh-CN": "寂寞小姐"
+      "zh-CN": "寂寞小姐",
+      "ja-JP": "寂寞ミス"
     },
     "SP_IconMonsterHead_31047_UI": {
       "en-US": "Foreman Puppet",
-      "zh-CN": "工头布偶"
+      "zh-CN": "工头布偶",
+      "ja-JP": "工頭布偶"
     },
     "SP_IconMonsterHead_31048_UI": {
       "en-US": "Deceitful Treasure Cache",
-      "zh-CN": "欺诈奇藏"
+      "zh-CN": "欺诈奇藏",
+      "ja-JP": "欺詐秘蔵"
     },
     "SP_IconMonsterHead_31049_UI": {
       "en-US": "Foolish Gold Young Rock",
-      "zh-CN": "愚金幼岩"
+      "zh-CN": "愚金幼岩",
+      "ja-JP": "愚金幼岩"
     },
     "SP_IconMonsterHead_31050_UI": {
       "en-US": "Glaze Transformed Young Rock",
-      "zh-CN": "釉变幼岩"
+      "zh-CN": "釉变幼岩",
+      "ja-JP": "釉変幼岩"
     },
     "SP_IconMonsterHead_31051_UI": {
       "en-US": "Pneumatic Prism",
-      "zh-CN": "气动棱镜"
+      "zh-CN": "气动棱镜",
+      "ja-JP": "気動プリズム"
     },
     "SP_IconMonsterHead_31055_UI": {
       "en-US": "Young Wyvern · Pneumatic",
-      "zh-CN": "小翼龙·气动"
+      "zh-CN": "小翼龙·气动",
+      "ja-JP": "小翼龍・気動"
     },
     "SP_IconMonsterHead_31056_UI": {
       "en-US": "Young Wyvern · Conductive",
-      "zh-CN": "小翼龙·导电"
+      "zh-CN": "小翼龙·导电",
+      "ja-JP": "小翼龍・電導"
     },
     "SP_IconMonsterHead_31057_UI": {
       "en-US": "Young Wyvern · Condensed",
-      "zh-CN": "小翼龙·冷凝"
+      "zh-CN": "小翼龙·冷凝",
+      "ja-JP": "小翼龍・凝縮"
     },
     "SP_IconMonsterHead_31058_UI": {
       "en-US": "Young Wyvern · Hot Melt",
-      "zh-CN": "小翼龙·热熔"
+      "zh-CN": "小翼龙·热熔",
+      "ja-JP": "小翼龍・焦熱"
     },
     "SP_IconMonsterHead_31059_UI": {
       "en-US": "Young Wyvern · Diffraction",
-      "zh-CN": "小翼龙·衍射"
+      "zh-CN": "小翼龙·衍射",
+      "ja-JP": "小翼龍・回折"
     },
     "SP_IconMonsterHead_31060_UI": {
       "en-US": "Young Wyvern · Annihilation",
-      "zh-CN": "小翼龙·湮灭"
+      "zh-CN": "小翼龙·湮灭",
+      "ja-JP": "小翼龍・消滅"
     },
     "SP_IconMonsterHead_31061_UI": {
       "en-US": "Avatar of the Tormented Believer",
-      "zh-CN": "苦信者的作俑"
+      "zh-CN": "苦信者的作俑",
+      "ja-JP": "苦信者の作俑"
     },
     "SP_IconMonsterHead_31062_UI": {
       "en-US": "Horned Crocodile",
-      "zh-CN": "角鳄"
+      "zh-CN": "角鳄",
+      "ja-JP": "角鰐"
     },
     "SP_IconMonsterHead_315_UI": {
       "en-US": "Thorn Rose Mushroom",
-      "zh-CN": "刺玫菇"
+      "zh-CN": "刺玫菇",
+      "ja-JP": "刺玫菇"
     },
     "SP_IconMonsterHead_32022_UI": {
       "en-US": "Wandering Knight",
-      "zh-CN": "巡游骑士"
+      "zh-CN": "巡游骑士",
+      "ja-JP": "巡遊騎士"
     },
     "SP_IconMonsterHead_32023_UI": {
       "en-US": "Illusory Day Knight",
-      "zh-CN": "幻昼骑士"
+      "zh-CN": "幻昼骑士",
+      "ja-JP": "幻昼騎士"
     },
     "SP_IconMonsterHead_32024_UI": {
       "en-US": "Night Knight",
-      "zh-CN": "暗夜骑士"
+      "zh-CN": "暗夜骑士",
+      "ja-JP": "暗夜騎士"
     },
     "SP_IconMonsterHead_32025_UI": {
       "en-US": "Toxic Crown Noble",
-      "zh-CN": "毒冠贵族"
+      "zh-CN": "毒冠贵族",
+      "ja-JP": "毒冠貴族"
     },
     "SP_IconMonsterHead_32026_UI": {
       "en-US": "Blade Wielding Noble",
-      "zh-CN": "持刃贵族"
+      "zh-CN": "持刃贵族",
+      "ja-JP": "持刃貴族"
     },
     "SP_IconMonsterHead_32027_UI": {
       "en-US": "Water Condensing Noble",
-      "zh-CN": "凝水贵族"
+      "zh-CN": "凝水贵族",
+      "ja-JP": "凝水貴族"
     },
     "SP_IconMonsterHead_32028_UI": {
       "en-US": "Floating Spirit Golem",
-      "zh-CN": "浮灵偶"
+      "zh-CN": "浮灵偶",
+      "ja-JP": "浮霊偶"
     },
     "SP_IconMonsterHead_32029_UI": {
       "en-US": "Glazed Blade Dancer",
-      "zh-CN": "琉璃刀伶"
+      "zh-CN": "琉璃刀伶",
+      "ja-JP": "瑠璃刀伶"
     },
     "SP_IconMonsterHead_32030_UI": {
       "en-US": "Giant Puppet",
-      "zh-CN": "巨布偶"
+      "zh-CN": "巨布偶",
+      "ja-JP": "巨布偶"
     },
     "SP_IconMonsterHead_32031_UI": {
       "en-US": "Fist Boulder of the Remolded Statue",
-      "zh-CN": "重塑雕像的拳砾"
+      "zh-CN": "重塑雕像的拳砾",
+      "ja-JP": "再塑像の拳礫"
     },
     "SP_IconMonsterHead_32032_UI": {
       "en-US": "Hurricane Bear",
-      "zh-CN": "飓力熊"
+      "zh-CN": "飓力熊",
+      "ja-JP": "颶力熊"
     },
     "SP_IconMonsterHead_32034_UI": {
       "en-US": "Remnant Form of the Preacher",
-      "zh-CN": "传道者的遗形"
+      "zh-CN": "传道者的遗形",
+      "ja-JP": "伝道者の遺形"
     },
     "SP_IconMonsterHead_326_UI": {
       "en-US": "Molten Fire Worm",
-      "zh-CN": "融火虫"
+      "zh-CN": "融火虫",
+      "ja-JP": "融火虫"
     },
     "SP_IconMonsterHead_329_UI": {
       "en-US": "Light Strider",
-      "zh-CN": "踏光兽"
+      "zh-CN": "踏光兽",
+      "ja-JP": "踏光獣"
     },
     "SP_IconMonsterHead_33021_UI": {
       "en-US": "Nightmare · Kelpie",
-      "zh-CN": "梦魇·凯尔匹"
+      "zh-CN": "梦魇·凯尔匹",
+      "ja-JP": "夢魘・ケルピー"
     },
     "SP_IconMonsterHead_330_UI": {
       "en-US": "Wandering Scale Core",
-      "zh-CN": "游鳞机枢"
+      "zh-CN": "游鳞机枢",
+      "ja-JP": "遊鱗機枢"
     },
     "SP_IconMonsterHead_331_UI": {
       "en-US": "Dwarf Ostrich",
-      "zh-CN": "侏侏鸵"
+      "zh-CN": "侏侏鸵",
+      "ja-JP": "侏侏鴕"
     },
     "SP_IconMonsterHead_34013_UI": {
       "en-US": "Nightmare · Bright Glow Legion",
-      "zh-CN": "梦魇·辉萤军势"
+      "zh-CN": "梦魇·辉萤军势",
+      "ja-JP": "夢魘・輝蛍軍勢"
     },
     "SP_IconMonsterHead_969_UI": {
       "en-US": "Frost Land Turtle",
-      "zh-CN": "寒霜陆龟"
+      "zh-CN": "寒霜陆龟",
+      "ja-JP": "寒霜陸亀"
     },
     "SP_IconMonsterHead_970_UI": {
       "en-US": "Chariot Blade Sickle",
-      "zh-CN": "车刃镰"
+      "zh-CN": "车刃镰",
+      "ja-JP": "車刃鎌"
     },
     "SP_IconMonsterHead_971_UI": {
       "en-US": "Chirp Puffer",
-      "zh-CN": "啾啾河豚"
+      "zh-CN": "啾啾河豚",
+      "ja-JP": "チュチュ河豚"
     },
     "SP_IconMonsterHead_972_UI": {
       "en-US": "Remnant Star · Hammer Forgemaster",
-      "zh-CN": "残星·重锤造匠"
+      "zh-CN": "残星·重锤造匠",
+      "ja-JP": "残星・重槌造匠"
     },
     "SP_IconMonsterHead_973_UI": {
       "en-US": "Remnant Star · Spear Limb Forgemaster",
-      "zh-CN": "残星·枪肢造匠"
+      "zh-CN": "残星·枪肢造匠",
+      "ja-JP": "残星・槍肢造匠"
     },
     "SP_IconMonsterHead_974_UI": {
       "en-US": "Remnant Star · Owl Face Forgemaster",
-      "zh-CN": "残星·枭面造匠"
+      "zh-CN": "残星·枭面造匠",
+      "ja-JP": "残星・梟面造匠"
     },
     "SP_IconMonsterHead_975_UI": {
       "en-US": "Executioner",
-      "zh-CN": "处刑人"
+      "zh-CN": "处刑人",
+      "ja-JP": "処刑人"
     },
     "SP_IconMonsterHead_976_UI": {
       "en-US": "Exile",
-      "zh-CN": "流放者"
+      "zh-CN": "流放者",
+      "ja-JP": "流放者"
     },
     "SP_IconMonsterHead_977_UI": {
       "en-US": "Exile",
-      "zh-CN": "流放者"
+      "zh-CN": "流放者",
+      "ja-JP": "流放者"
     },
     "SP_IconMonsterHead_978_UI": {
       "en-US": "Exile Artisan",
-      "zh-CN": "流放者工匠"
+      "zh-CN": "流放者工匠",
+      "ja-JP": "流放者工匠"
     },
     "SP_IconMonsterHead_979_UI": {
       "en-US": "Exile Chieftain",
-      "zh-CN": "流放者首领"
+      "zh-CN": "流放者首领",
+      "ja-JP": "流放者首領"
     },
     "SP_IconMonsterHead_980_UI": {
       "en-US": "Fire Mane Wolf",
-      "zh-CN": "火鬃狼"
+      "zh-CN": "火鬃狼",
+      "ja-JP": "火鬣狼"
     },
     "SP_IconMonsterHead_984_UI": {
       "en-US": "Dark Mane Wolf",
-      "zh-CN": "暗鬃狼"
+      "zh-CN": "暗鬃狼",
+      "ja-JP": "暗鬣狼"
     },
     "SP_IconMonsterHead_985_UI": {
       "en-US": "Snow Mane Wolf",
-      "zh-CN": "雪鬃狼"
+      "zh-CN": "雪鬃狼",
+      "ja-JP": "雪鬣狼"
     },
     "SP_IconMonsterHead_986_UI": {
       "en-US": "Arrow Cluster Bear",
-      "zh-CN": "箭簇熊"
+      "zh-CN": "箭簇熊",
+      "ja-JP": "箭簇熊"
     },
     "SP_IconMonsterHead_987_UI": {
       "en-US": "Crystal Claw Scorpion",
-      "zh-CN": "晶螯蝎"
+      "zh-CN": "晶螯蝎",
+      "ja-JP": "晶螯蝎"
     },
     "SP_IconMonsterHead_988_UI": {
       "en-US": "Stone Throwing Young Ape",
-      "zh-CN": "抛石幼猿"
+      "zh-CN": "抛石幼猿",
+      "ja-JP": "投石幼猿"
     },
     "SP_IconMonsterHead_989_UI": {
       "en-US": "Boisterous Wind Trick Ape",
-      "zh-CN": "嚣风戏猿"
+      "zh-CN": "嚣风戏猿",
+      "ja-JP": "囂風戯猿"
     },
     "SP_IconMonsterHead_YZ_33014_UI": {
       "en-US": "Nightmare · Fei Lian Ape",
-      "zh-CN": "梦魇·飞廉之猩"
+      "zh-CN": "梦魇·飞廉之猩",
+      "ja-JP": "夢魘・飛廉の猩"
     },
     "SP_IconMonsterHead_YZ_33015_UI": {
       "en-US": "Nightmare · Wicked Heron of Impermanence",
-      "zh-CN": "梦魇·无常凶鹭"
+      "zh-CN": "梦魇·无常凶鹭",
+      "ja-JP": "夢魘・無常凶鷺"
     },
     "SP_IconMonsterHead_YZ_33016_UI": {
       "en-US": "Nightmare · Cloud Flash Scale",
-      "zh-CN": "梦魇·云闪之鳞"
+      "zh-CN": "梦魇·云闪之鳞",
+      "ja-JP": "夢魘・雲閃の鱗"
     },
     "SP_IconMonsterHead_YZ_33017_UI": {
       "en-US": "Nightmare · Frost Thunder Scale",
-      "zh-CN": "梦魇·朔雷之鳞"
+      "zh-CN": "梦魇·朔雷之鳞",
+      "ja-JP": "夢魘・朔雷の鱗"
     },
     "SP_IconMonsterHead_YZ_33018_UI": {
       "en-US": "Nightmare · The Uncrowned",
-      "zh-CN": "梦魇·无冠者"
+      "zh-CN": "梦魇·无冠者",
+      "ja-JP": "夢魘・無冠者"
     },
     "SP_IconMonsterHead_YZ_33019_UI": {
       "en-US": "Nightmare · Blazing Rider",
-      "zh-CN": "梦魇·燎照之骑"
+      "zh-CN": "梦魇·燎照之骑",
+      "ja-JP": "夢魘・燎照の騎"
     },
     "SP_IconMonsterHead_YZ_33020_UI": {
       "en-US": "Nightmare · Mourning Bird of Prey",
-      "zh-CN": "梦魇·哀声鸷"
+      "zh-CN": "梦魇·哀声鸷",
+      "ja-JP": "夢魘・哀声鵟"
     },
     "390058": {
       "en-US": "Remnant Star · Abyssal Forgemaster",
-      "zh-CN": "残星·深海造匠"
+      "zh-CN": "残星·深海造匠",
+      "ja-JP": "残星・深海造匠"
     },
     "SP_IconMonsterHead_32036_UI": {
       "en-US": "Blazing Crown Gladiator",
-      "zh-CN": "炽冠角斗家"
+      "zh-CN": "炽冠角斗家",
+      "ja-JP": "熾冠角闘家"
     },
     "SP_IconMonsterHead_32037_UI": {
       "en-US": "Feather Crown Gladiator",
-      "zh-CN": "羽冠角斗家"
+      "zh-CN": "羽冠角斗家",
+      "ja-JP": "羽冠角闘家"
     },
     "SP_IconMonsterHead_32038_UI": {
       "en-US": "Radiant Crown Gladiator",
-      "zh-CN": "耀冠角斗家"
+      "zh-CN": "耀冠角斗家",
+      "ja-JP": "耀冠角闘家"
     },
     "SP_IconMonsterHead_32039_UI": {
       "en-US": "Frost Crown Gladiator",
-      "zh-CN": "凛冠角斗家"
+      "zh-CN": "凛冠角斗家",
+      "ja-JP": "凛冠角闘家"
     },
     "SP_IconMonsterHead_32040_UI": {
       "en-US": "Thunder Crown Gladiator",
-      "zh-CN": "雷冠角斗家"
+      "zh-CN": "雷冠角斗家",
+      "ja-JP": "雷冠角闘家"
     },
     "SP_IconMonsterHead_32041_UI": {
       "en-US": "Abyssal Crown Gladiator",
-      "zh-CN": "冥冠角斗家"
+      "zh-CN": "冥冠角斗家",
+      "ja-JP": "冥冠角闘家"
     },
     "320000420": {
       "en-US": "Arbiter",
-      "zh-CN": "裁夺者"
+      "zh-CN": "裁夺者",
+      "ja-JP": "裁奪者"
     },
     "SP_IconMonsterHead_31052_UI": {
       "en-US": "Defender Festival Envoy",
-      "zh-CN": "卫冕节使"
+      "zh-CN": "卫冕节使",
+      "ja-JP": "衛冕節使"
     },
     "SP_IconMonsterHead_31053_UI": {
       "en-US": "Absolution Festival Envoy",
-      "zh-CN": "赦罪节使"
+      "zh-CN": "赦罪节使",
+      "ja-JP": "赦罪節使"
     },
     "SP_IconMonsterHead_32033_UI": {
       "en-US": "Glorious Festival Envoy",
-      "zh-CN": "荣光节使"
+      "zh-CN": "荣光节使",
+      "ja-JP": "栄光節使"
     },
     "320000440": {
       "en-US": "Erosion Spine Dragon",
-      "zh-CN": "蚀脊龙"
+      "zh-CN": "蚀脊龙",
+      "ja-JP": "蝕脊龍"
     },
     "320000450": {
       "en-US": "Nightmare · Purple Feather Heron",
-      "zh-CN": "梦魇·紫羽鹭"
+      "zh-CN": "梦魇·紫羽鹭",
+      "ja-JP": "夢魘・紫羽鷺"
     }
   }
 }

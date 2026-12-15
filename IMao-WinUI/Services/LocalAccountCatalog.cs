@@ -33,8 +33,8 @@ public sealed class LocalAccountCatalog
     internal const int MaximumIdLength = 96;
     /// <summary>The id the application starts on when nothing else is recorded.</summary>
     public const string DefaultId = "local";
-    private const string ReadWarning = "记录本目录无法读取，当前使用默认记录本；原文件已保留，未做任何改动。";
-    private const string WriteWarning = "记录本目录无法保存，本次选择只在这次运行内有效。";
+    private const string ReadWarning = "記録帳ディレクトリを読み取れません。現在はデフォルトの記録帳を使用しています。元のファイルは保持され、変更は行われていません。";
+    private const string WriteWarning = "記録帳ディレクトリを保存できないため、今回の選択はこの実行中のみ有効です。";
 
     private readonly string legacySelectionPath;
     private readonly string credentialsDirectory;
@@ -186,7 +186,7 @@ public sealed class LocalAccountCatalog
     public bool TrySetActive(string id, out string error)
     {
         error = "";
-        if (!IsValidId(id)) { error = "记录本 id 不合法。"; return false; }
+        if (!IsValidId(id)) { error = "記録帳idが不正です。"; return false; }
         int index = accounts.FindIndex(account => account.Id == id);
         if (index < 0)
         {
@@ -220,9 +220,9 @@ public sealed class LocalAccountCatalog
         adopted = null;
         error = "";
         if (!persistable) { error = ReadWarning; return false; }
-        if (!IsValidId(id)) { error = "记录本 id 不合法。"; return false; }
-        if (accounts.Any(account => account.Id == id)) { error = $"记录本 {id} 已经在列表里。"; return false; }
-        if (accounts.Count >= MaximumAccounts) { error = $"最多只能有 {MaximumAccounts} 个记录本。"; return false; }
+        if (!IsValidId(id)) { error = "記録帳idが不正です。"; return false; }
+        if (accounts.Any(account => account.Id == id)) { error = $"記録帳 {id} はすでにリストにあります。"; return false; }
+        if (accounts.Count >= MaximumAccounts) { error = $"記録帳は最大 {MaximumAccounts} 件までです。"; return false; }
         // An id that names its own account keeps that binding, exactly as seeding would have set it.
         string binding = IsValidKuroAccount(kuroAccountId) ? kuroAccountId : SeedBinding(id);
         if (binding.Length > 0 && accounts.Any(account => account.KuroAccountId == binding)) binding = "";
@@ -236,11 +236,11 @@ public sealed class LocalAccountCatalog
     {
         created = null;
         error = "";
-        if (!IsValidName(name)) { error = $"记录本名字需要 1~{MaximumNameLength} 个字符，且不能包含控制字符。"; return false; }
-        if (kuroAccountId.Length > 0 && !IsValidKuroAccount(kuroAccountId)) { error = "库街区账号只能填数字，或留空表示不绑定。"; return false; }
-        if (accounts.Count >= MaximumAccounts) { error = $"最多只能有 {MaximumAccounts} 个记录本。"; return false; }
+        if (!IsValidName(name)) { error = $"記録帳名は1〜{MaximumNameLength} 文字で、制御文字を含められません。"; return false; }
+        if (kuroAccountId.Length > 0 && !IsValidKuroAccount(kuroAccountId)) { error = "KuroBBSアカウントには数字のみ入力できます。空欄の場合は紐付けなしを意味します。"; return false; }
+        if (accounts.Count >= MaximumAccounts) { error = $"記録帳は最大 {MaximumAccounts} 件までです。"; return false; }
         if (kuroAccountId.Length > 0 && accounts.Any(account => account.KuroAccountId == kuroAccountId))
-        { error = $"库街区账号 {kuroAccountId} 已经绑定在另一个记录本上；一个账号只能绑定一个记录本。"; return false; }
+        { error = $"KuroBBSアカウント {kuroAccountId} はすでに別の記録帳に紐付けられています。1つのアカウントは1つの記録帳にのみ紐付けできます。"; return false; }
         string id = NewId();
         created = new LocalAccount(id, name.Trim(), kuroAccountId, DateTimeOffset.UtcNow, null);
         accounts.Add(created);
@@ -251,9 +251,9 @@ public sealed class LocalAccountCatalog
     public bool TryRename(string id, string name, out string error)
     {
         error = "";
-        if (!IsValidName(name)) { error = $"记录本名字需要 1~{MaximumNameLength} 个字符，且不能包含控制字符。"; return false; }
+        if (!IsValidName(name)) { error = $"記録帳名は1〜{MaximumNameLength} 文字で、制御文字を含められません。"; return false; }
         int index = accounts.FindIndex(account => account.Id == id);
-        if (index < 0) { error = $"没有名为 {id} 的记录本。"; return false; }
+        if (index < 0) { error = $"{id} という名前の記録帳はありません。"; return false; }
         accounts[index] = accounts[index] with { Name = name.Trim() };
         Save();
         return true;
@@ -266,11 +266,11 @@ public sealed class LocalAccountCatalog
     public bool TryBind(string id, string kuroAccountId, out string error)
     {
         error = "";
-        if (kuroAccountId.Length > 0 && !IsValidKuroAccount(kuroAccountId)) { error = "库街区账号只能填数字，或留空表示不绑定。"; return false; }
+        if (kuroAccountId.Length > 0 && !IsValidKuroAccount(kuroAccountId)) { error = "KuroBBSアカウントには数字のみ入力できます。空欄の場合は紐付けなしを意味します。"; return false; }
         int index = accounts.FindIndex(account => account.Id == id);
-        if (index < 0) { error = $"没有名为 {id} 的记录本。"; return false; }
+        if (index < 0) { error = $"{id} という名前の記録帳はありません。"; return false; }
         if (kuroAccountId.Length > 0 && accounts.Any(account => account.Id != id && account.KuroAccountId == kuroAccountId))
-        { error = $"库街区账号 {kuroAccountId} 已经绑定在另一个记录本上；一个账号只能绑定一个记录本。"; return false; }
+        { error = $"KuroBBSアカウント {kuroAccountId} はすでに別の記録帳に紐付けられています。1つのアカウントは1つの記録帳にのみ紐付けできます。"; return false; }
         accounts[index] = accounts[index] with { KuroAccountId = kuroAccountId };
         Save();
         return true;
@@ -283,7 +283,7 @@ public sealed class LocalAccountCatalog
     /// timestamped folder under deleted/. The last ledger cannot be removed, and the active one is
     /// replaced by the first remaining. A stored credential is deliberately left where it is: it
     /// belongs to the Kuro account, not to this ledger, so removing the ledger only ends the
-    /// binding. "断开库街区连接" is the one action that forgets a credential.
+    /// binding. "KuroBBSとの接続を解除" is the one action that forgets a credential.
     /// <para>
     /// Parking the same state twice is refused. 删除 → 恢复 → 删除 would otherwise leave one
     /// identical folder per round, and since the folder name is a timestamp nothing would ever
@@ -305,8 +305,8 @@ public sealed class LocalAccountCatalog
         note = "";
         if (!persistable) { error = ReadWarning; return false; }
         int index = accounts.FindIndex(account => account.Id == id);
-        if (index < 0) { error = $"没有名为 {id} 的记录本。"; return false; }
-        if (accounts.Count <= 1) { error = "至少要保留一个记录本。"; return false; }
+        if (index < 0) { error = $"{id} という名前の記録帳はありません。"; return false; }
+        if (accounts.Count <= 1) { error = "記録帳は少なくとも1つ残してください。"; return false; }
         var account = accounts[index];
         string progress = ProgressPath(id);
         string? routes = RoutesPath(id);
@@ -315,7 +315,7 @@ public sealed class LocalAccountCatalog
         {
             if (live.IsEmpty)
             {
-                note = "这本记录本还没有进度文件，没有需要归档的内容。";
+                note = "この記録帳にはまだ進捗ファイルがなく、アーカイブする内容はありません。";
             }
             else if (FindIdenticalArchive(account, live) is { } duplicate)
             {
@@ -323,7 +323,7 @@ public sealed class LocalAccountCatalog
                 // second time — the bytes that stay are the bytes it had.
                 DeleteIfPresent(progress, directory: false);
                 if (routes is not null) DeleteIfPresent(routes, directory: true);
-                note = $"deleted 里已经有一份完全相同的副本（{System.IO.Path.GetFileName(duplicate)}），没有重复归档。";
+                note = $"deleted にはすでにまったく同じコピー（{System.IO.Path.GetFileName(duplicate)}）があるため、重複してアーカイブしませんでした。";
             }
             else
             {
@@ -342,7 +342,7 @@ public sealed class LocalAccountCatalog
         }
         catch (Exception moveError) when (moveError is IOException or UnauthorizedAccessException)
         {
-            error = "无法移动记录本文件：" + moveError.Message;
+            error = "記録帳ファイルを移動できません：" + moveError.Message;
             return false;
         }
         accounts.RemoveAt(index);
@@ -595,7 +595,7 @@ public sealed class LocalAccountCatalog
                     string id = System.IO.Path.GetFileNameWithoutExtension(file);
                     if (!IsValidId(id))
                     {
-                        Warning = Append(Warning, $"忽略了一个名字不能作为记录本的文件：{System.IO.Path.GetFileName(file)}");
+                        Warning = Append(Warning, $"記録帳名として使用できないファイル名のため無視しました：{System.IO.Path.GetFileName(file)}");
                         continue;
                     }
                     Consider(id);
@@ -613,8 +613,8 @@ public sealed class LocalAccountCatalog
             accounts.Add(new LocalAccount(id, SeedName(id), SeedBinding(id), null, null));
     }
 
-    private static string SeedName(string id) => id == DefaultId ? "默认"
-        : id.StartsWith("kuro_", StringComparison.Ordinal) && id[5..].All(char.IsAsciiDigit) ? "库街区 " + id[5..]
+    private static string SeedName(string id) => id == DefaultId ? "デフォルト"
+        : id.StartsWith("kuro_", StringComparison.Ordinal) && id[5..].All(char.IsAsciiDigit) ? "KuroBBS " + id[5..]
         : id;
 
     // Only a name that also passes the binding rules becomes a binding, so a seeded list

@@ -35,7 +35,7 @@ public sealed class CoreRuntimeStatus
     public string Quality { get; init; } = string.Empty;
 
     [JsonPropertyName("message")]
-    public string Message { get; init; } = "正在连接核心";
+    public string Message { get; init; } = "コアに接続しています";
 
     [JsonPropertyName("minimapMarkers")]
     public int MinimapMarkers { get; init; }
@@ -76,16 +76,16 @@ public sealed class CoreRuntimeStatus
 
     public string DisplayState => CoreState switch
     {
-        "connecting" => "正在连接核心",
-        "ready" => "核心已就绪",
-        "waitingForGame" => "等待游戏窗口",
-        "startingOverlay" => "正在启动叠加层",
-        "loading" => "正在加载资源",
-        "running" => "正在运行",
-        "recovering" => "正在恢复定位",
-        "stopping" => "正在停止",
-        "stopped" => "核心已停止",
-        "faulted" => "核心故障",
+        "connecting" => "コアに接続しています",
+        "ready" => "コアの準備完了",
+        "waitingForGame" => "ゲームウィンドウを待っています",
+        "startingOverlay" => "オーバーレイを起動しています",
+        "loading" => "リソースを読み込み中",
+        "running" => "実行中",
+        "recovering" => "位置特定を復旧しています",
+        "stopping" => "停止しています",
+        "stopped" => "コアを停止しました",
+        "faulted" => "コア障害",
         _ => CoreState
     };
 }
@@ -103,9 +103,9 @@ public sealed class OcrBackendStatus
 
     public string DisplayText => Backend switch
     {
-        "waiting" => "坐标识别：等待初始化",
-        "failed" => $"坐标识别：不可用 · {Fallback}",
-        _ => Requested == "cloud" ? "坐标识别：云游戏增强（就绪）" : "坐标识别：默认通用（就绪）"
+        "waiting" => "座標認識：初期化待ち",
+        "failed" => $"座標認識：利用不可 · {Fallback}",
+        _ => Requested == "cloud" ? "座標認識：クラウドゲーム強化（準備完了）" : "座標認識：デフォルト汎用（準備完了）"
     };
 }
 

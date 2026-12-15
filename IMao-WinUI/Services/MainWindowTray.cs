@@ -137,8 +137,8 @@ internal sealed class MainWindowTray : IDisposable
         uint choice;
         try
         {
-            AppendMenu(menu, 0, 1, "打开 IMao");
-            AppendMenu(menu, 0, 2, "完全退出");
+            AppendMenu(menu, 0, 1, "IMao を開く");
+            AppendMenu(menu, 0, 2, "完全に終了");
             SetForegroundWindow(data.Window);
             choice = TrackPopupMenu(menu, 0x102, x, y, 0, data.Window, 0); // TPM_RETURNCMD | TPM_RIGHTBUTTON
             PostMessage(data.Window, 0, 0, 0);

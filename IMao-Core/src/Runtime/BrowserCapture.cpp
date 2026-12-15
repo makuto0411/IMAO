@@ -13,7 +13,7 @@ std::uint64_t Decimal(const nlohmann::json& value) {
     const auto text=value.get<std::string>();std::uint64_t parsed=0;
     const auto result=std::from_chars(text.data(),text.data()+text.size(),parsed);
     if(result.ec!=std::errc{} || result.ptr!=text.data()+text.size() || !parsed)
-        throw std::invalid_argument("窗口标识无效，请重新选择窗口");
+        throw std::invalid_argument("ウィンドウ識別子が無効です。ウィンドウを選び直してください");
     return parsed;
 }
 std::string Base64(const std::vector<unsigned char>& input) {
@@ -28,16 +28,16 @@ std::string Base64(const std::vector<unsigned char>& input) {
 }
 }
 GameCaptureTarget::Selection Parse(const nlohmann::json& value) {
-    if(value.at("version")!=1 || value.at("kind")!="cloudBrowser") throw std::invalid_argument("不支持的窗口来源");
+    if(value.at("version")!=1 || value.at("kind")!="cloudBrowser") throw std::invalid_argument("サポートされていないウィンドウのソースです");
     const auto handle=Decimal(value.at("hwnd"));
-    if(handle>UINTPTR_MAX) throw std::invalid_argument("窗口句柄超出范围");
+    if(handle>UINTPTR_MAX) throw std::invalid_argument("ウィンドウハンドルが範囲外です");
     GameCaptureTarget::Selection target;
     target.window=reinterpret_cast<HWND>(static_cast<std::uintptr_t>(handle));
-    const auto pid=Decimal(value.at("pid"));if(pid>MAXDWORD) throw std::invalid_argument("进程标识超出范围");
+    const auto pid=Decimal(value.at("pid"));if(pid>MAXDWORD) throw std::invalid_argument("プロセス識別子が範囲外です");
     target.process=static_cast<DWORD>(pid);target.created=Decimal(value.at("processCreatedAt"));
     if(!GameCaptureTarget::Matches(target) || !GameCaptureTarget::Browser(target.window) ||
         GameCaptureTarget::ProcessCreated(target.process)!=target.created)
-        throw std::invalid_argument("云鸣潮窗口或游戏区域已变化，请重新选择窗口");
+        throw std::invalid_argument("クラウド鳴潮のウィンドウまたはゲーム領域が変化しました。ウィンドウを選び直してください");
     std::string error;
     if(!GameCaptureTarget::ResolveBrowserSurface(target,error)) throw std::runtime_error(error);
     return target;
@@ -49,13 +49,13 @@ nlohmann::json Preview(const nlohmann::json& request) {
         winrt::init_apartment(winrt::apartment_type::multi_threaded);
         CaptureSnapshot capture(target.window);cv::Mat frame;
         if(!capture.WaitForFirstFrame(frame,std::chrono::milliseconds(2000)) || frame.empty())
-            throw std::runtime_error("无法获取窗口预览，请保持云鸣潮窗口可见后重试");
+            throw std::runtime_error("ウィンドウのプレビューを取得できません。クラウド鳴潮のウィンドウを表示したまま再試行してください");
         ClientCapture::Geometry geometry;std::string error;
         if(!GameCaptureTarget::Matches(target) || !ClientCapture::Query(target.window,geometry,error))
-            throw std::runtime_error("窗口变化，请刷新预览");
+            throw std::runtime_error("ウィンドウが変化しました。プレビューを更新してください");
         auto current=target;
         if(!GameCaptureTarget::ResolveBrowserSurface(current,error) || current.width!=target.width || current.height!=target.height ||
-            current.dpi!=target.dpi || !EqualRect(&current.area,&target.area)) throw std::runtime_error("窗口变化，请刷新预览");
+            current.dpi!=target.dpi || !EqualRect(&current.area,&target.area)) throw std::runtime_error("ウィンドウが変化しました。プレビューを更新してください");
         const auto crop=ClientCapture::Resolve(geometry,frame.cols,frame.rows,target.width,target.height,error);
         if(!crop) throw std::runtime_error(error);
         cv::Mat client=frame(cv::Rect(crop->x+target.area.left,crop->y+target.area.top,target.area.right-target.area.left,target.area.bottom-target.area.top));

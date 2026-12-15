@@ -47,7 +47,7 @@ internal static class NativeFileDialog
             bool accepted = save ? GetSaveFileName(ref data) : GetOpenFileName(ref data);
             if (accepted) return Marshal.PtrToStringUni(fileBuffer);
             uint error = CommDlgExtendedError();
-            if (error != 0) throw new IOException($"无法打开文件选择窗口（{error:X}）。");
+            if (error != 0) throw new IOException($"ファイル選択ウィンドウを開けませんでした（{error:X}）。");
             return null;
         }
         finally

@@ -39,7 +39,7 @@ public:
             nlohmann::json document;
             try {
                 std::ifstream input(path);
-                if (!input) throw std::runtime_error("无法打开路线文件");
+                if (!input) throw std::runtime_error("ルートファイルを開けません");
                 input >> document;
             } catch (const std::exception& failure) {
                 if (log) log("legacy-route-skipped file=" + name + " reason=" + failure.what());

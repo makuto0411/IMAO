@@ -44,7 +44,7 @@ public sealed class RouteKindIconConverter : IValueConverter
         {
             "icon" => value is string path && path.Length > 0 ? (object?)Load(path) ?? path : "",
             "text" => value is RouteKindSummary kind ? kind.Label : "",
-            "empty" => Whole(value) is { Count: 0 } ? "自由点（本地标记）" : "",
+            "empty" => Whole(value) is { Count: 0 } ? "フリーポイント（ローカルマーカー）" : "",
             // The placeholder and the badges are alternatives, never both: an empty TextBlock still
             // occupies a whole line, which is what put a blank row inside every route that has kinds.
             "none" => Whole(value) is { Count: 0 } ? Visibility.Visible : Visibility.Collapsed,
@@ -55,7 +55,7 @@ public sealed class RouteKindIconConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, string language) =>
         throw new NotSupportedException();
 
-    /// <summary>手绘路线只有自由点、没有类型，核心给出的类型表就是空的：那一行要说清是"自由点"而不是留白。</summary>
+    /// <summary>手绘路线只有自由点、没有类型，核心给出的类型表就是空的：那一行要说清是"自由地点"而不是留白。</summary>
     private static IReadOnlyList<RouteKindSummary>? Whole(object value) =>
         value as IReadOnlyList<RouteKindSummary> ?? (value as RouteKindSummary[]);
 

@@ -123,7 +123,7 @@ bool Finite(const Coordinate& p){return std::isfinite(p.x)&&std::isfinite(p.y);}
 std::string NewId(){
     std::array<unsigned char,16> bytes{};
     if(BCryptGenRandom(nullptr,bytes.data(),static_cast<ULONG>(bytes.size()),BCRYPT_USE_SYSTEM_PREFERRED_RNG)!=0)
-        throw std::runtime_error("无法创建自动路线标识");
+        throw std::runtime_error("自動ルートの識別子を作成できません");
     bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
     constexpr char hex[]="0123456789abcdef";std::string id;
     for(std::size_t i=0;i<bytes.size();++i){if(i==4||i==6||i==8||i==10)id+='-';id+=hex[bytes[i]>>4];id+=hex[bytes[i]&15];}
@@ -144,7 +144,7 @@ void StopNavigationLocked(){
     r.enabled=false;r.pendingNew=false;r.tool="pan";
     for(auto& [scene,draft]:r.drafts)draft.preview.reset();
 }
-Draft& DraftLocked(){auto& r=R();if(!Scene::IsKnown(r.scene))throw std::runtime_error("请先打开大地图并完成识别");return r.drafts[r.scene];}
+Draft& DraftLocked(){auto& r=R();if(!Scene::IsKnown(r.scene))throw std::runtime_error("まず全体マップを開いて認識を完了してください");return r.drafts[r.scene];}
 std::optional<ItemDatas> ResolveLocked(int scene,const std::string& key){
     const auto sceneIt=R().catalog.find(scene);if(sceneIt==R().catalog.end())return {};
     const auto it=sceneIt->second.find(key);return it==sceneIt->second.end()?std::optional<ItemDatas>{}:it->second;
@@ -293,7 +293,7 @@ void ValidateTypedRoute(const AutoRoute::Plan& plan) {
     for(const auto& item:plan.stops)if(!AutoRoute::IsFreeStop(item)) {
         const bool allowed=plan.routeCategory==FreePointCategory::Collectible ?
             DrawItemBase::IsCollectiblePoint(item.nameId) : DrawItemBase::IsRefreshablePoint(item.nameId);
-        if(!allowed)throw std::invalid_argument("官方点位分类与手绘路线类型不匹配");
+        if(!allowed)throw std::invalid_argument("公式地点の分類が手描きルートタイプと一致しません");
     }
 }
 std::vector<AutoRoute::Plan> ParseBundledRoutesLocked(const AutoRoute::RouteBundle::Contents& bundle,std::size_t& skipped){
@@ -328,7 +328,7 @@ std::string UniqueRouteNameLocked(const std::string& wanted,const std::set<std::
         const auto candidate=stem+suffix;
         if(!taken.contains(LowerKey(candidate)))return candidate;
     }
-    throw std::runtime_error("无法为导入的路线取一个可用的名字");
+    throw std::runtime_error("インポートしたルートに利用できる名前を付けられません");
 }
 // The list the player sees grouped by collection, so a row and its collection come from one place.
 Json SavedRoutesJsonLocked(){
@@ -349,32 +349,32 @@ void RefreshCompletedLocked();
 void HandleHandDrawnLocked(const std::string& action,const Json& command){
     auto& r=R();
     const bool needsCanvas=action=="handStart"||action=="handEdit"||action=="handPoint"||action=="handConnect"||action=="handRemove"||action=="handChoose"||action=="handIcon";
-    if(needsCanvas&&(!Scene::IsKnown(r.scene)||!r.observedScene))throw std::runtime_error("请先在游戏大地图上打开要绘制的区域");
+    if(needsCanvas&&(!Scene::IsKnown(r.scene)||!r.observedScene))throw std::runtime_error("まずゲームの全体マップで、描画するエリアを開いてください");
     const auto* scene=Scene::Find(r.scene);
-    if(needsCanvas&&(!scene||scene->kuroStateId<=0))throw std::runtime_error("当前地图没有点位数据，无法手绘");
+    if(needsCanvas&&(!scene||scene->kuroStateId<=0))throw std::runtime_error("現在のマップには地点データがないため、手描きできません");
     if(needsCanvas&&r.handDraft.Active()&&r.handDraft.SceneId()!=r.scene)
-        throw std::invalid_argument("请返回正在手绘的地图，或先完成、放弃当前路线");
+        throw std::invalid_argument("手描き中のマップに戻るか、まず現在のルートを完了または破棄してください");
     if(action=="handEdit"){
-        if(r.handDraft.Active()||r.handDraft.Pending())throw std::invalid_argument("请先保存或放弃当前手绘草稿");
+        if(r.handDraft.Active()||r.handDraft.Pending())throw std::invalid_argument("まず現在の手描き下書きを保存または破棄してください");
         const auto plan=r.store->Load(r.profile,command.at("routeId").get<std::string>(),ResolveLocked);
-        if(plan.sceneId!=r.scene)throw std::invalid_argument("请先在大地图打开路线所属区域："+Scene::SceneIdToName(plan.sceneId));
+        if(plan.sceneId!=r.scene)throw std::invalid_argument("まず全体マップでルートが属するエリアを開いてください："+Scene::SceneIdToName(plan.sceneId));
         ValidateTypedRoute(plan);r.handDraft.Edit(plan);r.handEditWasRunning=false;
         if(r.active&&r.active->id==plan.id){r.handEditWasRunning=r.runRequested;r.runRequested=false;}
-        InvalidateLocked();r.enabled=false;r.tool="pan";r.handTypeChoosing=false;r.message="正在修改路线：点击加点，按住点位拖拽连线，Esc 结束编辑";return;
+        InvalidateLocked();r.enabled=false;r.tool="pan";r.handTypeChoosing=false;r.message="ルートを変更しています：クリックで地点を追加、地点を長押しドラッグして接続、Esc で編集を終了";return;
     }
     if(action=="handConnect"){
         if(command.contains("toNodeId"))r.handDraft.Connect(command.at("fromNodeId").get<std::string>(),command.at("toNodeId").get<std::string>());
         else {
             const auto key=command.at("targetKey").get<std::string>();
-            if(!r.visibleKeys.contains(key))throw std::invalid_argument("该点位不在当前可见筛选中");
+            if(!r.visibleKeys.contains(key))throw std::invalid_argument("この地点は現在の表示フィルターに含まれていません");
             const auto point=ResolveLocked(r.scene,key);
-            if(!point||!RoutePlanningService::HandPointAllowed(*point,r.handDraft.Category()))throw std::invalid_argument("目标点位与路线类型不匹配");
+            if(!point||!RoutePlanningService::HandPointAllowed(*point,r.handDraft.Category()))throw std::invalid_argument("目標地点がルートタイプと一致しません");
             r.handDraft.ConnectPoint(command.at("fromNodeId").get<std::string>(),*point);
         }
-        r.message="已更新路线连接与方向";return;
+        r.message="ルートの接続と方向を更新しました";return;
     }
-    if(action=="handRemove"){r.handDraft.Remove(command.at("nodeId").get<std::string>());r.message="已移除点位并连接前后点";return;}
-    if(action=="handChoose"){InvalidateLocked();r.enabled=false;r.tool="pan";r.handTypeChoosing=true;r.message="请选择手绘路线类型";return;}
+    if(action=="handRemove"){r.handDraft.Remove(command.at("nodeId").get<std::string>());r.message="地点を削除し、前後の地点を接続しました";return;}
+    if(action=="handChoose"){InvalidateLocked();r.enabled=false;r.tool="pan";r.handTypeChoosing=true;r.message="手描きルートのタイプを選択してください";return;}
     if(action=="handIcon"){r.handDraft.SelectIcon(AutoRoute::ParseIcon(command.at("icon").get<std::string>()));return;}
     if(action=="handStart"){
         // Resuming is deliberate: with a finished drawing still unsaved, starting again continues it
@@ -382,63 +382,63 @@ void HandleHandDrawnLocked(const std::string& action,const Json& command){
         const bool resuming=r.handDraft.Pending();
         if(r.handDraft.Active() && r.handDraft.CategoryLocked()) {
             if(command.contains("category")&&AutoRoute::ParseCategory(command.at("category").get<std::string>())!=r.handDraft.Category())
-                throw std::invalid_argument("已经开始加点，路线类型不能更改");
+                throw std::invalid_argument("地点の追加を開始したため、ルートタイプを変更できません");
             return;
         }
-        if(!resuming&&!command.contains("category")){InvalidateLocked();r.enabled=false;r.tool="pan";r.handTypeChoosing=true;r.message="请选择收集物或非收集物路线";return;}
+        if(!resuming&&!command.contains("category")){InvalidateLocked();r.enabled=false;r.tool="pan";r.handTypeChoosing=true;r.message="収集物ルートまたは非収集物ルートを選択してください";return;}
         const auto category=resuming?r.handDraft.Category():AutoRoute::ParseCategory(command.at("category").get<std::string>());
         InvalidateLocked();r.enabled=false;r.tool="pan";
         r.handDraft.Start(r.scene,scene->kuroStateId,category,resuming?r.handDraft.RouteId():NewId(),command.value("farmMode",false));
         r.handTypeChoosing=false;
-        r.message=resuming ? "已继续手绘：接着画下去，画完按 Esc 结束"
-                           : "手绘已开始：点击创建点位，按住点位拖拽连线，Esc 结束编辑";
+        r.message=resuming ? "手描きを再開しました：そのまま描き続け、描き終わったら Esc で終了してください"
+                           : "手描きを開始しました：クリックで地点を作成、地点を長押しドラッグして接続、Esc で編集を終了";
         StructuredLogger::Record("info","routes","hand-drawn-start",
             "scene="+std::to_string(r.scene)+" resuming="+std::to_string(resuming?1:0)+
             " points="+std::to_string(r.handDraft.Size()));
         return;
     }
     if(action=="handFinish"){
-        if(r.handTypeChoosing){r.handTypeChoosing=false;r.message="已取消类型选择";return;}
+        if(r.handTypeChoosing){r.handTypeChoosing=false;r.message="タイプの選択をキャンセルしました";return;}
         // Leaving the drawing keeps it. The player cannot reach the toolbar while the drawing still
         // owns the map, so throwing the points away here would destroy work they never got to save.
-        if(!r.handDraft.Active())throw std::runtime_error("当前没有正在绘制的手绘路线");
+        if(!r.handDraft.Active())throw std::runtime_error("現在描画中の手描きルートがありません");
         const auto kept=r.handDraft.Finish();
-        r.message=kept ? "已结束手绘，画好的 "+std::to_string(r.handDraft.Size())+" 个点已保留，可在路线列表里保存或放弃"
-                       : "已结束手绘（还没有记下任何点）";
+        r.message=kept ? "手描きを終了しました。描いた "+std::to_string(r.handDraft.Size())+" 地点を保持しました。ルートリストで保存または破棄できます"
+                       : "手描きを終了しました（まだ地点を記録していません）";
         StructuredLogger::Record("info","routes","hand-drawn-finished",
             "kept="+std::to_string(kept?1:0)+" points="+std::to_string(r.handDraft.Size()));
         return;
     }
     if(action=="handDiscard"){
-        if(!r.handDraft.Pending()&&!r.handDraft.Active())throw std::runtime_error("当前没有待保存的手绘路线");
+        if(!r.handDraft.Pending()&&!r.handDraft.Active())throw std::runtime_error("現在、保存待ちの手描きルートがありません");
         const bool restore=r.handEditWasRunning&&r.handDraft.EditingSaved()&&r.active&&r.active->id==r.handDraft.RouteId();
         InvalidateLocked();r.handDraft.Cancel();r.handTypeChoosing=false;r.handEditWasRunning=false;if(restore)r.runRequested=true;
-        r.message="已放弃本次手绘修改";return;
+        r.message="今回の手描き変更を破棄しました";return;
     }
     if(action=="handCancel"){
         const bool restore=r.handEditWasRunning&&r.handDraft.EditingSaved()&&r.active&&r.active->id==r.handDraft.RouteId();
         InvalidateLocked();r.handDraft.Cancel();r.handTypeChoosing=false;r.handEditWasRunning=false;if(restore)r.runRequested=true;
-        r.message="已放弃本次手绘修改";return;
+        r.message="今回の手描き変更を破棄しました";return;
     }
     if(action=="handUndo"){
-        if(!r.handDraft.Active()&&!r.handDraft.Pending())throw std::runtime_error("当前没有正在绘制的手绘路线");
-        if(!r.handDraft.Undo())throw std::runtime_error("已经没有可以撤销的编辑操作");
-        r.message="已撤销最近一次编辑，还有 "+std::to_string(r.handDraft.Size())+" 个点";
+        if(!r.handDraft.Active()&&!r.handDraft.Pending())throw std::runtime_error("現在描画中の手描きルートがありません");
+        if(!r.handDraft.Undo())throw std::runtime_error("取り消せる編集操作がもうありません");
+        r.message="直近の編集を取り消しました。残り "+std::to_string(r.handDraft.Size())+" 地点";
         return;
     }
     if(action=="handPoint"){
-        if(!r.handDraft.Active())throw std::runtime_error("请先开始手绘路线");
+        if(!r.handDraft.Active())throw std::runtime_error("まず手描きルートを開始してください");
         const auto x=command.value("x",std::numeric_limits<double>::quiet_NaN());
         const auto y=command.value("y",std::numeric_limits<double>::quiet_NaN());
-        if(!std::isfinite(x)||!std::isfinite(y))throw std::invalid_argument("手绘点位坐标无效");
+        if(!std::isfinite(x)||!std::isfinite(y))throw std::invalid_argument("手描き地点の座標が無効です");
         ItemDatas point;
         const auto key=command.value("key",std::string{});
         if(!key.empty()){
             // The click landed on a point the map already knows, so the route connects to that
             // point instead of dropping a mark beside it.
-            if(!r.visibleKeys.contains(key))throw std::invalid_argument("该点位不在当前可见筛选中");
+            if(!r.visibleKeys.contains(key))throw std::invalid_argument("この地点は現在の表示フィルターに含まれていません");
             const auto item=ResolveLocked(r.scene,key);
-            if(!item)throw std::invalid_argument("该点位不属于当前地图："+key);
+            if(!item)throw std::invalid_argument("この地点は現在のマップに属していません："+key);
             point=*item;
         }else{
             point.itemMapROC=Coordinate(x,y);
@@ -447,12 +447,12 @@ void HandleHandDrawnLocked(const std::string& action,const Json& command){
         }
         if(!AutoRoute::IsFreeStop(point)) {
             const bool allowed=RoutePlanningService::HandPointAllowed(point,r.handDraft.Category());
-            if(!allowed)throw std::invalid_argument("该官方点位与手绘路线类型不匹配，请选择同类型点位");
+            if(!allowed)throw std::invalid_argument("この公式地点は手描きルートタイプと一致しません。同じタイプの地点を選択してください");
         }
         const auto stored=r.handDraft.Add(point);
         r.message=AutoRoute::IsFreeStop(stored)
-            ? "已记下第 "+std::to_string(r.handDraft.Size())+" 个点（空地标记）"
-            : "已加入点位，拖拽后才会连接："+stored.itemId;
+            ? "第"+std::to_string(r.handDraft.Size())+" 地点を記録しました（空き地マーカー）"
+            : "地点を追加しました。ドラッグすると接続されます："+stored.itemId;
         // The one line that answers "why did my click become a mark instead of connecting to that
         // icon?" — it carries the decision, not just the position.
         StructuredLogger::Record("info","routes","hand-drawn-point",
@@ -462,9 +462,9 @@ void HandleHandDrawnLocked(const std::string& action,const Json& command){
         return;
     }
     if(action=="handCommit"){
-        if(!r.handDraft.Size())throw std::runtime_error("当前没有正在绘制的手绘路线");
-        const auto name=command.value("name",std::string{"我的路线"});
-        auto plan=r.handDraft.Commit(r.handDraft.RouteId(),name.empty()?std::string{"我的路线"}:name,r.profile);
+        if(!r.handDraft.Size())throw std::runtime_error("現在描画中の手描きルートがありません");
+        const auto name=command.value("name",std::string{"マイルート"});
+        auto plan=r.handDraft.Commit(r.handDraft.RouteId(),name.empty()?std::string{"マイルート"}:name,r.profile);
         std::optional<AutoRoute::Plan> original;
         if(r.handDraft.EditingSaved()){
             // Metadata can change through desktop collection/settings controls while the canvas is retained.
@@ -495,7 +495,7 @@ void HandleHandDrawnLocked(const std::string& action,const Json& command){
         RefreshCompletedLocked();
         // The drawing is saved, not started: the player asked to keep it, and quietly switching
         // what they are following would be a different decision than the one they made.
-        r.message="手绘路线已保存到「"+CollectionNameLocked(plan.collection)+"」（"+std::to_string(plan.stops.size())+" 个点），可在路线列表里应用";
+        r.message="手描きルートを「"+CollectionNameLocked(plan.collection)+"」（"+std::to_string(plan.stops.size())+" 地点）に保存しました。ルートリストで適用できます";
         StructuredLogger::Record("info","routes","hand-drawn-committed",
             "routeId="+plan.id+" scene="+std::to_string(plan.sceneId)+" stops="+std::to_string(plan.stops.size())+
             " freeStops="+std::to_string(std::count_if(plan.stops.begin(),plan.stops.end(),
@@ -503,7 +503,7 @@ void HandleHandDrawnLocked(const std::string& action,const Json& command){
             " kinds="+std::to_string(AutoRoute::Kinds(plan.stops).size()));
         return;
     }
-    throw std::invalid_argument("未知的手绘操作");
+    throw std::invalid_argument("不明な手描き操作です");
 }
 void RefreshCompletedLocked(){
     auto& r=R();r.completed.clear();
@@ -543,10 +543,10 @@ void RotateCompletedRouteLocked(){
             const auto next=r.store->Load(r.profile,*it,ResolveLocked);ValidateTypedRoute(next);
             const bool remaining=std::any_of(next.stops.begin(),next.stops.end(),[&](const auto& point){return !CompletedNow(next.sceneId,point)&&!next.skipped.contains(AutoRoute::Key(point));});
             if(!remaining)continue;ApplySavedRouteLocked(next,true);
-            r.message="已自动轮换到「"+next.name+"」"+(broken?"（跳过 "+std::to_string(broken)+" 条无法加载的路线）":"");return;
+            r.message="自動で切り替えました：「"+next.name+"」"+(broken?"（読み込めないルート "+std::to_string(broken)+" 本をスキップ）":"");return;
         }catch(const std::exception& error){++broken;StructuredLogger::Record("warn","routes","auto-rotate-skipped",*it+": "+error.what());}
     }
-    r.message="当前合集路线已收集完毕，自动轮换已停止"+(broken?"（有 "+std::to_string(broken)+" 条路线无法加载，已跳过）":"");
+    r.message="現在のコレクションのルートをすべて収集しました。自動切り替えを停止しました"+(broken?"（読み込めないルートが "+std::to_string(broken)+" 本あり、スキップしました）":"");
 }
 Json StopJsonLocked(const ItemDatas& item,int order=0,bool skipped=false){
     const auto found=R().names.find(item.nameId);
@@ -565,7 +565,7 @@ Json PlanJsonLocked(const AutoRoute::Plan& plan){
         stops.push_back(StopJsonLocked(item,static_cast<int>(i+1),plan.skipped.contains(AutoRoute::Key(item))));
         if(DailyResettable(item)) {
             const auto found=R().names.find(item.nameId);
-            const std::string label=AutoRoute::IsFreeStop(item)?(item.freeIcon==FreePointIcon::Number?"其它":AutoRoute::FreePointLabel(item.freeIcon,0)):
+            const std::string label=AutoRoute::IsFreeStop(item)?(item.freeIcon==FreePointIcon::Number?"その他":AutoRoute::FreePointLabel(item.freeIcon,0)):
                 found==R().names.end()?item.nameId:found->second;
             auto group=std::find_if(resetGroups.begin(),resetGroups.end(),[&](const Json& value){return value.at("name")==label;});
             if(group==resetGroups.end())resetGroups.push_back({{"name",label},{"count",1}});
@@ -604,7 +604,7 @@ bool CurrentRouteIsPreviewLocked(){
 AutoRoute::Plan HandDraftPlanLocked(){
     const auto& r=R();
     AutoRoute::Plan plan;
-    plan.id=HandDraftId;plan.name="手绘路线";plan.profileId=r.profile;plan.sceneId=r.handDraft.SceneId();
+    plan.id=HandDraftId;plan.name="手描きルート";plan.profileId=r.profile;plan.sceneId=r.handDraft.SceneId();
     plan.handDrawn=true;plan.routeCategory=r.handDraft.Category();plan.legacyHandDrawn=false;
     // A finished-but-unsaved drawing is a draft too: it is still the thing being edited, drawn as the
     // solid arrowed path rather than as a planned route waiting for confirmation.
@@ -669,7 +669,7 @@ void SyncProfileLocked(){
     if(profile==r.profile) {
         if(r.deletionRecoveryPending) {
             try {r.store->RecoverDeletions(profile,[&](const auto& id){DrawItemBase::RemoveFreePointCompletions(profile,id);});r.deletionRecoveryPending=false;ReloadSavedLocked();RefreshCompletedLocked();}
-            catch(const std::exception& e){r.message=std::string("自由点删除清理待重试：")+e.what();}
+            catch(const std::exception& e){r.message=std::string("自由地点の削除クリーンアップの再試行待ち：")+e.what();}
         }
         return;
     }
@@ -687,11 +687,11 @@ void SyncProfileLocked(){
     try {ReloadCollectionsLocked();ReloadSavedLocked();
         r.store->RecoverDeletions(profile,[&](const auto& id){DrawItemBase::RemoveFreePointCompletions(profile,id);});r.deletionRecoveryPending=false;
         r.active=r.store->LoadActive(profile,ResolveLocked);
-        if(r.active){ValidateTypedRoute(*r.active);r.skipHistory=r.active->skipHistory;r.message="已恢复自动路线，点击继续导航";
+        if(r.active){ValidateTypedRoute(*r.active);r.skipHistory=r.active->skipHistory;r.message="自動ルートを復元しました。クリックしてナビゲーションを続けてください";
             // A restored route carries its own farming setting; it stays off until the player
             // resumes, because the mode itself only acts while the navigation is running.
             r.farmMode=r.active->farmMode;}}
-    catch(const std::exception& e){r.message=std::string("自动路线暂停：")+e.what();r.active.reset();}
+    catch(const std::exception& e){r.message=std::string("自動ルートを一時停止：")+e.what();r.active.reset();}
     r.farmNotice.clear();
     RefreshCompletedLocked();
 }
@@ -703,31 +703,31 @@ void AddLocked(const std::vector<std::string>& keys){
     auto& r=R();auto& draft=DraftLocked();std::vector<ItemDatas> added;std::unordered_set<std::string> present;
     for(const auto& p:draft.selected)present.insert(AutoRoute::Key(p));
     for(const auto& key:keys){
-        const auto item=ResolveLocked(r.scene,key);if(!item)throw std::invalid_argument("点位不属于当前地图："+key);
-        if(!GapFillAllows(r.scene,*item))throw std::invalid_argument("该点位不在查漏补缺筛选中");
+        const auto item=ResolveLocked(r.scene,key);if(!item)throw std::invalid_argument("地点は現在のマップに属していません："+key);
+        if(!GapFillAllows(r.scene,*item))throw std::invalid_argument("この地点は取り漏らしチェックのフィルターに含まれていません");
         if(!CompletedNow(r.scene,*item)&&present.insert(key).second)added.push_back(*item);
     }
-    if(draft.selected.size()+added.size()>AutoRoute::MaxTargets)throw std::invalid_argument("单条路线最多 500 点，本次追加未生效");
+    if(draft.selected.size()+added.size()>AutoRoute::MaxTargets)throw std::invalid_argument("1本のルートは最大 500 地点までのため、今回の追加は反映されませんでした");
     if(!added.empty()){RememberSelectionLocked(draft);draft.selected.insert(draft.selected.end(),added.begin(),added.end());}
-    RefreshCompletedLocked();r.message="已追加 "+std::to_string(added.size())+" 个目标";
+    RefreshCompletedLocked();r.message="目標を "+std::to_string(added.size())+" 件追加しました";
 }
 void QueueSolveLocked(bool replan){
     auto& r=R();auto& draft=DraftLocked();
     if(replan){
-        if(!r.active||r.active->sceneId!=r.scene)throw std::runtime_error("当前地图没有活动路线");
+        if(!r.active||r.active->sceneId!=r.scene)throw std::runtime_error("現在のマップにアクティブなルートがありません");
         auto start=r.observedScene==r.scene?r.mapStart:r.player;
         if(!start.valid||start.sceneId!=r.scene||(!r.observedScene&&!r.playerAvailable)) {
             if(draft.start.valid&&draft.start.sceneId==r.scene&&draft.start.source=="manual")start=draft.start;
-            else throw std::runtime_error("无法取得当前位置，请重新定位或指定手动起点");
+            else throw std::runtime_error("現在位置を取得できません。再度位置特定するか、手動起点を指定してください");
         }
         RememberSelectionLocked(draft);draft.start=start;draft.selected.clear();
         for(const auto& p:r.active->stops)if(!CompletedNow(r.scene,p)&&!r.active->skipped.contains(AutoRoute::Key(p)))draft.selected.push_back(p);
     }
-    if(!draft.start.valid||draft.start.sceneId!=r.scene)throw std::runtime_error("起点未知，请使用“指定起点”或返回游戏重新定位");
+    if(!draft.start.valid||draft.start.sceneId!=r.scene)throw std::runtime_error("起点が不明です。「起点を指定」を使うか、ゲームに戻って再度位置特定してください");
     std::vector<ItemDatas> targets;for(const auto& p:draft.selected)if(!CompletedNow(r.scene,p))targets.push_back(p);
-    if(targets.empty())throw std::runtime_error("请先选择至少一个未完成目标");
-    if(targets.size()>AutoRoute::MaxTargets)throw std::runtime_error("单条路线最多 500 点");
-    InvalidateLocked();draft.preview.reset();r.enabled=true;r.computing=true;r.message="正在优化访问顺序";
+    if(targets.empty())throw std::runtime_error("まず未完了の目標を少なくとも1つ選択してください");
+    if(targets.size()>AutoRoute::MaxTargets)throw std::runtime_error("1本のルートは最大 500 地点までです");
+    InvalidateLocked();draft.preview.reset();r.enabled=true;r.computing=true;r.message="訪問順序を最適化しています";
     r.pending=Job{r.epoch.load(),r.profile,r.scene,draft.start,std::move(targets),
         replan&&r.active?r.active->farmMode:false,
         replan&&r.active?AutoRoute::NormalizeCollectionId(r.active->collection):std::string{}};r.wake.notify_one();
@@ -743,17 +743,17 @@ void Worker(){
                 if(result.cancelled||r.stopping||r.epoch.load()!=job.epoch||r.profile!=job.profile||r.scene!=job.scene)continue;
                 r.computing=false;
                 if(std::any_of(result.stops.begin(),result.stops.end(),[&](const ItemDatas& p){return CompletedNow(job.scene,p);}))
-                    r.message="目标完成状态已变化，请重新生成路线";
-                else {AutoRoute::Plan plan;plan.id=NewId();plan.name="自动路线";plan.profileId=job.profile;plan.sceneId=job.scene;
+                    r.message="目標の完了状態が変化しました。ルートを再生成してください";
+                else {AutoRoute::Plan plan;plan.id=NewId();plan.name="自動ルート";plan.profileId=job.profile;plan.sceneId=job.scene;
                     plan.start=job.start;plan.stops=result.stops;plan.farmMode=job.farmMode;plan.collection=job.collection;
                     AutoRoute::ScopeFreePoints(plan,plan.id);
-                    r.drafts[job.scene].preview=std::move(plan);r.message="路线预览已生成，点击开始导航";}
+                    r.drafts[job.scene].preview=std::move(plan);r.message="ルートのプレビューを生成しました。クリックしてナビゲーションを開始してください";}
                 ++r.revision;}
             StructuredLogger::Record("info","routes","auto-route-solved","targets="+std::to_string(job.selected.size())+
                 " elapsedMs="+std::to_string(std::chrono::duration<double,std::milli>(Clock::now()-begin).count())+
                 " initialLength="+std::to_string(result.initialLength)+" planarLength="+std::to_string(result.planarLength));Emit();
         }catch(const std::exception& e){
-            {std::scoped_lock lock(r.mutex);if(r.epoch.load()!=job.epoch)continue;r.computing=false;r.message=std::string("规划失败：")+e.what();++r.revision;}Emit();
+            {std::scoped_lock lock(r.mutex);if(r.epoch.load()!=job.epoch)continue;r.computing=false;r.message=std::string("計画に失敗しました：")+e.what();++r.revision;}Emit();
         }
     }
 }
@@ -850,7 +850,7 @@ void AutoWorker(){
                         if(switches){r.previousTarget=remaining.front();r.lastTargetSwitch=now;r.nearConfirmation.Reset();}
                         r.active=std::move(next);++r.orderRevision;++r.revision;r.proximity={};
                         r.candidateTarget.clear();r.candidateSince={};r.autoStatus="ready";
-                        r.message=switches?"已根据当前位置调整目标；灰色虚线指向原目标":"已优化剩余访问顺序";
+                        r.message=switches?"現在位置に基づいて目標を調整しました。灰色の破線は元の目標を指しています":"残りの訪問順序を最適化しました";
                         outcome="applied";
                     }else outcome=r.autoStatus;
                 }
@@ -861,7 +861,7 @@ void AutoWorker(){
             Emit();
         }catch(const std::exception& e){
             {std::scoped_lock lock(r.mutex);if(r.autoEpoch.load()!=epoch)continue;r.autoComputing=false;r.autoStatus="saveFailed";
-                r.autoDirty=true;r.message=std::string("实时重排未生效，原路线保留：")+e.what();++r.revision;}Emit();
+                r.autoDirty=true;r.message=std::string("リアルタイムの並べ替えが反映されなかったため、元のルートを保持しました：")+e.what();++r.revision;}Emit();
         }
     }
 }
@@ -977,9 +977,9 @@ Json RoutePlanningService::Snapshot(){std::scoped_lock lock(R().mutex);return Sn
 Json RoutePlanningService::GuideTarget(const Json& command){
     auto& r=R();
     try {
-        std::scoped_lock lock(r.mutex);if(!r.ready)throw std::runtime_error("自动规划尚未初始化");
+        std::scoped_lock lock(r.mutex);if(!r.ready)throw std::runtime_error("自動計画がまだ初期化されていません");
         SyncProfileLocked();
-        if(command.value("profileId",std::string{})!=r.profile)throw std::runtime_error("档案已变化，请重新打开攻略");
+        if(command.value("profileId",std::string{})!=r.profile)throw std::runtime_error("プロファイルが変化しました。攻略を開き直してください");
         // Resolve against durable completion now, rather than an asynchronously
         // delivered UI snapshot or the target captured when F8 went down.
         RefreshCompletedLocked();
@@ -988,7 +988,7 @@ Json RoutePlanningService::GuideTarget(const Json& command){
             POINT cursor{};GetCursorPos(&cursor);
             const double x=command.value("screenX",static_cast<double>(cursor.x));
             const double y=command.value("screenY",static_cast<double>(cursor.y));
-            if(!std::isfinite(x)||!std::isfinite(y))throw std::invalid_argument("攻略窗口坐标无效");
+            if(!std::isfinite(x)||!std::isfinite(y))throw std::invalid_argument("攻略ウィンドウの座標が無効です");
             const auto& item=r.active->stops[target];
             selection={{"type","markerSelected"},{"profileId",r.profile},{"sceneName",Scene::SceneIdToName(r.active->sceneId)},
                 {"nameId",item.nameId},{"stateId",item.layer.stateId},{"pointId",item.itemId},
@@ -1020,14 +1020,14 @@ nlohmann::json RoutePlanningService::CompleteFreePoint(const Json& command){
             std::scoped_lock lock(r.mutex);
             if(!r.ready||command.value("profileId",std::string{})!=r.profile||!r.active||
                 command.value("routeId",std::string{})!=r.active->id)
-                throw std::runtime_error("路线或档案已变化，请重新选择自由点");
+                throw std::runtime_error("ルートまたはプロファイルが変化しました。自由地点を選び直してください");
             const auto found=std::find_if(r.active->stops.begin(),r.active->stops.end(),[&](const auto& stop){
                 return AutoRoute::IsFreeStop(stop)&&stop.itemId==command.value("pointId",std::string{})&&
                     stop.layer.stateId==command.value("stateId",0);
             });
-            if(found==r.active->stops.end())throw std::runtime_error("自由点不属于当前路线");
+            if(found==r.active->stops.end())throw std::runtime_error("自由地点は現在のルートに属していません");
             if(command.value("automatic",false)&&(!r.runRequested||!r.farmMode||found->freeCategory!=FreePointCategory::Daily||TargetIndexLocked()<0||AutoRoute::Key(*found)!=AutoRoute::Key(r.active->stops[TargetIndexLocked()])))
-                throw std::runtime_error("该自由点不能自动完成");
+                throw std::runtime_error("この自由地点は自動完了できません");
             item=*found;profile=r.profile;
             // Persist while the route lock still owns the validated identity. The notification
             // is published after unlock because it refreshes this same route state.
@@ -1118,7 +1118,7 @@ void RoutePlanningService::SessionStopped(){
         for(auto& [scene,draft]:r.drafts)if(draft.start.source!="manual"&&!draft.preview)draft.start={};
         r.handDraft.Finish();r.handTypeChoosing=false;++r.handRevision;
         r.mapSuspended=false;
-        r.message="游戏定位已停止，路线保留";}Emit();
+        r.message="ゲームの位置特定を停止しました。ルートは保持されています";}Emit();
 }
 void RoutePlanningService::MapUnavailable(){
     auto& r=R();bool changed=false;{
@@ -1144,7 +1144,7 @@ void RoutePlanningService::MapClosed(){
                 " points="+std::to_string(r.handDraft.Size()));
             r.observedScene=0;r.visible.clear();r.visibleKeys.clear();r.mapSuspended=false;
             InvalidateLocked();
-            if(r.handDraft.Active()){r.handDraft.Finish();++r.handRevision;r.message="已离开大地图，手绘草稿保留，可返回继续编辑";}
+            if(r.handDraft.Active()){r.handDraft.Finish();++r.handRevision;r.message="全体マップを離れました。手描き下書きは保持されているため、戻って編集を続けられます";}
             changed=true;
         }
     }if(changed)Emit();
@@ -1215,10 +1215,10 @@ void RoutePlanningService::ObserveProximity(const AutoRoute::ProximityObservatio
                 profile=r.profile;freePoint=AutoRoute::IsFreeStop(item);
                 const auto result=freePoint?DrawItemBase::SetFreePointCompletion(profile,item,true):DrawItemBase::SetFarmPointCompletion(profile,item);
                 if(result.value("accepted",false))completion=result.at("data").at("point");
-                else r.message=result.value("message",std::string{"自动完成保存失败"});
+                else r.message=result.value("message",std::string{"自動完了の保存に失敗しました"});
             }catch(const std::exception& error){r.message=error.what();}
             ++r.revision;changed=true;
-            if(!completion.is_null()){r.farmNotice="刷怪采集模式自动标记 1 个";++r.farmNoticeSerial;}
+            if(!completion.is_null()){r.farmNotice="敵狩り・採取モードで 1 件を自動マークしました";++r.farmNoticeSerial;}
         }
     }
     if(!completion.is_null())DrawItemBase::PublishMarkerEvent({{"type",freePoint?"markerFreeCompletionChanged":"markerFarmCompletionChanged"},
@@ -1231,12 +1231,12 @@ void RoutePlanningService::OnMarkerChanged(){
         const bool activeProgressChanged=r.active&&std::any_of(r.active->stops.begin(),r.active->stops.end(),[&](const auto& p){
             const auto key=AutoRoute::Key(p);return priorCompleted.contains(key)!=r.completed.contains(key);});
         if(activeProgressChanged)InvalidateAutoLocked(true);
-        if(r.computing){InvalidateLocked();r.message="目标完成状态已变化，请重新生成路线";}
+        if(r.computing){InvalidateLocked();r.message="目標の完了状態が変化しました。ルートを再生成してください";}
         const auto next=TargetIndexLocked();
         if(old>=0&&next<0&&wasNavigating&&r.profile==previousProfile&&r.active&&r.active->id==previousRoute&&r.runRequested&&
             !(r.handDraft.EditingSaved()&&r.handDraft.RouteId()==r.active->id)&&
             std::all_of(r.active->stops.begin(),r.active->stops.end(),[&](const auto& point){return r.completed.contains(AutoRoute::Key(point));}))RotateCompletedRouteLocked();
-        if(next>=0&&(old<0||next<old))r.message="已恢复前面的目标，按原顺序继续";
+        if(next>=0&&(old<0||next<old))r.message="前の目標を復元しました。元の順序で続けます";
         ++r.revision;}Emit();
 }
 Json RoutePlanningService::AddPoints(const std::vector<ItemDatas>& points,const Json& context){
@@ -1249,34 +1249,34 @@ Json RoutePlanningService::SetManualStart(int scene,const Coordinate& roc,const 
 Json RoutePlanningService::Command(const Json& command){
     auto& r=R();Json result;
     try {
-        std::unique_lock lock(r.mutex);if(!r.ready)throw std::runtime_error("自动规划尚未初始化");SyncProfileLocked();
-        if(command.contains("profileId")&&command.at("profileId")!=r.profile)throw std::runtime_error("档案已变化，请刷新路线");
-        if(command.contains("expectedRevision")&&command.at("expectedRevision")!=r.revision)throw std::runtime_error("路线状态已变化，请刷新后重试");
-        if(command.contains("expectedSceneId")&&command.at("expectedSceneId")!=r.scene)throw std::runtime_error("选点地图已变化，本次操作未生效");
-        if(command.contains("expectedGeneration")&&command.at("expectedGeneration")!=r.epoch.load())throw std::runtime_error("选点草稿已变化，本次操作未生效");
+        std::unique_lock lock(r.mutex);if(!r.ready)throw std::runtime_error("自動計画がまだ初期化されていません");SyncProfileLocked();
+        if(command.contains("profileId")&&command.at("profileId")!=r.profile)throw std::runtime_error("プロファイルが変化しました。ルートを更新してください");
+        if(command.contains("expectedRevision")&&command.at("expectedRevision")!=r.revision)throw std::runtime_error("ルートの状態が変化しました。更新して再試行してください");
+        if(command.contains("expectedSceneId")&&command.at("expectedSceneId")!=r.scene)throw std::runtime_error("地点選択のマップが変化したため、今回の操作は反映されませんでした");
+        if(command.contains("expectedGeneration")&&command.at("expectedGeneration")!=r.epoch.load())throw std::runtime_error("地点選択の下書きが変化したため、今回の操作は反映されませんでした");
         const auto action=command.value("action","state");
         // `switch` names a route the player picked from the list, which by definition is usually not
         // the one being followed; it belongs with `load` and `delete` on the exempt side of the
         // fence, or choosing a route while another one is active would always be refused.
         if(command.contains("routeId")&&action!="load"&&action!="delete"&&action!="switch"&&action!="handEdit"&&(!r.active||command.at("routeId")!=r.active->id))
-            throw std::runtime_error("活动路线已变化，请刷新后重试");
-        if(action.starts_with("hand")&&command.contains("expectedHandRevision")&&command.at("expectedHandRevision")!=r.handRevision)throw std::runtime_error("手绘编辑已变化，本次操作未执行");
+            throw std::runtime_error("アクティブなルートが変化しました。更新して再試行してください");
+        if(action.starts_with("hand")&&command.contains("expectedHandRevision")&&command.at("expectedHandRevision")!=r.handRevision)throw std::runtime_error("手描き編集が変化したため、今回の操作は実行されませんでした");
         if((action=="complete"||action=="skip"||action=="guide")&&command.contains("key")){
             const auto target=TargetIndexLocked();if(target<0||command.at("key")!=AutoRoute::Key(r.active->stops[target]))
-                throw std::runtime_error("当前目标已变化，本次操作未生效");
+                throw std::runtime_error("現在の目標が変化したため、今回の操作は反映されませんでした");
         }
         if(action=="new"){
             InvalidateLocked();r.enabled=true;r.tool="pan";r.scene=command.value("sceneId",r.observedScene);
             if(Scene::IsKnown(r.scene)){r.drafts[r.scene]={};if(r.mapStart.valid&&r.mapStart.sceneId==r.scene)r.drafts[r.scene].start=r.mapStart;r.pendingNew=false;}
-            else {r.scene=0;r.pendingNew=true;}r.message="点击点位切换选中，或用框选、套索批量添加目标";
-        }else if(action=="end"){InvalidateLocked();r.enabled=false;r.tool="pan";r.message="已退出选点，草稿保留";}
+            else {r.scene=0;r.pendingNew=true;}r.message="地点をクリックして選択を切り替えるか、範囲選択・投げ縄で目標を一括追加してください";
+        }else if(action=="end"){InvalidateLocked();r.enabled=false;r.tool="pan";r.message="地点選択を終了しました。下書きは保持されています";}
         else if(action=="tool"){
-            const auto tool=command.value("tool","pan");if(tool!="pan"&&tool!="box"&&tool!="rectangle"&&tool!="lasso"&&tool!="point"&&tool!="start")throw std::invalid_argument("选点工具无效");
+            const auto tool=command.value("tool","pan");if(tool!="pan"&&tool!="box"&&tool!="rectangle"&&tool!="lasso"&&tool!="point"&&tool!="start")throw std::invalid_argument("地点選択ツールが無効です");
             r.tool=tool=="rectangle"?"box":tool;r.enabled=true;
         }else if(action=="setStart"){
-            if(command.value("sceneId",0)!=r.scene)throw std::runtime_error("起点不属于当前地图");
-            const Coordinate roc(command.at("x").get<double>(),command.at("y").get<double>());if(!Finite(roc))throw std::runtime_error("起点坐标无效");
-            auto& draft=DraftLocked();InvalidateLocked();draft.start={r.scene,roc,"manual",0,r.epoch.load(),true};draft.preview.reset();r.tool="pan";r.message="已设置手动起点";
+            if(command.value("sceneId",0)!=r.scene)throw std::runtime_error("起点は現在のマップに属していません");
+            const Coordinate roc(command.at("x").get<double>(),command.at("y").get<double>());if(!Finite(roc))throw std::runtime_error("起点の座標が無効です");
+            auto& draft=DraftLocked();InvalidateLocked();draft.start={r.scene,roc,"manual",0,r.epoch.load(),true};draft.preview.reset();r.tool="pan";r.message="手動起点を設定しました";
         }else if(action=="add"||action=="addVisible"){
             std::vector<std::string> keys;
             if(action=="add") keys=command.at("keys").get<std::vector<std::string>>();
@@ -1294,7 +1294,7 @@ Json RoutePlanningService::Command(const Json& command){
         }else if(action=="generate"||action=="replan"){
             if(action=="replan"&&!r.observedScene&&r.active)r.scene=r.active->sceneId;QueueSolveLocked(action=="replan");
         }else if(action=="activate"){
-            auto& draft=DraftLocked();if(!draft.preview)throw std::runtime_error("请先生成路线预览");
+            auto& draft=DraftLocked();if(!draft.preview)throw std::runtime_error("まずルートのプレビューを生成してください");
             InvalidateLocked();
             // A preview has never been on disk, so this is the moment it becomes a real route and
             // the moment it takes the collection the player is saved it from: the current one for
@@ -1307,12 +1307,12 @@ Json RoutePlanningService::Command(const Json& command){
             r.farmMode=r.active->farmMode;r.farmNotice.clear();
             InvalidateAutoLocked(true);r.hasAutoPosition=false;
             draft.preview.reset();
-            ReloadSavedLocked();r.message="自动路线已保存到「"+CollectionNameLocked(plan.collection)+"」并开始导航";
+            ReloadSavedLocked();r.message="自動ルートを「"+CollectionNameLocked(plan.collection)+"」に保存し、ナビゲーションを開始しました";
         }else if(action=="stop"){
             // Persist the exit before changing runtime state. A failed write
             // leaves the previous route usable and reports the failure.
             r.store->ClearActive(r.profile);StopNavigationLocked();
-            RefreshCompletedLocked();r.message="已退出导航并隐藏路线，保存的路线和完成记录保留";
+            RefreshCompletedLocked();r.message="ナビゲーションを終了してルートを非表示にしました。保存したルートと完了記録は保持されています";
         }else if(action=="delete"){
             const auto id=command.at("routeId").get<std::string>();
             const bool removingActive=r.active&&AutoRoute::SameRouteId(r.active->id,id);
@@ -1324,30 +1324,30 @@ Json RoutePlanningService::Command(const Json& command){
             }
             ForgetDeletedRouteLocked(id);
             RefreshCompletedLocked();ReloadSavedLocked();
-            r.message=removingActive?"路线已删除并退出导航，自由点完成记录已清理，官方点位记录保留":"路线已删除，自由点完成记录已清理，官方点位记录保留";
+            r.message=removingActive?"ルートを削除してナビゲーションを終了しました。自由地点の完了記録はクリーンアップされ、公式地点の記録は保持されています":"ルートを削除しました。自由地点の完了記録はクリーンアップされ、公式地点の記録は保持されています";
         }else if(action=="collectionReorder"||action=="collectionAutoRotate"){
             ReloadSavedLocked();const auto id=AutoRoute::NormalizeCollectionId(command.at("collectionId").get<std::string>());
-            if(!AutoRoute::RouteCollections::Exists(r.collections,id))throw std::runtime_error("合集不存在，请刷新列表");
+            if(!AutoRoute::RouteCollections::Exists(r.collections,id))throw std::runtime_error("コレクションが存在しません。リストを更新してください");
             auto next=r.collections;
             if(action=="collectionReorder"){
-                if(command.at("expectedOrderRevision").get<std::uint64_t>()!=next.orderRevision)throw std::runtime_error("合集顺序已变化，请刷新后重试");
+                if(command.at("expectedOrderRevision").get<std::uint64_t>()!=next.orderRevision)throw std::runtime_error("コレクションの順序が変化しました。更新して再試行してください");
                 const auto ids=command.at("routeIds").get<std::vector<std::string>>();auto expected=next.orders[id];auto supplied=ids;
                 std::sort(expected.begin(),expected.end());std::sort(supplied.begin(),supplied.end());
-                if(expected!=supplied||std::adjacent_find(supplied.begin(),supplied.end())!=supplied.end())throw std::invalid_argument("排序必须包含合集中的每条路线一次");
+                if(expected!=supplied||std::adjacent_find(supplied.begin(),supplied.end())!=supplied.end())throw std::invalid_argument("並び順にはコレクション内の各ルートを1回ずつ含める必要があります");
                 next.orders[id]=ids;++next.orderRevision;
             }else next.autoRotate[id]=command.at("enabled").get<bool>();
             r.collectionStore->Save(r.profile,next);r.collections=std::move(next);ReloadSavedLocked();
-            r.message=action=="collectionReorder"?"合集路线顺序已保存":"合集自动轮换设置已保存";
+            r.message=action=="collectionReorder"?"コレクションのルート順序を保存しました":"コレクションの自動切り替え設定を保存しました";
         }else if(action=="collectionNew"){
             const auto name=AutoRoute::RouteCollections::TrimName(command.value("name",std::string{}));
             if(!AutoRoute::RouteCollections::IsValidName(name))
-                throw std::invalid_argument("合集名字要在 1–40 个字之间");
+                throw std::invalid_argument("コレクション名は 1–40 文字にしてください");
             if(AutoRoute::SameRouteId(name,AutoRoute::DefaultCollectionName))
-                throw std::invalid_argument(std::string("「")+AutoRoute::DefaultCollectionName+"」是保留名字，请换一个");
+                throw std::invalid_argument(std::string("「")+AutoRoute::DefaultCollectionName+"」は予約名です。別の名前にしてください");
             // Creating a name that is already taken is refused rather than silently numbered: the
             // player typed a name, and answering "that one exists" is the only honest reply.
             if(AutoRoute::RouteCollections::FindByName(r.collections,name))
-                throw std::runtime_error("已经有叫「"+name+"」的合集了，请换个名字");
+                throw std::runtime_error("すでに「"+name+"」というコレクションがあります。名前を変えてください");
             AutoRoute::Collection created;
             created.id=NewId();created.name=name;created.createdUnixMs=NowUnixMs();
             r.collections.collections.push_back(created);
@@ -1355,31 +1355,31 @@ Json RoutePlanningService::Command(const Json& command){
             // routes, and the next route they save is the one they are thinking about.
             r.currentCollection=created.id;
             SaveCollectionsLocked();
-            r.message="已创建合集「"+name+"」，之后保存的路线会放进这里";
+            r.message="コレクションを作成しました：「"+name+"」。今後保存するルートはここに入ります";
             StructuredLogger::Record("info","routes","collection-created",
                 "collectionId="+created.id+" name="+name);
         }else if(action=="collectionRename"){
             const auto id=command.at("collectionId").get<std::string>();
-            if(AutoRoute::IsDefaultCollection(id))throw std::invalid_argument("默认合集的名字不能改");
+            if(AutoRoute::IsDefaultCollection(id))throw std::invalid_argument("デフォルトコレクションの名前は変更できません");
             auto* found=MutableCollectionLocked(id);
-            if(!found)throw std::runtime_error("要改名的合集不存在");
+            if(!found)throw std::runtime_error("名前を変更するコレクションが存在しません");
             const auto name=AutoRoute::RouteCollections::TrimName(command.value("name",std::string{}));
             if(!AutoRoute::RouteCollections::IsValidName(name))
-                throw std::invalid_argument("合集名字要在 1–40 个字之间");
+                throw std::invalid_argument("コレクション名は 1–40 文字にしてください");
             if(AutoRoute::SameRouteId(name,AutoRoute::DefaultCollectionName))
-                throw std::invalid_argument(std::string("「")+AutoRoute::DefaultCollectionName+"」是保留名字，请换一个");
+                throw std::invalid_argument(std::string("「")+AutoRoute::DefaultCollectionName+"」は予約名です。別の名前にしてください");
             if(const auto* clash=AutoRoute::RouteCollections::FindByName(r.collections,name);
                 clash&&!AutoRoute::SameRouteId(clash->id,found->id))
-                throw std::runtime_error("已经有叫「"+name+"」的合集了，请换个名字");
+                throw std::runtime_error("すでに「"+name+"」というコレクションがあります。名前を変えてください");
             const auto before=found->name;
             found->name=name;
             SaveCollectionsLocked();
-            r.message="合集「"+before+"」已改名为「"+name+"」";
+            r.message="コレクション「"+before+"」を「"+name+"」";
         }else if(action=="collectionDelete"){
             const auto id=command.at("collectionId").get<std::string>();
-            if(AutoRoute::IsDefaultCollection(id))throw std::invalid_argument("默认合集不能删除");
+            if(AutoRoute::IsDefaultCollection(id))throw std::invalid_argument("デフォルトコレクションは削除できません");
             const auto* found=AutoRoute::RouteCollections::Find(r.collections,AutoRoute::NormalizeCollectionId(id));
-            if(!found)throw std::runtime_error("要删除的合集不存在");
+            if(!found)throw std::runtime_error("削除するコレクションが存在しません");
             const auto name=found->name,collectionId=found->id;
             // Deleting a collection takes its routes with it — that is the rule the player picked.
             // The victims are collected from the rows the interface is showing, so what is deleted
@@ -1403,8 +1403,8 @@ Json RoutePlanningService::Command(const Json& command){
                 // A collection that could not be emptied keeps its name and its remaining routes.
                 // Saying so beats reporting a deletion that did not happen to everything.
                 ReloadSavedLocked();
-                throw std::runtime_error("合集「"+name+"」里有路线没能删除（"+failure+"），已删除 "+
-                    std::to_string(removed)+" 条，合集仍然保留");
+                throw std::runtime_error("コレクション「"+name+"」内に削除できなかったルートがあります（"+failure+"）。削除済み "+
+                    std::to_string(removed)+" 本。コレクションは保持されています");
             }
             if(removingActive)StopNavigationLocked();
             if(AutoRoute::SameRouteId(r.currentCollection,collectionId))r.currentCollection=AutoRoute::DefaultCollectionId;
@@ -1414,27 +1414,27 @@ Json RoutePlanningService::Command(const Json& command){
             SaveCollectionsLocked();
             ReloadSavedLocked();
             RefreshCompletedLocked();
-            r.message="已删除合集「"+name+"」和它里面的 "+std::to_string(removed)+" 条路线，自由点完成记录已清理，官方点位记录保留";
+            r.message="コレクション「"+name+"」とその中の "+std::to_string(removed)+" 本のルートを削除しました。自由地点の完了記録はクリーンアップされ、公式地点の記録は保持されています";
             StructuredLogger::Record("info","routes","collection-deleted",
                 "collectionId="+collectionId+" name="+name+" routes="+std::to_string(removed));
         }else if(action=="collectionCurrent"){
             const auto id=AutoRoute::NormalizeCollectionId(command.at("collectionId").get<std::string>());
             if(!AutoRoute::RouteCollections::Exists(r.collections,id))
-                throw std::runtime_error("要切换的合集不存在");
+                throw std::runtime_error("切り替えるコレクションが存在しません");
             if(!AutoRoute::SameRouteId(id,r.currentCollection)){
                 r.currentCollection=id;
                 SaveCollectionsLocked();
             }
-            r.message="已切换到合集「"+CollectionNameLocked(id)+"」，之后保存的路线会放进这里";
+            r.message="コレクションを切り替えました：「"+CollectionNameLocked(id)+"」。今後保存するルートはここに入ります";
         }else if(action=="routeCollection"){
             // `routeIds`, never `routeId`: the pre-action fence refuses any command that names a
             // route other than the active one, and moving a batch out of the list is exactly that.
             // (`switch` was refused in production once for missing the exemption.)
             const auto ids=command.at("routeIds").get<std::vector<std::string>>();
-            if(ids.empty())throw std::invalid_argument("请先选择要移动的路线");
+            if(ids.empty())throw std::invalid_argument("まず移動するルートを選択してください");
             const auto target=AutoRoute::NormalizeCollectionId(command.at("collectionId").get<std::string>());
             if(!AutoRoute::RouteCollections::Exists(r.collections,target))
-                throw std::runtime_error("要移动到的合集不存在");
+                throw std::runtime_error("移動先のコレクションが存在しません");
             std::size_t moved=0;std::string failure;
             for(const auto& routeId:ids){
                 try {
@@ -1452,19 +1452,19 @@ Json RoutePlanningService::Command(const Json& command){
             }
             ReloadSavedLocked();
             if(!failure.empty())
-                throw std::runtime_error("有路线没能移动（"+failure+"），已移动 "+std::to_string(moved)+" 条");
-            r.message="已把 "+std::to_string(moved)+" 条路线移到「"+CollectionNameLocked(target)+"」";
+                throw std::runtime_error("移動できなかったルートがあります（"+failure+"）。移動済み "+std::to_string(moved)+" 本");
+            r.message="移動済みルート "+std::to_string(moved)+" 本。移動先：「"+CollectionNameLocked(target)+"」";
         }else if(action=="export"){
             // `routeIds` for a hand-picked batch and `collectionId` for a whole collection: never
             // `routeId`, which the pre-action fence would refuse for every route but the active one.
-            if(!command.contains("path"))throw std::invalid_argument("请先选择要保存的位置");
+            if(!command.contains("path"))throw std::invalid_argument("まず保存先を選択してください");
             const auto path=AutoRoute::Utf8Path(command.at("path").get<std::string>());
             const bool wholeCollection=command.contains("collectionId");
             std::vector<AutoRoute::Plan> plans;std::string target;
             std::size_t unreadable=0;
             if(wholeCollection){
                 const auto id=AutoRoute::NormalizeCollectionId(command.at("collectionId").get<std::string>());
-                if(!AutoRoute::RouteCollections::Exists(r.collections,id))throw std::runtime_error("要导出的合集不存在");
+                if(!AutoRoute::RouteCollections::Exists(r.collections,id))throw std::runtime_error("エクスポートするコレクションが存在しません");
                 target=CollectionNameLocked(id);
                 for(const auto& row:r.saved){
                     if(!AutoRoute::SameRouteId(row.value("collection",std::string{AutoRoute::DefaultCollectionId}),id))continue;
@@ -1476,20 +1476,20 @@ Json RoutePlanningService::Command(const Json& command){
                     try {plans.push_back(r.store->Load(r.profile,row.value("id",std::string{}),ResolveLocked));}
                     catch(const std::exception&){++unreadable;}
                 }
-                if(plans.empty())throw std::runtime_error("合集「"+target+"」里没有能导出的路线");
+                if(plans.empty())throw std::runtime_error("コレクション「"+target+"」内にエクスポートできるルートがありません");
             }else{
                 const auto ids=command.at("routeIds").get<std::vector<std::string>>();
-                if(ids.empty())throw std::invalid_argument("请先选择要导出的路线");
+                if(ids.empty())throw std::invalid_argument("まずエクスポートするルートを選択してください");
                 for(const auto& routeId:ids){
                     try {plans.push_back(r.store->Load(r.profile,routeId,ResolveLocked));}
                     catch(const std::exception&){++unreadable;}
                 }
-                if(plans.empty())throw std::runtime_error("选中的路线都读不出来，无法导出");
+                if(plans.empty())throw std::runtime_error("選択したルートはすべて読み取れないため、エクスポートできません");
             }
             AutoRoute::RouteBundle::Save(path,AutoRoute::RouteBundle::Write(wholeCollection,target,plans));
-            r.message="已导出 "+std::to_string(plans.size())+" 条路线到「"+
+            r.message="エクスポート済みルート "+std::to_string(plans.size())+" 本。対象：「"+
                 AutoRoute::Utf8Text(path.filename())+"」"+
-                (unreadable? "（有 "+std::to_string(unreadable)+" 条读不出来，没有导出）":"");
+                (unreadable? "（読み込めないルートが "+std::to_string(unreadable)+" 本あり、エクスポートしませんでした）":"");
             StructuredLogger::Record("info","routes","route-bundle-exported",
                 "kind="+std::string(wholeCollection?"collection":"routes")+" routes="+std::to_string(plans.size())+
                 " skipped="+std::to_string(unreadable)+" path="+AutoRoute::Utf8Text(path));
@@ -1505,7 +1505,7 @@ Json RoutePlanningService::Command(const Json& command){
             std::size_t skipped=0;
             const auto plans=ParseBundledRoutesLocked(bundle,skipped);
             if(plans.empty())
-                throw std::runtime_error("这个路线包里没有能导入的路线"+(skipped?"（"+std::to_string(skipped)+" 条读不出来）":""));
+                throw std::runtime_error("このルートパック内にインポートできるルートがありません"+(skipped?"（"+std::to_string(skipped)+" 本は読み取れません）":""));
             Json conflict=nullptr;
             if(bundle.collection)
                 if(const auto* clash=AutoRoute::RouteCollections::FindByName(r.collections,bundle.collectionName))
@@ -1517,8 +1517,8 @@ Json RoutePlanningService::Command(const Json& command){
                 {"collectionId",conflict.is_null()?std::string{}:conflict.at("collectionId").get<std::string>()},
                 {"routeCount",plans.size()},{"skipped",skipped},{"conflict",std::move(conflict)}};
             r.message=bundle.collection
-                ? "路线包「"+bundle.collectionName+"」里有 "+std::to_string(plans.size())+" 条路线"
-                : "路线包里有 "+std::to_string(plans.size())+" 条路线，将导入当前合集「"+CollectionNameLocked(r.currentCollection)+"」";
+                ? "ルートパック「"+bundle.collectionName+"」内には "+std::to_string(plans.size())+" 本のルートがあります"
+                : "ルートパック内には "+std::to_string(plans.size())+" 本のルートがあります。インポート先の現在のコレクション：「"+CollectionNameLocked(r.currentCollection)+"」";
             StructuredLogger::Record("info","routes","route-bundle-inspected",
                 "kind="+std::string(bundle.collection?"collection":"routes")+" routes="+std::to_string(plans.size())+
                 " skipped="+std::to_string(skipped)+" path="+AutoRoute::Utf8Text(path));
@@ -1529,18 +1529,18 @@ Json RoutePlanningService::Command(const Json& command){
             // the kind, the name and the conflict, and re-deciding them here would be a second,
             // quieter decision made on their behalf.
             if(!r.transfer.is_object()||r.transfer.value("path",std::string{})!=command.at("path").get<std::string>())
-                throw std::runtime_error("请先选择要导入的路线包");
+                throw std::runtime_error("まずインポートするルートパックを選択してください");
             if(mode!="routes"&&mode!="collectionNew"&&mode!="collectionOverwrite")
-                throw std::invalid_argument("导入方式无效");
+                throw std::invalid_argument("インポート方法が無効です");
             const auto bundle=AutoRoute::RouteBundle::Load(path);
             if(bundle.collection!=(mode!="routes"))
-                throw std::invalid_argument(bundle.collection?"这是合集路线包，只能按合集导入":"这是路线包，只能按路线导入");
+                throw std::invalid_argument(bundle.collection?"これはコレクションのルートパックのため、コレクションとしてのみインポートできます":"これはルートパックのため、ルートとしてのみインポートできます");
             // Everything is read and validated before anything is written. Only then does the one
             // destructive branch — replacing a collection — delete what is already there, so a
             // bundle that cannot be imported never costs the player the collection it collided with.
             std::size_t skipped=0;
             const auto plans=ParseBundledRoutesLocked(bundle,skipped);
-            if(plans.empty())throw std::runtime_error("这个路线包里没有能导入的路线，已放弃导入");
+            if(plans.empty())throw std::runtime_error("このルートパック内にインポートできるルートがないため、インポートを中止しました");
             std::string target;
             AutoRoute::Collection created;
             if(mode=="routes"){
@@ -1553,7 +1553,7 @@ Json RoutePlanningService::Command(const Json& command){
                 r.collections.collections.push_back(created);
             }else{
                 const auto* clash=AutoRoute::RouteCollections::FindByName(r.collections,bundle.collectionName);
-                if(!clash)throw std::runtime_error("没有叫「"+bundle.collectionName+"」的合集可以覆盖");
+                if(!clash)throw std::runtime_error("上書きできる「"+bundle.collectionName+"」というコレクションがありません");
                 target=clash->id;
                 for(const auto& row:r.saved){
                     if(!AutoRoute::SameRouteId(row.value("collection",std::string{AutoRoute::DefaultCollectionId}),target))continue;
@@ -1608,25 +1608,25 @@ Json RoutePlanningService::Command(const Json& command){
             SaveCollectionsLocked();
             r.transfer=nullptr;
             ReloadSavedLocked();
-            r.message="已导入 "+std::to_string(written)+" 条路线到「"+CollectionNameLocked(target)+"」"+
-                (skipped? "，跳过 "+std::to_string(skipped)+" 条（点位资源已变化或文件损坏）":"");
+            r.message="インポート済みルート "+std::to_string(written)+" 本。対象：「"+CollectionNameLocked(target)+"」"+
+                (skipped? "。スキップ "+std::to_string(skipped)+" 本（地点リソースが変化しているか、ファイルが破損しています）":"");
             StructuredLogger::Record("info","routes","route-bundle-imported",
                 "mode="+mode+" collectionId="+target+" routes="+std::to_string(written)+
                 " skipped="+std::to_string(skipped)+" path="+AutoRoute::Utf8Text(path));
-        }else if(action=="pause"){r.runRequested=false;InvalidateAutoLocked();r.message="导航已暂停；如需隐藏并结束路线，请退出导航";}
+        }else if(action=="pause"){r.runRequested=false;InvalidateAutoLocked();r.message="ナビゲーションを一時停止しました。非表示にしてルートを終了する場合は、ナビゲーションを終了してください";}
         else if(action=="resume"){
-            if(!r.active)throw std::runtime_error("请先加载或生成路线");if(r.handDraft.EditingSaved()&&r.handDraft.RouteId()==r.active->id)throw std::runtime_error("请先保存或放弃当前路线修改");InvalidateLocked();r.runRequested=true;r.enabled=false;r.tool="pan";r.message="已继续导航";
+            if(!r.active)throw std::runtime_error("まずルートを読み込むか生成してください");if(r.handDraft.EditingSaved()&&r.handDraft.RouteId()==r.active->id)throw std::runtime_error("まず現在のルート変更を保存または破棄してください");InvalidateLocked();r.runRequested=true;r.enabled=false;r.tool="pan";r.message="ナビゲーションを再開しました";
         }else if(action=="skip"||action=="undoSkip"){
-            if(!r.active)throw std::runtime_error("当前没有活动路线");auto next=*r.active;std::string key;
-            if(action=="skip"){const int target=TargetIndexLocked();if(target<0)throw std::runtime_error("路线已结束");key=AutoRoute::Key(next.stops[target]);next.skipped.insert(key);}
-            else {if(r.skipHistory.empty())throw std::runtime_error("没有可以撤销的跳过操作");key=r.skipHistory.back();next.skipped.erase(key);}
+            if(!r.active)throw std::runtime_error("現在アクティブなルートがありません");auto next=*r.active;std::string key;
+            if(action=="skip"){const int target=TargetIndexLocked();if(target<0)throw std::runtime_error("ルートが終了しました");key=AutoRoute::Key(next.stops[target]);next.skipped.insert(key);}
+            else {if(r.skipHistory.empty())throw std::runtime_error("取り消せるスキップ操作がありません");key=r.skipHistory.back();next.skipped.erase(key);}
             next.skipHistory=r.skipHistory;if(action=="skip")next.skipHistory.push_back(key);else next.skipHistory.pop_back();
             r.store->Save(next,false);r.active=std::move(next);
             InvalidateAutoLocked(true);
             if(action=="skip")r.skipHistory.push_back(key);else r.skipHistory.pop_back();
-            r.message=action=="skip"?"已跳过当前目标，完成记录未修改":"已撤销跳过，按原顺序继续";
+            r.message=action=="skip"?"現在の目標をスキップしました。完了記録は変更していません":"スキップを取り消しました。元の順序で続けます";
         }else if(action=="farm"){
-            if(!r.active)throw std::runtime_error("请先开始一条自动路线");
+            if(!r.active)throw std::runtime_error("まず自動ルートを開始してください");
             const bool enabled=command.value("enabled",!r.farmMode);
             if(r.farmMode!=enabled){
                 // "刷怪采集" is a property of the route, so the toggle is written to the route
@@ -1637,29 +1637,29 @@ Json RoutePlanningService::Command(const Json& command){
                 r.active=std::move(next);
                 r.farmMode=enabled;r.farmNotice.clear();
             }
-            r.message=enabled?"刷怪采集模式已开启：走到路线目标附近会自动标记采集物和敌人（已记在这条路线上）":
-                "刷怪采集模式已关闭：路线目标仍需手动标记完成";
+            r.message=enabled?"敵狩り・採取モードを有効にしました：ルート目標の近くまで行くと採取物と敵が自動でマークされます（このルートに記録済みです）":
+                "敵狩り・採取モードを無効にしました：ルート目標は手動で完了マークする必要があります";
         }else if(action=="guide"){
-            const int target=TargetIndexLocked();if(target<0||!r.active)throw std::runtime_error("当前没有可查看攻略的导航目标");
+            const int target=TargetIndexLocked();if(target<0||!r.active)throw std::runtime_error("現在、攻略を表示できるナビゲーション目標がありません");
             auto item=r.active->stops[target];item.freeDisplayOrder=target+1;const auto profile=r.profile;const auto routeId=r.active->id;
             const auto scene=Scene::SceneIdToName(r.active->sceneId);POINT cursor{};GetCursorPos(&cursor);
             // This publishes the existing markerSelected event. It never
             // changes completion or advances the route.
             lock.unlock();DrawItemBase::SelectMarker(scene,item,cursor,profile);lock.lock();
-            if(r.profile==profile&&r.active&&r.active->id==routeId)r.message="已打开当前目标攻略";
+            if(r.profile==profile&&r.active&&r.active->id==routeId)r.message="現在の目標攻略を開きました";
         }else if(action=="complete"){
-            const int target=TargetIndexLocked();if(target<0||!r.active)throw std::runtime_error("当前没有待完成目标");
+            const int target=TargetIndexLocked();if(target<0||!r.active)throw std::runtime_error("現在、完了待ちの目標がありません");
             auto item=r.active->stops[target];item.freeDisplayOrder=target+1;const auto profile=r.profile;const auto routeId=r.active->id;
             lock.unlock();const auto completed=AutoRoute::IsFreeStop(item)?CompleteFreePoint({{"profileId",profile},
                 {"routeId",routeId},{"stateId",item.layer.stateId},{"pointId",item.itemId},{"completed",true}}):
                 DrawItemBase::HandleMarkerCommand({{"type","markerSetCompletion"},{"profileId",profile},
                 {"stateId",item.layer.stateId},{"pointId",item.itemId},{"completed",true}});
-            if(!completed.value("accepted",false))throw std::runtime_error(completed.value("message","完成状态保存失败"));
-            lock.lock();if(r.profile==profile&&r.active&&r.active->id==routeId)r.message="完成状态已保存";
+            if(!completed.value("accepted",false))throw std::runtime_error(completed.value("message","完了状態の保存に失敗しました"));
+            lock.lock();if(r.profile==profile&&r.active&&r.active->id==routeId)r.message="完了状態を保存しました";
         }else if(action=="save"){
             AutoRoute::Plan plan;const bool preview=command.value("target","")=="preview"||!r.active;
-            if(preview){const auto& draft=DraftLocked();if(!draft.preview)throw std::runtime_error("没有可保存的预览");plan=*draft.preview;
-                if(r.active&&r.active->id==plan.id)throw std::runtime_error("该预览已成为活动路线，请保存活动路线");
+            if(preview){const auto& draft=DraftLocked();if(!draft.preview)throw std::runtime_error("保存できるプレビューがありません");plan=*draft.preview;
+                if(r.active&&r.active->id==plan.id)throw std::runtime_error("このプレビューはすでにアクティブなルートになっています。アクティブなルートを保存してください");
                 // Only a route that has never been written takes the current collection. Saving an
                 // already-saved active route rewrites its own file and must leave it where it is:
                 // looking at another collection is not a request to move the player's work.
@@ -1667,34 +1667,34 @@ Json RoutePlanningService::Command(const Json& command){
             else plan=*r.active;
             plan.name=command.value("name",plan.name);r.store->Save(plan,!preview);
             if(preview)r.drafts[r.scene].preview=plan;else r.active=plan;ReloadSavedLocked();
-            r.message=preview?"自动路线已保存到「"+CollectionNameLocked(plan.collection)+"」":"自动路线已保存";
+            r.message=preview?"自動ルートを「"+CollectionNameLocked(plan.collection)+"」":"自動ルートを保存しました";
         }else if(action=="load"){
             const auto next=r.store->Load(r.profile,command.at("routeId").get<std::string>(),ResolveLocked);ValidateTypedRoute(next);
             ApplySavedRouteLocked(next,false);
-            RefreshCompletedLocked();r.message="路线已加载，点击继续导航";
+            RefreshCompletedLocked();r.message="ルートを読み込みました。クリックしてナビゲーションを続けてください";
         }else if(action=="switch"){
             // Choosing a route out of the list means "follow this one now", which is what separates
             // it from `load`: the caller may still want the load-and-wait behaviour.
             auto next=r.store->Load(r.profile,command.at("routeId").get<std::string>(),ResolveLocked);ValidateTypedRoute(next);
             const bool start=command.value("start",true);
             ApplySavedRouteLocked(next,start);
-            r.message=start?"已应用该路线并开始指引":"已应用该路线，点击继续导航";
+            r.message=start?"このルートを適用し、案内を開始しました":"このルートを適用しました。クリックしてナビゲーションを続けてください";
         }else if(action=="resetDaily"){
-            if(!r.active||!command.contains("routeId")||!command.value("confirmed",false))throw std::runtime_error("请先选择路线并确认重置");
-            if(r.handDraft.Active()||r.handDraft.Pending()||r.computing)throw std::runtime_error("请先完成路线编辑或计算，再重置完成状态");
-            if(!std::any_of(r.active->stops.begin(),r.active->stops.end(),DailyResettable))throw std::runtime_error("当前路线没有可重置的点位");
+            if(!r.active||!command.contains("routeId")||!command.value("confirmed",false))throw std::runtime_error("まずルートを選択し、リセットを確認してください");
+            if(r.handDraft.Active()||r.handDraft.Pending()||r.computing)throw std::runtime_error("まずルートの編集または計算を完了してから、完了状態をリセットしてください");
+            if(!std::any_of(r.active->stops.begin(),r.active->stops.end(),DailyResettable))throw std::runtime_error("現在のルートにはリセットできる地点がありません");
             const auto reconcile=[&]{RefreshCompletedLocked();InvalidateAutoLocked(true);};
             std::size_t changed=0;
             try{changed=DrawItemBase::ResetRouteDailyCompletions(r.profile,Scene::SceneIdToName(r.active->sceneId),r.active->stops);}
             catch(...){reconcile();throw;}
-            reconcile();r.message="已重置当前路线中 "+std::to_string(changed)+" 个点位的完成状态";
+            reconcile();r.message="現在のルート内の "+std::to_string(changed)+" 地点の完了状態をリセットしました";
             StructuredLogger::Record("info","routes","daily-completions-reset","route="+r.active->id+" changed="+std::to_string(changed));
         }else if(action=="current"){
             // Reading only: the list page asks what the top row should say.
         }else if(action=="handStart"||action=="handPoint"||action=="handUndo"||action=="handCancel"||action=="handCommit"||action=="handFinish"||action=="handDiscard"||action=="handIcon"||action=="handChoose"||action=="handEdit"||action=="handConnect"||action=="handRemove"){
             HandleHandDrawnLocked(command.value("action",std::string{}),command);++r.handRevision;
         }else if(action=="list"){ReloadSavedLocked();}
-        else if(action!="state")throw std::invalid_argument("未知的自动路线操作");
+        else if(action!="state")throw std::invalid_argument("不明な自動ルート操作です");
         ++r.revision;result={{"accepted",true},{"message",r.message},{"data",SnapshotLocked()}};
     }catch(const std::exception& e){
         std::scoped_lock lock(r.mutex);r.message=e.what();++r.revision;

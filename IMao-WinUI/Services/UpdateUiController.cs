@@ -29,11 +29,11 @@ public sealed class UpdateUiController : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     public bool Busy { get; private set; }
     public bool Failed { get; private set; }
-    public string Message { get; private set; } = "检查由项目维护者发布的程序与地图资源更新。";
+    public string Message { get; private set; } = "プロジェクトメンテナーが公開したプログラムとマップリソースの更新を確認します。";
     public string Notes => string.Join("\n\n", new[] { updater.LastCheckResult?.AppUpdate?.Notes, updater.LastCheckResult?.Resource?.Notes }.Where(n => !string.IsNullOrWhiteSpace(n)));
     public string ProgramVersion => ResourceUpdateBootstrap.ReadBuildInfo().AppVersion;
     public string ResourceVersion => snapshots.Current.SnapshotId;
-    public string LastCheckedText => updater.LastChecked?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "尚未检查";
+    public string LastCheckedText => updater.LastChecked?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "まだ確認していません";
     public bool AutoCheckEnabled => updater.AutoCheckEnabled;
     public bool HasPending => snapshots.HasPending;
     public bool CanRollback => snapshots.CanRollback;
@@ -48,7 +48,7 @@ public sealed class UpdateUiController : INotifyPropertyChanged
     public bool ProgramPending => programState.Pending is not null;
     public bool CanRollbackProgram => programs is not null && programState.Previous is not null && !ProgramPending;
     public bool CanInstallProgram => programs is not null && updater.LastCheckResult?.AppUpdate?.Package?.LauncherProtocol == ProgramPackageValidation.LauncherProtocol;
-    public string ProgramDownloadText => CanInstallProgram ? "下载新版程序" : "打开程序下载页";
+    public string ProgramDownloadText => CanInstallProgram ? "新しいバージョンのプログラムをダウンロード" : "プログラムのダウンロードページを開く";
 
     /// <summary>
     /// Where this installation takes program updates from, as the player chose it. Both halves of updating read
@@ -94,13 +94,13 @@ public sealed class UpdateUiController : INotifyPropertyChanged
         {
             await updater.SetDownloadSourceAsync(source);
             Failed = false;
-            Message = $"下载源已切换为 {UpdateDownloadSourceText.Name(source)}。点“检查更新”重新检查。";
+            Message = $"ダウンロード元を {UpdateDownloadSourceText.Name(source)} に切り替えました。「更新を確認」を押して再確認してください。";
             Audit("download-source selected=" + UpdateDownloadSourceText.Id(source));
         }
         catch (Exception error)
         {
             Failed = true;
-            Message = "无法保存下载源设置：" + error.Message;
+            Message = "ダウンロード元の設定を保存できませんでした：" + error.Message;
             Audit("download-source failed " + error.Message);
         }
         Changed();
@@ -134,14 +134,14 @@ public sealed class UpdateUiController : INotifyPropertyChanged
             // A disabled button is the courtesy; this is the rule. Both are needed: the selection decides the
             // transport, and a transport with no CDK has nothing to download with.
             if (mirror && !credentials.HasCredential)
-                throw new InvalidOperationException("当前下载源是 Mirror酱，需要先填写 CDK；也可以把下载源切换为 GitHub。");
+                throw new InvalidOperationException("現在のダウンロード元は Mirror酱 です。先に CDK を入力してください。ダウンロード元を GitHub に切り替えることもできます。");
             // Two lines from the first second: which transport this is, and what is happening now. The mirror
             // has to answer its own question before a byte can move, and that answer takes about ten seconds
             // while MirrorChyan assembles the difference - a wait the player should be able to read instead of
             // guessing at a bar that has not started moving yet.
             var preferred = updater.PreferredProgramSource;
             progress.Report(new UpdateProgress(
-                mirror ? "正在向 Mirror酱 确认更新包（首次请求约 10 秒）" : "正在准备从 GitHub 下载", 0, 0, preferred));
+                mirror ? "Mirror酱に更新パッケージを確認しています（初回リクエストは約10秒）" : "GitHub からのダウンロードを準備しています", 0, 0, preferred));
             var release = updater.LastCheckResult?.AppUpdate;
             // On the mirror source the package *is* the transport, so there is no "carry on without it": a
             // refusal ends the operation with the reason, and the only alternatives named are the ones the
@@ -151,8 +151,8 @@ public sealed class UpdateUiController : INotifyPropertyChanged
             {
                 plan = await updater.ResolveMirrorChyanPackageAsync(release, ct);
                 if (plan is null)
-                    throw new InvalidDataException("Mirror酱 现在没法下载这一版：" + updater.LastPackageRefusal
-                        + " 可以过一会儿再试，或把下载源改成 GitHub。");
+                    throw new InvalidDataException("Mirror酱 では現在このバージョンをダウンロードできません：" + updater.LastPackageRefusal
+                        + " しばらくしてから再試行するか、ダウンロード元をGitHubに変更してください。");
             }
             // One line when the question is answered, before anything is downloaded. Until 2026-10-02 the log
             // held only failures and completed preparations, so a player reporting "it said the incremental was
@@ -163,21 +163,21 @@ public sealed class UpdateUiController : INotifyPropertyChanged
                 + (plan?.Size is long planSize and > 0 ? " size=" + planSize : "")
                 + " version=" + (plan?.Version ?? release?.Version ?? ""));
             if (plan is not null && plan.IsWholePackage && confirmWholePackage is not null &&
-                !await OnUiThreadAsync(() => confirmWholePackage("Mirror酱 现在只有完整程序包（约 " + PackageSize(plan) + "），"
-                    + "没有体积小得多的更新包。下载它会用掉接近 1 GB 的流量，确定继续吗？")))
+                !await OnUiThreadAsync(() => confirmWholePackage("Mirror酱には現在、完全なパッケージ（約 " + PackageSize(plan) + "），"
+                    + "大幅に小さい更新パッケージがありません。ダウンロードすると約1 GBの通信量を使用します。続行しますか？")))
             {
                 // The question is about the mirror's whole package, not about updating at all, and saying no is an
                 // answer rather than a failure. The other transport is a different download source, and switching
                 // it is the player's decision rather than something to do behind their back - so this ends here,
                 // with the reason and the two ways forward, instead of turning into a red "更新操作未完成".
-                Message = "已取消，没有下载任何内容。可以过一会儿再试（Mirror酱 可能已经准备好更小的更新包），或把下载源改成 GitHub。";
+                Message = "キャンセルしました。何もダウンロードしていません。しばらくしてから再試行するか（Mirror酱がより小さい更新パッケージを用意している場合があります）、ダウンロード元をGitHubに変更してください。";
                 Audit("program-declined source=mirrorChyan whole-package");
                 return;
             }
             progress.Report(mirror
-                ? new UpdateProgress(plan!.IsWholePackage ? "正在下载完整程序包" : "正在下载更新文件", 0, 0,
-                    plan.IsWholePackage ? "Mirror酱（完整程序包）" : "Mirror酱")
-                : new UpdateProgress("准备从 GitHub 下载", 0, 0, "GitHub"));
+                ? new UpdateProgress(plan!.IsWholePackage ? "完全なプログラムパッケージをダウンロードしています" : "更新ファイルをダウンロード中", 0, 0,
+                    plan.IsWholePackage ? "Mirror酱（完全版パッケージ）" : "Mirror酱")
+                : new UpdateProgress("GitHubからダウンロードする準備中", 0, 0, "GitHub"));
             try
             {
                 await updater.PrepareProgramAsync(programs!, progress, ct, plan, confirmWholePackage);
@@ -199,8 +199,8 @@ public sealed class UpdateUiController : INotifyPropertyChanged
             // Named from what the transport actually was, not from whether a plan existed: with one source
             // selected the answer is always one of two, and it is read from what happened rather than chosen.
             var origin = updater.LastProgramSource.Length > 0 ? updater.LastProgramSource : preferred;
-            progress.Report(new UpdateProgress("新版程序文件已全部就绪", 0, 0, origin));
-            Message = $"新版程序已准备完成（来自 {origin}）。可以继续使用，或点击“退出并更新”。";
+            progress.Report(new UpdateProgress("新しいバージョンのプログラムファイルの準備がすべて完了しました", 0, 0, origin));
+            Message = $"新しいバージョンのプログラムの準備が完了しました（{origin} から）。このまま使用するか、「終了して更新」をクリックしてください。";
             // One line per preparation. Whether the mirror carried the update or refused it is the whole point
             // of having it, and since there is no longer a second transport to hide behind, this is where the
             // answer survives the session.
@@ -210,13 +210,13 @@ public sealed class UpdateUiController : INotifyPropertyChanged
     }
 
     private static string PackageSize(MirrorChyanPackage plan) =>
-        plan.Size is long bytes and > 0 ? (bytes / 1048576.0).ToString("F0") + " MB" : "未知大小";
+        plan.Size is long bytes and > 0 ? (bytes / 1048576.0).ToString("F0") + " MB" : "サイズ不明";
 
     public Task RollbackProgramAsync() => RunAsync(async ct =>
     {
         if (programs is null) return;
         await programs.QueueRollbackAsync(ct); programState = programs.ReadState();
-        Message = "已准备回退程序，重新打开后生效。";
+        Message = "プログラムのロールバック準備ができました。再起動後に反映されます。";
     });
 
     public Task RestartProgramAsync() => RunAsync(async ct =>
@@ -231,7 +231,7 @@ public sealed class UpdateUiController : INotifyPropertyChanged
 
     /// <summary>
     /// What the current operation is taking its bytes from, for the line above the progress bar: "Mirror酱",
-    /// "Mirror酱（完整程序包）", "GitHub", "本机已有文件". Empty while nothing is being transferred - a region
+    /// "Mirror酱（完全版パッケージ）", "GitHub", "このPCの既存ファイル". Empty while nothing is being transferred - a region
     /// install names no transport, and neither does a check - which the page renders as no line at all rather
     /// than an empty label.
     /// </summary>
@@ -261,14 +261,14 @@ public sealed class UpdateUiController : INotifyPropertyChanged
     public Task RepairAsync() => RunAsync(async ct =>
     {
         var result = await updater.RepairStateAsync(ct);
-        Message = "更新状态已重新同步。" + result.Message;
+        Message = "更新状態を再同期しました。" + result.Message;
         Audit($"state-repaired sequence={result.Catalog?.Sequence ?? 0} app={result.Catalog?.App.Version ?? ""}");
     });
 
     public Task InstallAsync() => RunAsync(async ct =>
     {
         await updater.InstallAsync(Progress(), ct);
-        Message = "地图资源已准备完成。请退出并重新打开软件后启用。";
+        Message = "マップリソースの準備が完了しました。ソフトを終了して再起動してから有効化してください。";
     });
 
     /// <summary>
@@ -289,7 +289,7 @@ public sealed class UpdateUiController : INotifyPropertyChanged
     public Task DeleteRegionAsync(string packageId) => RunAsync(async ct =>
     {
         await updater.RemoveAsync([packageId], ct);
-        Message = "已停用并删除本机副本。重新启用该区域时会重新下载。";
+        Message = "無効化してローカルコピーを削除しました。このエリアを再度有効化すると再ダウンロードされます。";
     });
 
     /// <summary>
@@ -304,14 +304,14 @@ public sealed class UpdateUiController : INotifyPropertyChanged
     public Task EnableRegionAsync(string packageId) => RunAsync(async ct =>
     {
         await updater.EnsureInstalledAsync([packageId], Progress(), ct);
-        Message = "已启用该区域，副本已就绪。请退出并重新打开软件后生效。";
+        Message = "このエリアを有効化し、コピーの準備ができました。ソフトを終了して再起動すると反映されます。";
     });
 
     /// <summary>Turns a region off without touching its files, so it can be turned on again instantly.</summary>
     public Task DisableRegionAsync(string packageId) => RunAsync(async ct =>
     {
         await _snapshotsDeselect(packageId, ct);
-        Message = "已停用该区域。请退出并重新打开软件后生效。";
+        Message = "このエリアを無効化しました。ソフトを終了して再起動すると反映されます。";
     });
 
     private Task _snapshotsDeselect(string packageId, CancellationToken ct) => snapshots.SetDeselectedPackagesAsync(
@@ -320,19 +320,19 @@ public sealed class UpdateUiController : INotifyPropertyChanged
     public Task ImportAsync(string path) => RunAsync(async ct =>
     {
         await updater.ImportOfflineAsync(path, Progress(), ct);
-        Message = "离线资源已验证并安装。请退出并重新打开软件后启用。";
+        Message = "オフラインリソースを検証してインストールしました。ソフトを終了して再起動すると有効になります。";
     });
 
     public Task RollbackAsync() => RunAsync(async ct =>
     {
         await snapshots.QueueRollbackAsync(ct);
-        Message = "已准备回退到上一成功版本。请退出并重新打开软件。";
+        Message = "前回の正常なバージョンへのロールバック準備ができました。ソフトを終了して再起動してください。";
     });
 
     public async Task SetAutoCheckAsync(bool enabled)
     {
         try { await updater.SetAutoCheckEnabledAsync(enabled); Changed(); }
-        catch (Exception error) { Failed = true; Message = "无法保存更新设置：" + error.Message; Changed(); }
+        catch (Exception error) { Failed = true; Message = "更新設定を保存できません：" + error.Message; Changed(); }
     }
 
     /// <summary>
@@ -351,8 +351,8 @@ public sealed class UpdateUiController : INotifyPropertyChanged
     /// nothing. Kept to one short sentence: this is a status line, not an explanation.
     /// </summary>
     public string CdkStateText => CdkConfigured
-        ? $"已保存 CDK（{CdkMasked}）。" + (UsesMirror ? "下载更新会走 Mirror酱。" : "下载源是 GitHub，暂时用不到它。")
-        : "还没有 CDK。选 Mirror酱 需要先填一个，它只保存在本机。";
+        ? $"CDKを保存しました（{CdkMasked}）。" + (UsesMirror ? "更新のダウンロードはMirror酱を使用します。" : "ダウンロード元は GitHub のため、現時点では使用しません。")
+        : "CDKがまだありません。Mirror酱を選ぶには先に入力が必要です。この端末にのみ保存されます。";
 
     public void SaveCdk(string cdk)
     {
@@ -360,11 +360,11 @@ public sealed class UpdateUiController : INotifyPropertyChanged
         {
             credentials.Save(cdk);
             Failed = false;
-            Message = $"已保存 CDK（{MirrorChyanCredentialVault.Mask(cdk)}）。"
-                + (UsesMirror ? "下载更新会走 Mirror酱。" : $"下载源是 {DownloadSourceName}，切换到 Mirror酱 才会用到它。");
+            Message = $"CDKを保存しました（{MirrorChyanCredentialVault.Mask(cdk)}）。"
+                + (UsesMirror ? "更新のダウンロードはMirror酱を使用します。" : $"ダウンロード元は {DownloadSourceName} です。Mirror酱 に切り替えた場合にのみ使用されます。");
         }
         catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException or CryptographicException)
-        { Failed = true; Message = "无法保存 CDK：" + error.Message; }
+        { Failed = true; Message = "CDK を保存できませんでした：" + error.Message; }
         Changed();
     }
 
@@ -377,11 +377,11 @@ public sealed class UpdateUiController : INotifyPropertyChanged
             // Read after clearing, because clearing it can itself move the source: an installation that never
             // chose one follows its CDK, and with the CDK gone that default is GitHub again.
             Message = UsesMirror
-                ? "已清除 CDK。下载源是 Mirror酱，但下载需要 CDK：请填一个新的，或把下载源改成 GitHub。"
-                : "已清除 CDK。下载更新继续走 " + DownloadSourceName + "。";
+                ? "CDKを削除しました。ダウンロード元はMirror酱ですが、ダウンロードにはCDKが必要です。新しいものを入力するか、ダウンロード元をGitHubに変更してください。"
+                : "CDKを削除しました。更新のダウンロードは引き続き " + DownloadSourceName + "。";
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        { Failed = true; Message = "无法清除 Mirror酱 CDK：" + error.Message; }
+        { Failed = true; Message = "Mirror酱 CDK を消去できませんでした：" + error.Message; }
         Changed();
     }
 
@@ -403,9 +403,9 @@ public sealed class UpdateUiController : INotifyPropertyChanged
         get
         {
             var check = UsesMirror
-                ? updater.LastCheckResult is { MirrorVersion.Length: > 0 } ? "更新信息来自 Mirror酱" : ""
-                : updater.LastCheckResult?.ManifestSource is { Length: > 0 } source ? "更新信息来自 " + source : "";
-            var program = updater.LastProgramSource.Length > 0 ? "程序包来自 " + updater.LastProgramSource : "";
+                ? updater.LastCheckResult is { MirrorVersion.Length: > 0 } ? "更新情報はMirror酱から提供されています" : ""
+                : updater.LastCheckResult?.ManifestSource is { Length: > 0 } source ? "更新情報の出典：" + source : "";
+            var program = updater.LastProgramSource.Length > 0 ? "パッケージの出典：" + updater.LastProgramSource : "";
             return string.Join("　·　", new[] { check, program }.Where(part => part.Length > 0));
         }
     }
@@ -431,7 +431,7 @@ public sealed class UpdateUiController : INotifyPropertyChanged
         catch (Exception error) when (error is not OperationCanceledException)
         {
             // Probing never throws by design; this is the guard for the day that stops being true.
-            Connectivity = [new SourceProbe("连通性", "检测", false, error.Message, 0)];
+            Connectivity = [new SourceProbe("接続性", "検出", false, error.Message, 0)];
         }
         finally { ProbingConnectivity = false; Changed(); }
     }
@@ -513,11 +513,11 @@ public sealed class UpdateUiController : INotifyPropertyChanged
         // page is handed back explicitly through OnUiThreadAsync.
         var token = operation.Token;
         try { await Task.Run(() => action(token), token); }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { Message = "操作已取消，当前使用的程序与地图资源未改变。"; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { Message = "操作をキャンセルしました。現在使用中のプログラムとマップリソースは変更されていません。"; }
         catch (Exception error)
         {
             Failed = true;
-            Message = (automatic ? "后台检查未完成：" : "更新操作未完成：") + error.Message;
+            Message = (automatic ? "バックグラウンド確認が完了していません：" : "更新操作が完了しませんでした：") + error.Message;
             Audit(Message);
         }
         finally { operation.Dispose(); operation = null; Busy = false; idle.TrySetResult(true); Changed(); }
@@ -544,7 +544,7 @@ public sealed class UpdateUiController : INotifyPropertyChanged
                 try { completion.TrySetResult(await action()); }
                 catch (Exception error) { completion.TrySetException(error); }
             }))
-            completion.TrySetException(new InvalidOperationException("界面线程不可用，更新操作未开始。"));
+            completion.TrySetException(new InvalidOperationException("UIスレッドを利用できないため、更新操作は開始されませんでした。"));
         return completion.Task;
     }
 

@@ -141,18 +141,19 @@ public partial class App : Application
         if (File.Exists(launcher) && !ProgramLaunchSession.IsManaged)
         {
             try { Process.Start(new ProcessStartInfo(launcher) { UseShellExecute = true, WorkingDirectory = installRoot }); }
-            catch (Exception error) { MainWindow.Content = new TextBlock { Text = "无法启动程序更新器：" + error.Message, Margin = new Thickness(32) }; MainWindow.Activate(); return; }
+            catch (Exception error) { MainWindow.Content = new TextBlock { Text = "プログラム更新ツールを起動できません：" + error.Message, Margin = new Thickness(32) }; MainWindow.Activate(); return; }
             MainWindow.Close(); Exit(); return;
         }
-        // 强制语言匹配：仅中英，无匹配则用英语
-        var excludedLanguagePrefixes = new[] { "en", "zh" };
-
-        var matched = ApplicationLanguages.Languages
-            .FirstOrDefault(lang =>
-                !excludedLanguagePrefixes.Any(prefix =>
-                    lang.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
-                )
-            ) ?? "en-us"; // 没有匹配项时默认使用en-us
+        // Language match: Japanese, English or Chinese from the OS language
+        // list (in the user's preference order); English when none match.
+        string? matched = null;
+        foreach (string lang in ApplicationLanguages.Languages)
+        {
+            if (lang.StartsWith("ja", StringComparison.OrdinalIgnoreCase)) { matched = "ja-JP"; break; }
+            if (lang.StartsWith("en", StringComparison.OrdinalIgnoreCase)) { matched = "en-US"; break; }
+            if (lang.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) { matched = "zh-CN"; break; }
+        }
+        ApplicationLanguages.PrimaryLanguageOverride = matched ?? "en-US";
 
         base.OnLaunched(args);
 
@@ -322,10 +323,10 @@ public partial class App : Application
         if (closing || result == ContentDialogResult.None) return;
         action = result == ContentDialogResult.Primary ? WindowCloseAction.Tray : WindowCloseAction.Exit;
         if (action == WindowCloseAction.Tray && !tray.CanHide())
-            throw new InvalidOperationException("托盘图标暂不可用，请稍后再试。");
+            throw new InvalidOperationException("トレイアイコンは現在使用できません。しばらくしてから再試行してください。");
         if (dialog.RememberChoice) await WindowCloseSettings.SaveAsync(settings, action);
         if (action == WindowCloseAction.Exit) await CloseCleanlyAsync();
-        else if (!tray.TryHide()) throw new InvalidOperationException("无法缩小到托盘。");
+        else if (!tray.TryHide()) throw new InvalidOperationException("トレイに最小化できません。");
     }
 
     private async Task CloseCleanlyAsync(bool skipUpdateWait = false)
@@ -337,7 +338,7 @@ public partial class App : Application
         {
             if (MainWindow.Content is UIElement content) content.IsHitTestVisible = false;
             if (!skipUpdateWait) await GetService<UpdateUiController>().CancelAndWaitAsync();
-            await GetService<MapToolsController>().CloseAsync("软件正在退出", false);
+            await GetService<MapToolsController>().CloseAsync("ソフトを終了しています", false);
             GetService<MapToolsController>().Dispose(); GetService<GamepadInputService>().Dispose();
             await GetService<CoreHostService>().DisposeAsync();
             if (GetService<ILocalSettingsService>() is LocalSettingsService settings) await settings.FlushAsync();

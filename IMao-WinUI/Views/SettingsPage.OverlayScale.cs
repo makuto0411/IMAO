@@ -41,7 +41,7 @@ public sealed partial class SettingsPage
         finally { restoringOverlayScales = false; }
     }
 
-    private static string ScaleLabel(int percent) => percent == 100 ? "100% · 自动适配" : $"{percent}%";
+    private static string ScaleLabel(int percent) => percent == 100 ? "100% · 自動調整" : $"{percent}%";
 
     private async void OverlayScale_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
     {
@@ -76,7 +76,7 @@ public sealed partial class SettingsPage
                     handNodeScalePercent: Pending("HandNode"),
                     statusBallScalePercent: Pending("StatusBall"));
                 OverlayScaleMessage.Severity = InfoBarSeverity.Warning;
-                OverlayScaleMessage.Message = applied ? "" : "设置状态：" + coreHost.LastFault;
+                OverlayScaleMessage.Message = applied ? "" : "設定状態：" + coreHost.LastFault;
                 OverlayScaleMessage.IsOpen = !applied;
             }
         }

@@ -95,40 +95,40 @@ public sealed record RuntimeConfiguration
 
     public void Validate()
     {
-        if (MinimapStatusScalePercent is < 50 or > 200) throw new ArgumentException("MinimapStatus 缩放倍率必须在 50–200% 之间");
-        if (MapStatusScalePercent is < 50 or > 200) throw new ArgumentException("MapStatus 缩放倍率必须在 50–200% 之间");
-        if (ToolsScalePercent is < 50 or > 200) throw new ArgumentException("Tools 缩放倍率必须在 50–200% 之间");
-        if (GuideScalePercent is < 50 or > 200) throw new ArgumentException("Guide 缩放倍率必须在 50–200% 之间");
-        if (HintScalePercent is < 50 or > 200) throw new ArgumentException("Hint 缩放倍率必须在 50–200% 之间");
-        if (MapMarkerScalePercent is < 50 or > 200) throw new ArgumentException("MapMarker 缩放倍率必须在 50–200% 之间");
-        if (MinimapMarkerScalePercent is < 50 or > 200) throw new ArgumentException("MinimapMarker 缩放倍率必须在 50–200% 之间");
-        if (HandPaletteScalePercent is < 50 or > 200) throw new ArgumentException("HandPalette 缩放倍率必须在 50–200% 之间");
-        if (HandNodeScalePercent is < 50 or > 200) throw new ArgumentException("HandNode 缩放倍率必须在 50–200% 之间");
-        if (StatusBallScalePercent is < 50 or > 200) throw new ArgumentException("StatusBall 缩放倍率必须在 50–200% 之间");
+        if (MinimapStatusScalePercent is < 50 or > 200) throw new ArgumentException("MinimapStatus の拡大率は50–200%の範囲でなければなりません");
+        if (MapStatusScalePercent is < 50 or > 200) throw new ArgumentException("MapStatus の拡大率は 50–200% の範囲にしてください");
+        if (ToolsScalePercent is < 50 or > 200) throw new ArgumentException("Toolsの拡大率は50–200%の範囲でなければなりません");
+        if (GuideScalePercent is < 50 or > 200) throw new ArgumentException("Guide の拡大率は50–200%の範囲でなければなりません");
+        if (HintScalePercent is < 50 or > 200) throw new ArgumentException("Hintの拡大率は50–200%の範囲でなければなりません");
+        if (MapMarkerScalePercent is < 50 or > 200) throw new ArgumentException("MapMarker の拡大率は50–200%の範囲でなければなりません");
+        if (MinimapMarkerScalePercent is < 50 or > 200) throw new ArgumentException("MinimapMarker の拡大率は 50–200% の範囲にしてください");
+        if (HandPaletteScalePercent is < 50 or > 200) throw new ArgumentException("HandPalette の拡大率は 50–200% の範囲にしてください");
+        if (HandNodeScalePercent is < 50 or > 200) throw new ArgumentException("HandNode の拡大率は50–200%の範囲でなければなりません");
+        if (StatusBallScalePercent is < 50 or > 200) throw new ArgumentException("StatusBall の拡大率は 50–200% の範囲にしてください");
         if (MarkerMergeOverlapPercent is < 1 or > 100)
-            throw new ArgumentException("图标合并重叠阈值必须在 1–100 之间");
-        if (CaptureWay is < 0 or > 1) throw new ArgumentException("截图方式无效");
-        if (OverlayPresentMode is < 0 or > 1) throw new ArgumentException("叠加层呈现方式无效");
-        if (OcrProfile is < 0 or > 1) throw new ArgumentException("坐标识别模式无效");
-        if (PerformanceProfile is < 0 or > 2) throw new ArgumentException("性能与刷新档位无效");
-        if (CaptureMaxFps is < 5 or > 60) throw new ArgumentException("采集帧率上限必须在 5–60 FPS 之间");
-        if (OcrUpdateCycle is < 50 or > 1000) throw new ArgumentException("坐标 OCR 识别间隔必须在 50–1000 毫秒之间");
+            throw new ArgumentException("アイコン統合の重なりしきい値は 1–100 の範囲にしてください");
+        if (CaptureWay is < 0 or > 1) throw new ArgumentException("スクリーンショット方式が無効です");
+        if (OverlayPresentMode is < 0 or > 1) throw new ArgumentException("オーバーレイの表示方式が無効です");
+        if (OcrProfile is < 0 or > 1) throw new ArgumentException("座標認識モードが無効です");
+        if (PerformanceProfile is < 0 or > 2) throw new ArgumentException("パフォーマンスと更新の段階が無効です");
+        if (CaptureMaxFps is < 5 or > 60) throw new ArgumentException("収集フレームレート上限は 5–60 FPS の範囲にしてください");
+        if (OcrUpdateCycle is < 50 or > 1000) throw new ArgumentException("座標OCR認識間隔は50–1000ミリ秒の範囲でなければなりません");
         if (MapUpdateCycle is < 16 or > 1000 || MinMapUpdateCycle is < 16 or > 1000)
-            throw new ArgumentException("刷新间隔必须在 16–1000 毫秒之间");
+            throw new ArgumentException("更新間隔は16–1000ミリ秒の範囲でなければなりません");
         if (GamepadDeviceId is null || GamepadDeviceId.Length > 1024 || !Enum.IsDefined(GamepadButtonLayout))
-            throw new ArgumentException("手柄设备或提示布局无效");
+            throw new ArgumentException("コントローラー機器またはヒントレイアウトが無効です");
         if (GamepadControllerIndex is < -1 or > 3)
-            throw new ArgumentException("手柄编号必须为自动选择或 1–4");
+            throw new ArgumentException("コントローラー番号は自動選択または1–4でなければなりません");
         if (CompletionRangePixels is < 5 or > 120 || GuideRangePixels is < 5 or > 120 || FarmRangePixels is < 5 or > 120)
-            throw new ArgumentException("触发范围必须在 5–120 像素之间");
+            throw new ArgumentException("トリガー範囲は5–120ピクセルの範囲でなければなりません");
         if (GamepadEntryButton is not (GamepadButtons.LB or GamepadButtons.RB))
-            throw new ArgumentException("手柄助手入口仅支持 LB 或 RB");
+            throw new ArgumentException("コントローラーアシスタントの入口は LB または RB のみ対応しています");
         var keys = HotkeyFields(this);
         if (keys.Any(key => !IsSupportedHotkey(key)))
-            throw new ArgumentException("快捷键支持字母、数字、F1–F12、PageUp、PageDown 或禁用；M 用于地图状态辅助，F10 用于诊断截图，不能分配。");
+            throw new ArgumentException("ショートカットには英字、数字、F1–F12、PageUp、PageDown、または無効を指定できます。M はマップ状態の補助、F10 は診断スクリーンショットに使用するため割り当てできません。");
         var enabledKeys = keys.Where(key => key != 0).ToArray();
         if (enabledKeys.Distinct().Count() != enabledKeys.Length)
-            throw new ArgumentException("启用的快捷键不能重复，请为每项功能选择不同按键。");
+            throw new ArgumentException("有効なショートカットキーは重複できません。各機能に異なるキーを選んでください。");
     }
 
     public static bool IsSupportedHotkey(int key) => key is 0 or 33 or 34 || key is >= 48 and <= 57 ||
@@ -136,12 +136,12 @@ public sealed record RuntimeConfiguration
 
     public static string HotkeyName(int key) => key switch
     {
-        0 => "已禁用",
+        0 => "無効",
         33 => "PageUp",
         34 => "PageDown",
         >= 48 and <= 57 or >= 65 and <= 90 => ((char)key).ToString(),
         >= 112 and <= 123 => "F" + (key - 111),
-        _ => "未知按键"
+        _ => "不明なキー"
     };
 
     /// <summary>
@@ -149,9 +149,9 @@ public sealed record RuntimeConfiguration
     /// </summary>
     public string DescribePerformanceProfile() => PerformanceProfile switch
     {
-        0 => "大地图 60 fps（4K 30 fps，拖动校准 400 ms）· 小地图 30 fps（校准 200 ms，OCR 100 ms）",
-        1 => "大地图 30 fps（4K 20 fps，拖动校准 500 ms）· 小地图 20 fps（校准 250 ms，OCR 150 ms）",
-        _ => $"自定义：像素粘合上限 {CaptureMaxFps} fps · 大地图前台 {MapUpdateCycle} ms · 小地图校准 {MinMapUpdateCycle} ms · OCR {OcrUpdateCycle} ms"
+        0 => "全体マップ 60 fps（4K 30 fps、ドラッグ校正 400 ms）· ミニマップ 30 fps（校正 200 ms、OCR 100 ms）",
+        1 => "全体マップ 30 fps（4K 20 fps、ドラッグ補正 500 ms）· ミニマップ 20 fps（補正 250 ms、OCR 150 ms）",
+        _ => $"カスタム：ピクセル結合上限 {CaptureMaxFps} fps · 全体マップ前面 {MapUpdateCycle} ms · ミニマップ校正 {MinMapUpdateCycle} ms · OCR {OcrUpdateCycle} ms"
     };
 
     internal Dictionary<string, object?> ToPayload() => new()

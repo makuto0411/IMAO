@@ -34,7 +34,7 @@ public:
     static void Validate(int completion, int guide) {
         if (completion < MinimumRangePixels || completion > MaximumRangePixels ||
             guide < MinimumRangePixels || guide > MaximumRangePixels)
-            throw std::invalid_argument("触发范围必须在 5–120 像素之间");
+            throw std::invalid_argument("トリガー範囲は5–120ピクセルの範囲でなければなりません");
     }
     static void Apply(int completion, int guide) {
         Validate(completion, guide);

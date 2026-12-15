@@ -40,7 +40,7 @@ public sealed partial class DiagnosticsPage : Page
         }
         UpdateStatus(coreHost.Status);
         try { await coreHost.EnsureStartedAsync(); }
-        catch (Exception error) { captureError = "连接失败：" + error.Message; }
+        catch (Exception error) { captureError = "接続に失敗しました：" + error.Message; }
         UpdateStatus(coreHost.Status);
     }
 
@@ -67,8 +67,8 @@ public sealed partial class DiagnosticsPage : Page
     {
         Diagnostics_StatusTitle.Text = status.DisplayState;
         Diagnostics_StatusDetail.Text = status.Message;
-        Diagnostics_CoreVersion.Text = $"CoreHost：{status.CoreVersion} · 协议 v1";
-        Diagnostics_OcrBackend.Text = status.OcrBackend?.DisplayText ?? "OCR：等待核心报告实际后端";
+        Diagnostics_CoreVersion.Text = $"CoreHost：{status.CoreVersion} · プロトコル v1";
+        Diagnostics_OcrBackend.Text = status.OcrBackend?.DisplayText ?? "OCR：コアが実際のバックエンドを報告するのを待っています";
         Diagnostics_Status.Severity = status.CoreState switch
         {
             "faulted" => InfoBarSeverity.Error,
@@ -99,40 +99,40 @@ public sealed partial class DiagnosticsPage : Page
         string detail;
         if (!available || !supported)
         {
-            title = "采集暂不可用";
+            title = "収集は現在利用できません";
             detail = coreHost.IsConnected && capture is null
-                ? "当前核心未提供短时完整采集状态，请检查程序版本。"
-                : "核心未连接或状态不可用，无法确认采集是否仍在进行。";
+                ? "現在のコアは短時間の完全キャプチャ状態を提供していません。プログラムのバージョンを確認してください。"
+                : "コアが未接続か状態を利用できないため、キャプチャが継続中か確認できません。";
         }
         else
         {
             long remainingSeconds = (long)Math.Ceiling(Math.Max(0.0, (double)capture!.DurationMs - (capture.CaptureElapsedMs ?? capture.ElapsedMs)) / 1000);
             title = capture.State switch
             {
-                "recording" => $"正在采集 · 剩余 {remainingSeconds / 60:00}:{remainingSeconds % 60:00}",
-                "draining" => "正在保存，请稍候",
-                "completed" when capture.MissingImages > 0 => "采集结束，部分画面未保存",
-                "completed" => "采集已完成",
-                "failed" => "采集失败",
-                _ => "尚未开始采集"
+                "recording" => $"収集中 · 残り {remainingSeconds / 60:00}:{remainingSeconds % 60:00}",
+                "draining" => "保存中です。しばらくお待ちください",
+                "completed" when capture.MissingImages > 0 => "キャプチャ終了、一部の画面は保存されていません",
+                "completed" => "キャプチャが完了しました",
+                "failed" => "キャプチャに失敗しました",
+                _ => "まだ収集を開始していません"
             };
-            detail = capture.State == "idle" ? "点击开始后，在游戏中重现问题。"
-                : $"已保存 {capture.SavedImages} 张画面，占用 {capture.DiskBytes / (1024.0 * 1024):F0} MB；接收期间未保存 {capture.MissingImages} 张。";
-            if (capture.State == "draining") detail += " 保存完成后再发送整个采集文件夹。";
-            if (capture.State == "completed") detail += " 请发送整个采集文件夹。";
+            detail = capture.State == "idle" ? "開始をクリックしたあと、ゲーム内で問題を再現してください。"
+                : $"画面を {capture.SavedImages} 枚保存しました（{capture.DiskBytes / (1024.0 * 1024):F0} MB 使用）。受信中に保存できなかったものが {capture.MissingImages} 枚あります。";
+            if (capture.State == "draining") detail += " 保存完了後に、取得フォルダ全体を送信してください。";
+            if (capture.State == "completed") detail += " 収集フォルダー全体を送ってください。";
             if (capture.State != "idle" && capture.CaptureElapsedMs is long recordedMs)
-                detail += $" 已记录 {recordedMs / 1000.0:F1} 秒，待保存数据峰值 {capture.PeakQueuedBytes / (1024.0 * 1024):F0} MB。";
+                detail += $" {recordedMs / 1000.0:F1} 秒を記録しました。保存待ちデータのピークは {capture.PeakQueuedBytes / (1024.0 * 1024):F0} MB です。";
             if (!string.IsNullOrWhiteSpace(capture.Error))
             {
                 if (capture.Error == "bounded evidence queue capacity exceeded")
-                    detail += " 保存速度暂时跟不上采集速度，待保存数据已达上限。";
-                detail += $" 已在 {(capture.CaptureElapsedMs ?? capture.ElapsedMs) / 1000.0:F1} 秒处停止接收，之后的画面未采集，不计入上述张数。已保存内容仍可用于排查。详情：{capture.Error}";
+                    detail += " 保存速度が取得速度に一時的に追いつかず、保存待ちデータが上限に達しました。";
+                detail += $" {(capture.CaptureElapsedMs ?? capture.ElapsedMs) / 1000.0:F1} 秒の時点で受信を停止したため、それ以降の画面は取得されておらず、上記の枚数に含まれません。保存済みの内容は調査に使用できます。詳細：{capture.Error}";
             }
             Diagnostics_CaptureStatus.Severity = capture.State == "failed" ? InfoBarSeverity.Error
                 : capture.MissingImages > 0 ? InfoBarSeverity.Warning
                 : capture.State == "completed" ? InfoBarSeverity.Success : InfoBarSeverity.Informational;
         }
-        if (busy && available) detail += " 正在等待核心确认操作。";
+        if (busy && available) detail += " コアが操作を確認するのを待っています。";
         if (!string.IsNullOrWhiteSpace(captureError))
         {
             detail += " " + captureError;
@@ -156,7 +156,7 @@ public sealed partial class DiagnosticsPage : Page
         catch (Exception error)
         {
             awaitingCaptureStatus = false;
-            captureError = (enabled ? "未能开始采集：" : "未能停止采集：") + error.Message;
+            captureError = (enabled ? "収集を開始できませんでした：" : "キャプチャを停止できませんでした：") + error.Message;
         }
         finally
         {
@@ -171,12 +171,12 @@ public sealed partial class DiagnosticsPage : Page
         {
             string directory = coreHost.LastDiagnosticCaptureDirectory;
             if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
-                throw new DirectoryNotFoundException("采集文件夹不存在或已被移走");
+                throw new DirectoryNotFoundException("収集フォルダーが存在しないか、移動されています");
             Process.Start(new ProcessStartInfo(directory) { UseShellExecute = true, Verb = "open" });
         }
         catch (Exception error)
         {
-            captureError = "无法打开采集文件夹：" + error.Message;
+            captureError = "取得フォルダを開けません：" + error.Message;
             UpdateCaptureStatus(coreHost.Status);
         }
     }
@@ -205,7 +205,7 @@ public sealed partial class DiagnosticsPage : Page
     {
         CoreRuntimeStatus status = coreHost.Status;
         DataPackage package = new();
-        package.SetText($"IMao Core {status.CoreVersion}\n状态：{status.DisplayState}\n游戏界面：{status.GameState}\n定位：{status.Localization} {status.Quality}\n小地图标记：{status.MinimapMarkers}\n大地图标记：{status.MapMarkers}\n说明：{status.Message}\n日志：{coreHost.LogDirectory}");
+        package.SetText($"IMao Core {status.CoreVersion}\n状態：{status.DisplayState}\nゲーム画面：{status.GameState}\n位置特定：{status.Localization} {status.Quality}\nミニマップマーカー：{status.MinimapMarkers}\n全体マップマーカー：{status.MapMarkers}\n説明：{status.Message}\nログ：{coreHost.LogDirectory}");
         Clipboard.SetContent(package);
     }
 

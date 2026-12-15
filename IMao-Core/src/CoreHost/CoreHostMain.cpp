@@ -311,9 +311,9 @@ GamepadContextRead ReadGamepadContext() {
     const bool available = live && view.observable;
     const bool bigMap = available && view.bigMap;
     const bool nearby = bigMap && view.nearbyAvailable;
-    const std::string message = !live ? "核心或游戏窗口尚未就绪" : !available ? "当前游戏画面不可确认，请返回游戏大地图" :
-        !bigMap ? "请先打开游戏大地图" : !nearby ? "缺少开图前的新鲜玩家定位，可使用当前路线目标" :
-        view.candidates.empty() ? "当前筛选范围内没有附近未完成点位" : "已保留开图前的附近点位";
+    const std::string message = !live ? "コアまたはゲームウィンドウの準備がまだ完了していません" : !available ? "現在のゲーム画面を確認できません。ゲームの全体マップに戻ってください" :
+        !bigMap ? "まずゲームの全体マップを開いてください" : !nearby ? "マップを開く前の新しいプレイヤー位置情報がないため、現在のルート目標を使用できます" :
+        view.candidates.empty() ? "現在のフィルター範囲内に、近くの未完了地点がありません" : "マップを開く前の近くの地点を保持しました";
     json data = {{"available", available}, {"gameHwnd", static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(window))},
         {"gameFocused", live && GetForegroundWindow() == window}, {"bigMap", bigMap},
         {"gameplay", available && view.gameplay},
@@ -336,11 +336,11 @@ GamepadCursorTargets::View ReadCursorTargets(const GamepadContextRead& current) 
             GameCaptureTarget::Origin(window, origin) && DrawItemBase::IsMarkerDisplayContext(window);
         return targets.Read(state.view, DrawItemBase::MarkerFilterRevision(), client, origin, live);
     };
-    if (!current.data.at("bigMap").get<bool>()) { targets.Clear("请返回游戏大地图读取圆环点位"); return read(current); }
+    if (!current.data.at("bigMap").get<bool>()) { targets.Clear("ゲームの全体マップに戻ってリング内の地点を読み取ってください"); return read(current); }
     for (int attempt=0;attempt<2;++attempt) {
         const auto frame = geometry.Read();
         if (!frame || !frame->capture || !frame->evidence.frameValid || !GamepadCursorTargets::FreshFrame(frame->evidence)) {
-            targets.Clear("地图显示帧已过期或定位尚未确认"); return read(ReadGamepadContext());
+            targets.Clear("マップ表示フレームの有効期限が切れているか、位置がまだ確定していません"); return read(ReadGamepadContext());
         }
         if (detectedCapture != frame->capture) {
             const auto decoded = GamepadMapCursorDetector::Detect(frame->capture->image,frame->capture->clientRect);
@@ -360,7 +360,7 @@ GamepadCursorTargets::View ReadCursorTargets(const GamepadContextRead& current) 
         if (!after || !GamepadCursorGeometry::SamePaint(*frame,*after)) continue;
         return read(ReadGamepadContext());
     }
-    targets.Clear("地图视图正在变化，请停稳后重新读取圆环点位");
+    targets.Clear("マップ表示が変化しています。安定してからリング内の地点を再度読み取ってください");
     return read(ReadGamepadContext());
 }
 
@@ -383,7 +383,7 @@ json ResolveGamepadCursorCandidate(const json& command) {
     const auto state = MarkerGuideProtocol::Integer(command.at("stateId"), false);
     const auto assistant = MarkerGuideProtocol::Integer(command.at("assistantHwnd"), false);
     const auto assistantGeneration = MarkerGuideProtocol::Integer(command.at("assistantGeneration"), false);
-    if (state > INT_MAX) throw std::invalid_argument("圆环点位 stateId 超出范围");
+    if (state > INT_MAX) throw std::invalid_argument("リング内地点の stateId が範囲外です");
     auto validAssistant = [&] {
         const auto registered = DrawItemBase::FocusedGuideWindow();
         const auto window = reinterpret_cast<HWND>(static_cast<std::uintptr_t>(assistant));
@@ -393,18 +393,18 @@ json ResolveGamepadCursorCandidate(const json& command) {
             registered.value("assistantGeneration", std::uint64_t{}) == assistantGeneration &&
             controllerProcessId != 0 && GetWindowThreadProcessId(window, &owner) && owner == controllerProcessId;
     };
-    if (!validAssistant()) throw std::invalid_argument("手柄助手窗口或焦点已变化，请重新选择点位");
+    if (!validAssistant()) throw std::invalid_argument("コントローラー補助ウィンドウまたはフォーカスが変化しました。地点を選び直してください");
     const auto current = ReadGamepadContext();
     auto snapshot = ReadCursorTargets(current);
     auto candidate = GamepadCursorTargets::Resolve(snapshot, revision, profile, generation, scene, static_cast<int>(state), point, command.value("routeId",std::string{}),
         command.value("stopKind",std::string{})=="free"?StopKind::Free:StopKind::Catalog);
-    if (!candidate) throw std::invalid_argument("圆环下点位或地图视图已变化，请返回大地图重新读取");
+    if (!candidate) throw std::invalid_argument("リング下の地点またはマップ表示が変化しました。全体マップに戻って再度読み取ってください");
     // A late response cannot switch to another item or another assistant window.
     snapshot = ReadCursorTargets(ReadGamepadContext());
     candidate = GamepadCursorTargets::Resolve(snapshot, revision, profile, generation, scene, static_cast<int>(state), point, command.value("routeId",std::string{}),
         command.value("stopKind",std::string{})=="free"?StopKind::Free:StopKind::Catalog);
     if (!candidate || !validAssistant())
-        throw std::invalid_argument("读取点位期间画面或助手窗口已变化，操作已取消");
+        throw std::invalid_argument("地点の読み取り中に画面または補助ウィンドウが変化したため、操作をキャンセルしました");
     return {{"accepted", true}, {"data", {{"selection", CursorSelection(snapshot, *candidate)},
         {"cursorRevision", revision}, {"assistantHwnd", assistant}, {"assistantGeneration", assistantGeneration}}}};
 }
@@ -414,7 +414,7 @@ json GamepadTargets(const json& command) {
     const auto profile = command.at("profileId").get<std::string>();
     const auto current = ReadGamepadContext();
     if (!current.data.at("bigMap").get<bool>() || generation != current.view.generation || profile != current.view.profileId)
-        throw std::invalid_argument("大地图上下文已变化，请返回游戏大地图后重新打开手柄助手");
+        throw std::invalid_argument("全体マップのコンテキストが変化しました。ゲームの全体マップに戻ってコントローラー補助を開き直してください");
     json data = {{"contextGeneration", generation}, {"profileId", profile}, {"sceneName", current.view.sceneName},
         {"nearbyAvailable", current.view.nearbyAvailable}, {"message", current.data.at("message")},
         {"candidates", json::array()}, {"routeTarget", nullptr}, {"routeId", ""}};
@@ -437,7 +437,7 @@ json GamepadTargets(const json& command) {
     }
     const auto after = ReadGamepadContext();
     if (!after.data.at("bigMap").get<bool>() || after.view.generation != generation || after.view.profileId != profile)
-        throw std::invalid_argument("读取点位期间大地图上下文已变化，请重新打开手柄助手");
+        throw std::invalid_argument("地点の読み取り中に全体マップのコンテキストが変化しました。コントローラー補助を開き直してください");
     const auto cursorTargets = ReadCursorTargets(after);
     data["cursorAvailable"] = cursorTargets.available;
     data["cursorMessage"] = cursorTargets.message;
@@ -452,9 +452,9 @@ bool ApplyConfigure(const json& command) {
     // Validate the complete command before applying any field.
     auto integer = [&](const char* key, int minimum, int maximum) -> std::optional<int> {
         if (!command.contains(key)) return std::nullopt;
-        if (!command.at(key).is_number_integer()) throw std::invalid_argument(std::string(key) + " 必须是整数");
+        if (!command.at(key).is_number_integer()) throw std::invalid_argument(std::string(key) + " は整数でなければなりません");
         const auto value = command.at(key).get<int64_t>();
-        if (value < minimum || value > maximum) throw std::invalid_argument(std::string(key) + " 超出允许范围");
+        if (value < minimum || value > maximum) throw std::invalid_argument(std::string(key) + " は許可範囲を超えています");
         return static_cast<int>(value);
     };
     auto boolean = [&](const char* key) -> std::optional<bool> {
@@ -526,13 +526,13 @@ bool ApplyConfigure(const json& command) {
 
 bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shouldExit) {
     if (command.value("version", 0) != kProtocolVersion) {
-        SendAck(events, command, false, "不支持的协议版本");
+        SendAck(events, command, false, "サポートされていないプロトコルバージョンです");
         return true;
     }
     const std::string type = command.value("type", "");
     try {
         if (type == "hello") {
-            SendAck(events, command, true, "CoreHost 已连接", {
+            SendAck(events, command, true, "CoreHost が接続されました", {
                 {"resourceSnapshotId", ResourceSnapshotContext::Id()},
                 {"resourcesReady", RuntimeFeatureRepository::Instance().IsReady()}});
             events.PublishStatus(StatusEvent());
@@ -556,17 +556,17 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                     const auto value = registration.at("hwnd").get<uint64_t>();
                     const auto window = reinterpret_cast<HWND>(static_cast<uintptr_t>(value));
                     if (static_cast<uint64_t>(reinterpret_cast<uintptr_t>(window)) != value)
-                        throw std::invalid_argument("攻略窗口句柄超出范围");
+                        throw std::invalid_argument("攻略ウィンドウのハンドルが範囲外です");
                     DWORD owner = 0;
                     if (window && (!IsWindow(window) || !GetWindowThreadProcessId(window, &owner) ||
                         owner != controllerProcessId || controllerProcessId == 0))
-                        throw std::invalid_argument("攻略窗口不属于当前控制界面");
+                        throw std::invalid_argument("攻略ウィンドウは現在の操作画面に属していません");
                     DrawItemBase::SetGuideWindow(window, registration);
                     result = {{"accepted", true}, {"data", json::object()}};
                 } else if (type == "markerGamepadWorldAction") {
                     const auto current = ReadGamepadContext();
                     const auto action = GamepadWorldActions::ParseAction(command.at("action").get<std::string>());
-                    if (!action) throw std::invalid_argument("未知的大世界手柄操作");
+                    if (!action) throw std::invalid_argument("不明なオープンワールドのコントローラー操作です");
                     GamepadWorldActions::Request request{*action, command.at("profileId").get<std::string>(),
                         MarkerGuideProtocol::Integer(command.at("contextGeneration"), false),
                         MarkerGuideProtocol::Integer(command.at("gameHwnd"), false)};
@@ -576,7 +576,7 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                         !DrawItemBase::FocusedGuideWindow().empty());
                     if (!GamepadWorldActions::Shared().Enqueue(request, current.view,
                         current.data.at("available").get<bool>() && chordAllowed))
-                        throw std::invalid_argument("当前大世界画面或焦点已变化，手柄操作未执行");
+                        throw std::invalid_argument("現在のオープンワールド画面またはフォーカスが変化したため、コントローラー操作は実行されませんでした");
                     result = {{"accepted", true}, {"data", {{"queued", true}}}};
                 } else if (type == "markerMapToolsRegister") {
                     const auto current = ReadGamepadContext();
@@ -590,8 +590,8 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                     if (!current.data.at("available").get<bool>() || profile != current.view.profileId ||
                         generation != current.view.generation || gameValue != current.view.gameHwnd ||
                         !host.Valid() || !controllerProcessId || host.process != controllerProcessId)
-                        throw std::invalid_argument("工具台窗口或当前游戏地图已变化");
-                    RouteGamepadBridge::Shared().End(0, "已切换至地图工具台");
+                        throw std::invalid_argument("マップツールウィンドウまたは現在のゲームマップが変化しました");
+                    RouteGamepadBridge::Shared().End(0, "マップツールに切り替えました");
                     result = {{"accepted", true}, {"data", MapToolsBridge::Json(MapToolsBridge::Shared().Register(
                         current.view, host, gameIdentity, reinterpret_cast<std::uintptr_t>(GetForegroundWindow())))}};
                 } else if (type == "markerMapToolsUpdate") {
@@ -600,7 +600,7 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                     const auto& bounds = command.at("bounds");
                     const auto coordinate = [&](const char* key) {
                         const auto number = bounds.at(key).get<std::int64_t>();
-                        if (number < -1000000 || number > 1000000) throw std::invalid_argument("窗口边界超出范围");
+                        if (number < -1000000 || number > 1000000) throw std::invalid_argument("ウィンドウ境界が範囲外です");
                         return static_cast<LONG>(number);
                     };
                     RECT physical{coordinate("left"),coordinate("top"),coordinate("right"),coordinate("bottom")};
@@ -623,7 +623,7 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                     const auto buttons = MarkerGuideProtocol::Integer(command.at("buttons"), true);
                     sample.leftX = command.at("leftX").get<double>(); sample.leftY = command.at("leftY").get<double>();
                     if (buttons > 65535 || !std::isfinite(sample.leftX) || !std::isfinite(sample.leftY) ||
-                        std::abs(sample.leftX) > 1 || std::abs(sample.leftY) > 1) throw std::invalid_argument("手柄输入快照无效");
+                        std::abs(sample.leftX) > 1 || std::abs(sample.leftY) > 1) throw std::invalid_argument("コントローラー入力のスナップショットが無効です");
                     sample.buttons = static_cast<unsigned>(buttons); sample.connected = command.at("connected").get<bool>();
                     sample.otherInput = command.value("otherInput", false);
                     result = {{"accepted", true}, {"data", MapToolsBridge::Json(bridge.Push(
@@ -638,15 +638,15 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                     const auto generation = MarkerGuideProtocol::Integer(command.at("contextGeneration"), false);
                     if (!current.data.at("bigMap").get<bool>() || !current.data.at("gameFocused").get<bool>() ||
                         profile != current.view.profileId || generation != current.view.generation)
-                        throw std::invalid_argument("请在当前游戏大地图中重新进入路线工具栏");
+                        throw std::invalid_argument("現在のゲームの全体マップでルートツールバーを開き直してください");
                     const auto value = MarkerGuideProtocol::Integer(command.at("hostHwnd"), false);
                     const auto host = reinterpret_cast<HWND>(static_cast<std::uintptr_t>(value));
                     DWORD owner = 0;
                     if (!value || reinterpret_cast<std::uintptr_t>(host) != value || !IsWindow(host) ||
                         !GetWindowThreadProcessId(host, &owner) || !controllerProcessId || owner != controllerProcessId)
-                        throw std::invalid_argument("输入窗口不属于当前控制界面");
+                        throw std::invalid_argument("入力ウィンドウは現在の操作画面に属していません");
                     const int device = command.at("deviceId").get<int>();
-                    if (device < 0 || device > 3) throw std::invalid_argument("手柄编号无效");
+                    if (device < 0 || device > 3) throw std::invalid_argument("コントローラー番号が無効です");
                     const auto state = RouteGamepadBridge::Shared().Prepare(value, owner, current.view.gameHwnd, profile, generation);
                     result = {{"accepted", true}, {"data", RouteGamepadBridge::Json(state)}};
                 } else if (type == "markerRouteGamepadInput") {
@@ -657,7 +657,7 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                     sample.leftX = command.at("leftX").get<double>(); sample.leftY = command.at("leftY").get<double>();
                     if (buttons > 65535 || !std::isfinite(sample.leftX) || !std::isfinite(sample.leftY) ||
                         std::abs(sample.leftX) > 1 || std::abs(sample.leftY) > 1)
-                        throw std::invalid_argument("手柄输入快照无效");
+                        throw std::invalid_argument("コントローラー入力のスナップショットが無効です");
                     sample.buttons = static_cast<unsigned>(buttons);
                     sample.connected = command.at("connected").get<bool>(); sample.otherInput = command.value("otherInput", false);
                     auto& bridge = RouteGamepadBridge::Shared();
@@ -665,13 +665,13 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                     result = {{"accepted", true}, {"data", RouteGamepadBridge::Json(state)}};
                 } else if (type == "markerRouteGamepadEnd") {
                     auto& bridge = RouteGamepadBridge::Shared();
-                    bridge.End(MarkerGuideProtocol::Integer(command.at("sessionId"), false), "手柄操作已结束");
+                    bridge.End(MarkerGuideProtocol::Integer(command.at("sessionId"), false), "コントローラー操作が終了しました");
                     result = {{"accepted", true}, {"data", RouteGamepadBridge::Json(bridge.Read())}};
                 } else if (type == "markerRouteGamepadReturnStatus") {
                     const auto session = MarkerGuideProtocol::Integer(command.at("sessionId"), false);
                     const auto status = command.at("status").get<std::string>();
                     if (status != "returning" && status != "failed")
-                        throw std::invalid_argument("返回游戏显示状态无效");
+                        throw std::invalid_argument("ゲーム表示に戻る状態が無効です");
                     const bool shown = RouteGamepadBridge::Shared().SetReturnStatus(session,
                         DrawItemBase::MarkerProfile(), status == "failed");
                     result = {{"accepted", true}, {"data", {{"visible", shown}}}};
@@ -695,7 +695,7 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
                     result = {{"accepted", true}, {"data", std::move(data)}};
                 } else if (type == "markerGetNearbyGuide") {
                     if (command.value("profileId", std::string{}) != DrawItemBase::MarkerProfile())
-                        throw std::invalid_argument("档案已变化，请重新打开攻略");
+                        throw std::invalid_argument("プロファイルが変化しました。攻略を開き直してください");
                     // Return a correlated result: a cancelled F8 opening must
                     // not receive a late unsolicited candidate-window event.
                     result = {{"accepted", true}, {"data", DrawItemOnMinMap::HandlePlayerNearbyAction(true, false, 0, false)}};
@@ -713,40 +713,40 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
         }
         if (type == "configure") {
             ApplyConfigure(command);
-            SendAck(events, command, true, "配置已应用");
+            SendAck(events, command, true, "設定を適用しました");
             return true;
         }
         if (type == "setItems") {
-            MapToolsBridge::Shared().InvalidateCanvas("筛选已变化，本次圈选已取消");
+            MapToolsBridge::Shared().InvalidateCanvas("フィルターが変化したため、今回の範囲選択をキャンセルしました");
             if (command.contains("add")) {
                 for (const auto& value : command.at("add")) AddItem(value.get<std::string>().c_str());
             }
             if (command.contains("remove")) {
                 for (const auto& value : command.at("remove")) ClearItem(value.get<std::string>().c_str());
             }
-            SendAck(events, command, true, "筛选项已更新");
+            SendAck(events, command, true, "フィルター項目を更新しました");
             return true;
         }
         if (type == "start") {
             const bool accepted = (command.contains("captureTarget")
                 ? StartWithCaptureTarget(BrowserCapture::Parse(command.at("captureTarget"))) : Start()) != 0;
-            if (!accepted) RuntimeStatus::SetCoreState("waitingForGame", "未找到可用的游戏窗口");
+            if (!accepted) RuntimeStatus::SetCoreState("waitingForGame", "利用可能なゲームウィンドウが見つかりません");
             // What the host costs with no game attached: the floor under every measurement that follows.
             Diagnostics::RecordMemory(accepted ? "start-accepted" : "start-no-game-window");
-            SendAck(events, command, accepted, accepted ? "正在启动游戏叠加层" : "未找到可用的游戏窗口");
+            SendAck(events, command, accepted, accepted ? "ゲームオーバーレイを起動しています" : "利用可能なゲームウィンドウが見つかりません");
             return true;
         }
         if (type == "stop") {
             Stop();
-            SendAck(events, command, true, "已请求停止核心");
+            SendAck(events, command, true, "コアの停止を要求しました");
             return true;
         }
         if (type == "setDiagnosticsCapture") {
             const bool enabled = command.value("enabled", false);
             const bool accepted = Diagnostics::SetCaptureEnabled(enabled);
             SendAck(events, command, accepted, accepted
-                ? (enabled ? "短时完整采集已开始，最多3分钟" : "正在完成采集文件写入")
-                : ReproCapture::Status().value("error", std::string("无法开始采集")));
+                ? (enabled ? "短時間の完全キャプチャを開始しました（最大3分）" : "キャプチャファイルの書き込みを完了しています")
+                : ReproCapture::Status().value("error", std::string("キャプチャを開始できません")));
             return true;
         }
         if (type == "setOverlayHidden") {
@@ -757,8 +757,8 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
             StructuredLogger::Record("info", "core", "overlay-window-diagnostic",
                 std::string("keepHidden=") + (enabled ? "1" : "0"));
             SendAck(events, command, true, enabled
-                ? "已隐藏叠加层窗口（采集与定位仍在运行）"
-                : "已恢复叠加层窗口");
+                ? "オーバーレイウィンドウを非表示にしました（キャプチャと位置特定は実行中です）"
+                : "オーバーレイウィンドウを復元しました");
             return true;
         }
         if (type == "setHoldOverlayPresent") {
@@ -770,8 +770,8 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
             StructuredLogger::Record("info", "core", "overlay-present-diagnostic",
                 std::string("holdPresent=") + (enabled ? "1" : "0"));
             SendAck(events, command, true, enabled
-                ? "已暂停叠加层画面更新（窗口仍然显示）"
-                : "已恢复叠加层画面更新");
+                ? "オーバーレイ画面の更新を一時停止しました（ウィンドウは表示されたままです）"
+                : "オーバーレイ画面の更新を再開しました");
             return true;
         }
         if (type == "setIsolationSwitches") {
@@ -781,18 +781,18 @@ bool HandleCommand(PipeEventDispatcher& events, const json& command, bool& shoul
             const int applied = Isolation::Set(mask);
             StructuredLogger::Record("info", "core", "isolation-switches",
                 "mask=" + std::to_string(applied) + " mode=" + Isolation::DescribeAscii(applied));
-            SendAck(events, command, true, std::string("隔离开关已应用：") + Isolation::Describe(applied));
+            SendAck(events, command, true, std::string("分離スイッチを適用しました：") + Isolation::Describe(applied));
             return true;
         }
         if (type == "shutdown") {
             Stop();
             Shutdown();
-            RuntimeStatus::SetCoreState("stopped", "CoreHost 已关闭");
-            SendAck(events, command, true, "CoreHost 已关闭");
+            RuntimeStatus::SetCoreState("stopped", "CoreHost が終了しました");
+            SendAck(events, command, true, "CoreHost が終了しました");
             shouldExit = true;
             return true;
         }
-        SendAck(events, command, false, "未知命令：" + type);
+        SendAck(events, command, false, "不明なコマンド：" + type);
     }
     catch (const std::exception& exception) {
         StructuredLogger::Record("error", "ipc", "command-failed", exception.what());
@@ -900,7 +900,7 @@ int wmain(int argc, wchar_t** wideArgv) {
     EnablePerMonitorDpiAwareness();
     std::set_terminate(TerminateHandler);
     StructuredLogger::Record("info", "host", "corehost-started");
-    RuntimeStatus::SetCoreState("starting", "正在启动核心");
+    RuntimeStatus::SetCoreState("starting", "コアを起動しています");
     Initi();
 
     const std::wstring fullPipeName = L"\\\\.\\pipe\\" + *pipeName;
@@ -973,7 +973,7 @@ int wmain(int argc, wchar_t** wideArgv) {
         catch (const std::exception& exception) {
             StructuredLogger::Record("error", "ipc", "invalid-command", exception.what());
             events.PublishEvent({ { "version", kProtocolVersion }, { "type", "fault" },
-                { "message", "无效的核心命令" }, { "details", exception.what() } });
+                { "message", "無効なコアコマンドです" }, { "details", exception.what() } });
         }
     }
 
@@ -983,12 +983,12 @@ int wmain(int argc, wchar_t** wideArgv) {
     DrawItemBase::SetMarkerEventCallback({});
     RoutePlanningService::SetEventCallback({});
     DrawItemBase::SetGuideWindow(nullptr);
-    RouteGamepadBridge::Shared().End(0, "控制界面已断开");
+    RouteGamepadBridge::Shared().End(0, "操作画面が切断されました");
     MapToolsBridge::Shared().Unregister(0);
     StructuredLogger::SetObserver({});
     events.Stop();
     if (!shouldExit) {
-        RuntimeStatus::SetCoreState("stopping", "控制界面已断开，正在停止核心");
+        RuntimeStatus::SetCoreState("stopping", "操作画面が切断されました。コアを停止しています");
         Stop();
         Shutdown();
     }

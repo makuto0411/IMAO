@@ -46,7 +46,7 @@ public sealed class KuroWebDavCredentialSyncService
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (string.IsNullOrWhiteSpace(settings.Passphrase))
-            throw new ArgumentException("请输入同步加密口令。", nameof(settings));
+            throw new ArgumentException("同期暗号化の合言葉を入力してください。", nameof(settings));
         using var client = clientFactory(settings);
         return await client.TestConnectionAsync(cancellationToken);
     }
@@ -164,7 +164,7 @@ public sealed class KuroWebDavCredentialSyncService
     {
         var settings = settingsStore.Load();
         if (!settings.IsReady)
-            throw new InvalidOperationException("WebDAV 凭证同步尚未启用或配置不完整。");
+            throw new InvalidOperationException("WebDAV認証情報の同期がまだ有効化されていないか、設定が不完全です。");
 
         await gate.WaitAsync(cancellationToken);
         try
@@ -236,7 +236,7 @@ public sealed class KuroWebDavCredentialSyncService
     {
         var settings = settingsStore.Load();
         if (!settings.IsReady)
-            throw new InvalidOperationException("WebDAV 凭证同步尚未启用或配置不完整。");
+            throw new InvalidOperationException("WebDAV認証情報の同期がまだ有効化されていないか、設定が不完全です。");
         await gate.WaitAsync(cancellationToken);
         try
         {

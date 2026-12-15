@@ -11,7 +11,7 @@ internal static class ResourceSessionPaths
     public static string MapIconRoot => Snapshots?.Current.MapIconRoot is { Length: > 0 } root ? root : MapDataRoot;
     public static void Initialize(ResourceSnapshotService snapshots)
     {
-        if (Snapshots is not null) throw new InvalidOperationException("资源会话已经初始化，请重启后切换。");
+        if (Snapshots is not null) throw new InvalidOperationException("リソースセッションはすでに初期化されています。再起動後に切り替えてください。");
         Snapshots = snapshots;
     }
 }

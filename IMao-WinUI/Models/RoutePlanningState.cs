@@ -29,7 +29,7 @@ public sealed record RoutePlanningState
     public RouteStop? PreviousTarget { get; init; }
     public ulong Revision { get; init; }
     public ulong Generation { get; init; }
-    public string Message { get; init; } = "打开游戏大地图后开始选点：键鼠点底部中央的圆钮，手柄按 LB。";
+    public string Message { get; init; } = "ゲームの大地図を開いてから地点選択を開始してください。キーボード／マウスでは下部中央の丸いボタン、コントローラーでは LB を押します。";
     public int SelectedCount { get; init; }
     public int HiddenCount { get; init; }
     public RouteStart Start { get; init; } = new();
@@ -80,14 +80,14 @@ public sealed record RoutePlanningState
     public SavedAutomaticRoute[] SavedRoutes { get; init; } = [];
 
     public static RoutePlanningState FromJson(JsonElement data) =>
-        data.Deserialize<RoutePlanningState>(JsonOptions) ?? throw new JsonException("自动路线状态为空");
+        data.Deserialize<RoutePlanningState>(JsonOptions) ?? throw new JsonException("自動ルート状態が空です");
 
     public string NavigationLabel => NavigationStatus switch
     {
-        "waitingForLocation" => "等待同场景有效定位",
-        "navigating" => "导航中",
-        "finished" => "路线目标已处理完毕",
-        _ => "已暂停"
+        "waitingForLocation" => "同じシーンでの有効な位置特定を待っています",
+        "navigating" => "ナビ中",
+        "finished" => "ルートの目標はすべて処理済みです",
+        _ => "一時停止中"
     };
 
     /// <summary>
@@ -101,16 +101,16 @@ public sealed record RoutePlanningState
 
     public bool Guiding => IsGuiding(NavigationStatus);
 
-    public string AutoReplanLabel => !AutoReplanEnabled ? "实时规划已关闭" : AutoReplanComputing ? "正在调整路线" : AutoReplanStatus switch
+    public string AutoReplanLabel => !AutoReplanEnabled ? "リアルタイム計画をオフにしました" : AutoReplanComputing ? "ルートを調整しています" : AutoReplanStatus switch
     {
-        "waitingForLocation" => "等待可靠定位",
-        "paused" => "实时规划已暂停",
-        "saveFailed" => "保存失败，保留原路线",
-        "nearTarget" => "已接近当前目标",
-        "editing" => "选点期间暂停实时规划",
-        "confirmingTarget" => "正在确认更合适的目标",
-        "cooldown" => "继续前往新目标",
-        _ => "实时规划已开启"
+        "waitingForLocation" => "信頼できる位置特定を待っています",
+        "paused" => "リアルタイム計画を一時停止しました",
+        "saveFailed" => "保存に失敗しました。元のルートを保持します",
+        "nearTarget" => "現在の目標に近づきました",
+        "editing" => "地点選択中はリアルタイム計画を一時停止",
+        "confirmingTarget" => "より適した目標を確認しています",
+        "cooldown" => "新しい目標へ進む",
+        _ => "リアルタイム計画を有効にしました"
     };
 }
 
@@ -147,10 +147,10 @@ public sealed record RouteStop
     public int Order { get; init; }
 
     public string DisplayName => string.IsNullOrWhiteSpace(Name) ? (string.IsNullOrWhiteSpace(NameId) ? PointId : NameId) : Name;
-    public string FloorLabel => string.IsNullOrWhiteSpace(Level) ? "未知" : Level;
+    public string FloorLabel => string.IsNullOrWhiteSpace(Level) ? "不明" : Level;
     public string Description => IsFree ? $"{DisplayName} · {(FreeCategory == "collectible" ? "一次性收集，完成长期保留" : "每日凌晨 04:00 刷新")}" :
-        $"{DisplayName} · 楼层：{FloorLabel} · ID {PointId}";
-    public string StatusLabel => Completed ? "已完成" : Skipped ? "已跳过" : "待访问";
+        $"{DisplayName} · フロア：{FloorLabel} · ID {PointId}";
+    public string StatusLabel => Completed ? "完了済み" : Skipped ? "スキップ済み" : "未訪問";
     public string ListLabel => $"{(Order > 0 ? $"{Order}. " : "")}{Description} · {StatusLabel}";
 }
 
@@ -245,10 +245,10 @@ public sealed record SavedAutomaticRoute
     [JsonIgnore] public bool Selected { get; set; }
     /// <summary>Whether the list is in batch mode, so the row shows a checkbox instead of plain text.</summary>
     [JsonIgnore] public bool Batch { get; set; }
-    public string KindLabel => Kinds.Length == 0 ? (HandDrawn ? "自由点" : "无点位类型")
+    public string KindLabel => Kinds.Length == 0 ? (HandDrawn ? "自由地点" : "地点の種類なし")
         : string.Join("、", Kinds.Select(kind => kind.Label));
-    public string DetailLabel => $"{StopCount} 个点 · {(string.IsNullOrWhiteSpace(SceneName) ? "未知地图" : SceneName)} · " +
-        (HandDrawn ? "手绘 · " + (LegacyHandDrawn ? "旧版兼容" : RouteCategory=="collectible" ? "收集物" : "非收集物") + (FreePointSummary.Length>0 ? " · " + FreePointSummary : "") : "自动") + (Corrupt ? " · 文件损坏" : "");
+    public string DetailLabel => $"{StopCount} 地点 · {(string.IsNullOrWhiteSpace(SceneName) ? "未知地图" : SceneName)} · " +
+        (HandDrawn ? "手描き · " + (LegacyHandDrawn ? "旧形式互換" : RouteCategory=="collectible" ? "收集物" : "収集物以外") + (FreePointSummary.Length>0 ? " · " + FreePointSummary : "") : "自動") + (Corrupt ? " · ファイル破損" : "");
 }
 
 /// <summary>
@@ -268,7 +268,7 @@ public sealed record RouteCollection
     public bool System { get; init; }
     [JsonIgnore] public bool Selected { get; set; }
     public string DisplayLabel => (Current ? "● " : "") + Name;
-    public string DetailLabel => System ? $"{RouteCount} 条 · 默认" : $"{RouteCount} 条";
+    public string DetailLabel => System ? $"{RouteCount} 件 · デフォルト" : $"{RouteCount} 件";
     /// <summary>Whether this row can be renamed or deleted at all, which the buttons ask before acting.</summary>
     public bool Editable => !System;
 }
@@ -300,8 +300,8 @@ public sealed record RouteBundleTransfer
     /// <summary>How many routes the import would actually write.</summary>
     public int ImportableCount => Math.Max(0, RouteCount - Skipped);
     /// <summary>The name the package would arrive under, for the sentence the player is shown.</summary>
-    public string PackageLabel => IsCollection && CollectionName.Length > 0 ? $"合集「{CollectionName}」" : "路线包";
-    public string SkippedLabel => Skipped > 0 ? $"（另有 {Skipped} 条读不出来，会跳过）" : "";
+    public string PackageLabel => IsCollection && CollectionName.Length > 0 ? $"コレクション「{CollectionName}」" : "ルートパック";
+    public string SkippedLabel => Skipped > 0 ? $"（ほかに {Skipped} 件は読み取れないためスキップします）" : "";
 }
 
 public sealed record HandRouteNodeState

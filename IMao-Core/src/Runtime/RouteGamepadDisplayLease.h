@@ -22,7 +22,7 @@ public:
     struct View {
         bool visible = false, failed = false;
         std::string Message() const {
-            return failed ? "未能返回游戏。松开全部按键后按 B 重试，或点击游戏窗口" : "正在返回游戏，请稍候…";
+            return failed ? "ゲームに戻れませんでした。すべてのボタンを離してから B で再試行するか、ゲームウィンドウをクリックしてください" : "ゲームに戻っています。しばらくお待ちください…";
         }
     };
     void Begin(std::uint64_t session, std::string profile, Identity host, Identity game) {

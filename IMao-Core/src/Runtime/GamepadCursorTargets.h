@@ -34,7 +34,7 @@ public:
     struct View {
         bool available = false;
         std::uint64_t revision = 0;
-        std::string message = "尚无可信的地图圆环光标画面";
+        std::string message = "信頼できるマップのリングカーソル画面がまだありません";
         Binding binding;
         std::vector<Candidate> candidates;
     };
@@ -60,9 +60,9 @@ public:
             ctx.gameHwnd == 0 || ctx.gameProcessId == 0 || ctx.profileId.empty() || ctx.sceneName.empty() ||
             value.binding.clientRect.right <= 0 || value.binding.clientRect.bottom <= 0 ||
             !std::isfinite(value.binding.pixelsPerUnit) || value.binding.pixelsPerUnit <= 0 || !Fresh(value, now)) {
-            InvalidateLocked("地图显示帧已过期或定位尚未确认"); return;
+            InvalidateLocked("マップ表示フレームの有効期限が切れているか、位置がまだ確定していません"); return;
         }
-        if (!value.cursorVisible) { InvalidateLocked("未识别到可信的手柄地图圆环光标"); return; }
+        if (!value.cursorVisible) { InvalidateLocked("信頼できるコントローラーのマップリングカーソルを認識できませんでした"); return; }
         std::map<std::string, Candidate> unique;
         for (auto& candidate : value.candidates) {
             if (candidate.item.layer.stateId <= 0 || candidate.item.itemId.empty() || (candidate.item.nameId.empty() &&
@@ -70,7 +70,7 @@ public:
                 !std::isfinite(candidate.position.x) || !std::isfinite(candidate.position.y)) continue;
             auto [at, inserted] = unique.emplace(Key(candidate.item), candidate);
             if (!inserted && !SameItem(at->second.item, candidate.item)) {
-                InvalidateLocked("圆环覆盖点位身份存在歧义，请移动光标后重试"); return;
+                InvalidateLocked("リングが重なる地点の識別に曖昧さがあります。カーソルを移動して再試行してください"); return;
             }
             // A member drawn later in an expanded group owns its displayed anchor.
             if (!inserted) at->second.position = candidate.position;
@@ -83,7 +83,7 @@ public:
             if (!SameItem(view_.candidates[i].item, value.candidates[i].item)) { same = false; break; }
         if (!same) ++view_.revision;
         view_.available = true;
-        view_.message = value.candidates.empty() ? "圆环下没有当前可见的未完成点位" : "已读取圆环覆盖的未完成点位";
+        view_.message = value.candidates.empty() ? "リングの下に、現在表示されている未完了地点がありません" : "リングが重なる未完了地点を読み取りました";
         // Preserve the zoom baseline across sub-percent jitter; cumulative zoom
         // must eventually create a new revision rather than drifting forever.
         const double baseline = view_.binding.pixelsPerUnit;
@@ -92,7 +92,7 @@ public:
         view_.candidates = value.candidates;
         published_ = std::move(value);
     }
-    void Clear(const std::string& message = "地图画面不可用，圆环候选已撤销") {
+    void Clear(const std::string& message = "マップ画面を利用できないため、リング候補を取り消しました") {
         std::scoped_lock lock(mutex_); InvalidateLocked(message);
     }
     View Read(const GamepadContextSnapshot::View& current, std::uint64_t filterRevision,
@@ -101,8 +101,8 @@ public:
         if (view_.available && (!live || !current.running || !current.observable || !current.bigMap ||
             !SameContext(view_.binding.context, current) || filterRevision != view_.binding.filterRevision ||
             !SameRect(view_.binding.clientRect, clientRect) || origin.x != view_.binding.origin.x || origin.y != view_.binding.origin.y))
-            InvalidateLocked("地图、窗口或筛选已变化，请重新读取圆环点位");
-        if (view_.available && !Fresh(published_, now)) InvalidateLocked("圆环点位画面已过期，请返回游戏重试");
+            InvalidateLocked("マップ、ウィンドウ、またはフィルターが変化しました。リング内の地点を再度読み取ってください");
+        if (view_.available && !Fresh(published_, now)) InvalidateLocked("リング内地点の画面の有効期限が切れています。ゲームに戻って再試行してください");
         return view_;
     }
     static std::optional<Candidate> Resolve(const View& view, std::uint64_t revision,

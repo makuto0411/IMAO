@@ -27,9 +27,9 @@
                     <StackPanel Spacing="4">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <Ellipse x:Name="CoreStateDot" Width="9" Height="9" Fill="{StaticResource IMaoAccentBrush}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="Start_TextBlock_CoreState" Text="核心已就绪" Style="{StaticResource IMaoPageTitleStyle}" FontSize="19" />
+                            <TextBlock x:Name="Start_TextBlock_CoreState" Text="コアの準備完了" Style="{StaticResource IMaoPageTitleStyle}" FontSize="19" />
                         </StackPanel>
-                        <TextBlock x:Name="Start_TextBlock_CoreDetail" Text="等待启动探索" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                        <TextBlock x:Name="Start_TextBlock_CoreDetail" Text="探索の開始待ち" Style="{StaticResource IMaoSecondaryTextStyle}" />
                     </StackPanel>
 
                     <Grid ColumnSpacing="10">
@@ -39,15 +39,15 @@
                         </Grid.ColumnDefinitions>
                         <Border Grid.Column="0" Style="{StaticResource IMaoSubCardStyle}">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="画面来源" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
-                                <TextBlock x:Name="CaptureSourceSummary" Text="本地客户端" Style="{StaticResource IMaoBodyTextStyle}" FontWeight="SemiBold" />
+                                <TextBlock Text="画面ソース" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                <TextBlock x:Name="CaptureSourceSummary" Text="ローカルクライアント" Style="{StaticResource IMaoBodyTextStyle}" FontWeight="SemiBold" />
                             </StackPanel>
                         </Border>
                         <Border Grid.Column="1" Style="{StaticResource IMaoSubCardStyle}">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="定位状态" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
-                                <TextBlock x:Name="OverviewLocationSummary" Text="尚未开始" Style="{StaticResource IMaoBodyTextStyle}" FontWeight="SemiBold" />
-                                <TextBlock x:Name="OverviewMarkerSummary" Text="启动后显示地图点位数" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                <TextBlock Text="位置特定の状態" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                <TextBlock x:Name="OverviewLocationSummary" Text="まだ開始していません" Style="{StaticResource IMaoBodyTextStyle}" FontWeight="SemiBold" />
+                                <TextBlock x:Name="OverviewMarkerSummary" Text="開始後にマップ地点数を表示します" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -57,11 +57,11 @@
                         <Button x:Name="Start_Button" Click="Start_Button_Click" Style="{StaticResource IMaoPrimaryButtonStyle}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon x:Name="Start_Button_Icon" Glyph="&#xE768;" FontSize="14" />
-                                <TextBlock x:Name="Start_Button_Text" Text="开始探索" />
+                                <TextBlock x:Name="Start_Button_Text" Text="探索を開始" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="SelectCaptureWindowButton" Content="选择游戏窗口" Click="SelectCaptureWindow_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                        <Button x:Name="RestartCoreButton" Content="重新连接核心" Click="RestartCore_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                        <Button x:Name="SelectCaptureWindowButton" Content="ゲームウィンドウを選択" Click="SelectCaptureWindow_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                        <Button x:Name="RestartCoreButton" Content="コアに再接続" Click="RestartCore_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                     </controls:WrapPanel>
                 </StackPanel>
             </Border>
@@ -69,12 +69,12 @@
             <!-- 右卡：当前记录本与活动路线状态 -->
             <Border Grid.Column="1" Style="{StaticResource IMaoCardStyle}">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="当前状态" Style="{StaticResource IMaoSectionTitleStyle}" />
+                    <TextBlock Text="現在の状態" Style="{StaticResource IMaoSectionTitleStyle}" />
 
                     <Border Style="{StaticResource IMaoSubCardStyle}">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="当前记录本" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
-                            <TextBlock x:Name="OverviewAccountBadgeText" Text="默认记录" Style="{StaticResource IMaoBodyTextStyle}" FontWeight="SemiBold" />
+                            <TextBlock Text="現在の記録帳" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                            <TextBlock x:Name="OverviewAccountBadgeText" Text="デフォルト記録" Style="{StaticResource IMaoBodyTextStyle}" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
 
@@ -85,12 +85,12 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="本次路线" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
-                                <TextBlock x:Name="OverviewReplanStatus" Grid.Column="1" Text="实时规划已开启" FontSize="12"
+                                <TextBlock Text="今回のルート" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="OverviewReplanStatus" Grid.Column="1" Text="リアルタイム計画を有効にしました" FontSize="12"
                                            Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock x:Name="OverviewRouteTitle" Text="还没有活动路线" Style="{StaticResource IMaoBodyTextStyle}" FontWeight="SemiBold" />
-                            <TextBlock x:Name="OverviewRouteDetail" Text="可在路线导航页或游戏内大地图选择路线。" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                            <TextBlock x:Name="OverviewRouteTitle" Text="アクティブなルートはまだありません" Style="{StaticResource IMaoBodyTextStyle}" FontWeight="SemiBold" />
+                            <TextBlock x:Name="OverviewRouteDetail" Text="ルートナビゲーションページまたはゲーム内のワールドマップでルートを選べます。" Style="{StaticResource IMaoSecondaryTextStyle}" />
                             <TextBlock x:Name="OverviewRouteTarget" Visibility="Collapsed" FontSize="12.5"
                                        Foreground="{StaticResource IMaoAccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap" />
                         </StackPanel>
@@ -109,17 +109,17 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="地区完成度" Style="{StaticResource IMaoSectionTitleStyle}" />
-                        <TextBlock x:Name="RegionLedgerHintText" Text="展示所选区域的收集物完成进度" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                        <TextBlock Text="エリア完成度" Style="{StaticResource IMaoSectionTitleStyle}" />
+                        <TextBlock x:Name="RegionLedgerHintText" Text="選択したエリアの収集物の完了進捗を表示します" Style="{StaticResource IMaoSecondaryTextStyle}" />
                     </StackPanel>
 
                     <Border Grid.Column="1" Background="{StaticResource IMaoDeepInsetBrush}" BorderBrush="{StaticResource IMaoBorderBrush}"
                             BorderThickness="1" CornerRadius="10" Padding="4" VerticalAlignment="Center">
                         <StackPanel x:Name="CountryTabsPanel" Orientation="Horizontal" Spacing="4">
-                            <Button x:Name="CountryBtn_1" Content="瑝珑" Tag="1" Click="CountryTab_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" Padding="14,6" />
-                            <Button x:Name="CountryBtn_900" Content="黑海岸" Tag="900" Click="CountryTab_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,6" />
-                            <Button x:Name="CountryBtn_3" Content="黎那汐塔" Tag="3" Click="CountryTab_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,6" />
-                            <Button x:Name="CountryBtn_4" Content="罗伊冰原" Tag="4" Click="CountryTab_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,6" />
+                            <Button x:Name="CountryBtn_1" Content="瑝瓏" Tag="1" Click="CountryTab_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" Padding="14,6" />
+                            <Button x:Name="CountryBtn_900" Content="ブラックショア" Tag="900" Click="CountryTab_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,6" />
+                            <Button x:Name="CountryBtn_3" Content="リナシータ" Tag="3" Click="CountryTab_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,6" />
+                            <Button x:Name="CountryBtn_4" Content="ロイ氷原" Tag="4" Click="CountryTab_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,6" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -136,8 +136,8 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                <TextBlock x:Name="SelectedRegionTitleText" Text="瑝珑 · 全部区域" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <TextBlock x:Name="SelectedRegionFractionText" Text="已收集 0 / 0" Style="{StaticResource IMaoSecondaryTextStyle}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="SelectedRegionTitleText" Text="瑝瓏 · 全エリア" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock x:Name="SelectedRegionFractionText" Text="収集済み 0 / 0" Style="{StaticResource IMaoSecondaryTextStyle}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock x:Name="SelectedRegionPercentText" Grid.Column="1" Text="0.0%" FontSize="18" FontWeight="Bold"
                                        Foreground="{StaticResource IMaoAccentBrush}" VerticalAlignment="Center" />
@@ -202,7 +202,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock x:Name="RegionCollectibleEmptyText" Text="正在读取区域收集物数据…"
+                <TextBlock x:Name="RegionCollectibleEmptyText" Text="エリア収集物データを読み込み中…"
                            Style="{StaticResource IMaoSecondaryTextStyle}" Visibility="Collapsed" />
             </StackPanel>
         </Border>

@@ -39,7 +39,7 @@ internal sealed class RegionalProgressReader
             using var doc = JsonDocument.Parse(stream);
             if (doc.RootElement.ValueKind != JsonValueKind.Object ||
                 !doc.RootElement.TryGetProperty("points", out var points) || points.ValueKind != JsonValueKind.Object)
-                throw new JsonException("进度文件缺少有效的点位数据。");
+                throw new JsonException("進捗ファイルに有効な地点データがありません。");
             foreach (var point in points.EnumerateObject())
                 if (point.Value.ValueKind == JsonValueKind.Object &&
                     point.Value.TryGetProperty("completed", out var flag) && flag.ValueKind == JsonValueKind.True)

@@ -27,7 +27,7 @@ internal sealed class GamepadWindowChrome : IDisposable
             presenter.SetBorderAndTitleBar(false, false);
         }
         if (!SetWindowSubclass(hwnd, procedure, 0x494D, 0))
-            throw new InvalidOperationException("无法设置浮窗边缘");
+            throw new InvalidOperationException("フローティングウィンドウの縁を設定できません");
         SetWindowPos(hwnd, 0, 0, 0, 0, 0, 0x0037);
         window.Closed += OnClosed;
     }

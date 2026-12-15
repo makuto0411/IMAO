@@ -15,39 +15,39 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="运行诊断" Style="{StaticResource IMaoPageTitleStyle}" VerticalAlignment="Center" />
+            <TextBlock Text="実行診断" Style="{StaticResource IMaoPageTitleStyle}" VerticalAlignment="Center" />
 
             <controls:WrapPanel Grid.Column="1" HorizontalSpacing="8" VerticalSpacing="8" VerticalAlignment="Center">
-                <Button Content="打开日志" Click="OpenLogs_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                <Button Content="复制诊断摘要" Click="CopySummary_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                <Button Content="打开崩溃报告" Click="OpenCrashes_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                <Button Content="高级排障选项" Style="{StaticResource IMaoSecondaryButtonStyle}">
+                <Button Content="ログを開く" Click="OpenLogs_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                <Button Content="診断サマリーをコピー" Click="CopySummary_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                <Button Content="クラッシュレポートを開く" Click="OpenCrashes_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                <Button Content="高度なトラブルシューティング" Style="{StaticResource IMaoSecondaryButtonStyle}">
                     <Button.Flyout>
                         <Flyout Placement="BottomEdgeAlignedRight">
                             <StackPanel Spacing="10" Width="340" Padding="4">
-                                <TextBlock Text="排障隔离开关" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="切り分けスイッチ" FontSize="14" FontWeight="SemiBold" />
                                 <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                         <StackPanel Spacing="1" VerticalAlignment="Center">
-                                            <TextBlock Text="隐藏叠加层窗口（仅采集）" FontSize="13" FontWeight="SemiBold" />
-                                            <TextBlock Text="排查掉帧是否来自叠加窗口" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                            <TextBlock Text="オーバーレイウィンドウを非表示（収集のみ）" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="フレーム落ちがオーバーレイウィンドウによるものか確認" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                         </StackPanel>
-                                        <ToggleSwitch x:Name="Diagnostics_OverlayHiddenToggle" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" AutomationProperties.Name="隐藏叠加层窗口" Toggled="Diagnostics_OverlayHiddenToggle_Toggled" />
+                                        <ToggleSwitch x:Name="Diagnostics_OverlayHiddenToggle" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" AutomationProperties.Name="オーバーレイウィンドウを非表示" Toggled="Diagnostics_OverlayHiddenToggle_Toggled" />
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                         <StackPanel Spacing="1" VerticalAlignment="Center">
-                                            <TextBlock Text="暂停叠加层画面更新" FontSize="13" FontWeight="SemiBold" />
-                                            <TextBlock Text="窗口保持显示，每 3 秒更新一次状态条" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                            <TextBlock Text="オーバーレイ画面の更新を一時停止" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="ウィンドウは表示したまま、3秒ごとにステータスバーを更新します" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                         </StackPanel>
-                                        <ToggleSwitch x:Name="Diagnostics_HoldPresentToggle" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" AutomationProperties.Name="暂停叠加层画面更新" Toggled="Diagnostics_HoldPresentToggle_Toggled" />
+                                        <ToggleSwitch x:Name="Diagnostics_HoldPresentToggle" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" AutomationProperties.Name="オーバーレイ画面の更新を一時停止" Toggled="Diagnostics_HoldPresentToggle_Toggled" />
                                     </Grid>
                                 </Border>
-                                <NumberBox x:Name="Diagnostics_IsolationBox" Header="隔离开关掩码（0 ~ 1023，正常为 0）" AutomationProperties.Name="隔离开关" Minimum="0" Maximum="1023" SpinButtonPlacementMode="Compact" ValueChanged="Diagnostics_IsolationBox_ValueChanged" />
-                                <TextBlock Text="1=关采集 · 2=关状态检测 · 4=关定位 · 8=关绘制 · 16=关清屏 · 32=关几何同步 · 64=DirectComposition · 128=整帧回读 · 256=整屏覆盖 · 512=停用鼠标钩子。"
+                                <NumberBox x:Name="Diagnostics_IsolationBox" Header="切り分けスイッチマスク（0～1023、通常は0）" AutomationProperties.Name="切り分けスイッチ" Minimum="0" Maximum="1023" SpinButtonPlacementMode="Compact" ValueChanged="Diagnostics_IsolationBox_ValueChanged" />
+                                <TextBlock Text="1=収集オフ · 2=状態検出オフ · 4=位置特定オフ · 8=描画オフ · 16=画面クリアオフ · 32=ジオメトリ同期オフ · 64=DirectComposition · 128=全フレーム読み戻し · 256=全画面カバー · 512=マウスフック無効化。"
                                            Style="{StaticResource IMaoSecondaryTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Flyout>
@@ -76,15 +76,15 @@
                 <StackPanel Spacing="6">
                     <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="短时完整采集（最多 3 分钟）" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="短時間の完全収集（最大3分）" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <controls:WrapPanel Grid.Column="1" HorizontalSpacing="6" VerticalSpacing="6">
-                            <Button x:Name="Diagnostics_CaptureStart" Content="开始 3 分钟采集" Click="CaptureStart_Click" IsEnabled="False" Style="{StaticResource IMaoPrimaryButtonStyle}" Padding="10,5" FontSize="12.5" />
-                            <Button x:Name="Diagnostics_CaptureStop" Content="提前停止" Click="CaptureStop_Click" IsEnabled="False" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="10,5" FontSize="12.5" />
-                            <Button x:Name="Diagnostics_CaptureOpen" Content="打开采集文件夹" Click="CaptureOpen_Click" IsEnabled="False" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="10,5" FontSize="12.5" />
+                            <Button x:Name="Diagnostics_CaptureStart" Content="3分間の収集を開始" Click="CaptureStart_Click" IsEnabled="False" Style="{StaticResource IMaoPrimaryButtonStyle}" Padding="10,5" FontSize="12.5" />
+                            <Button x:Name="Diagnostics_CaptureStop" Content="途中で停止" Click="CaptureStop_Click" IsEnabled="False" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="10,5" FontSize="12.5" />
+                            <Button x:Name="Diagnostics_CaptureOpen" Content="収集フォルダーを開く" Click="CaptureOpen_Click" IsEnabled="False" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="10,5" FontSize="12.5" />
                         </controls:WrapPanel>
                     </Grid>
-                    <ProgressBar x:Name="Diagnostics_CaptureProgress" Minimum="0" Maximum="100" Value="0" AutomationProperties.Name="采集进度" />
-                    <InfoBar x:Name="Diagnostics_CaptureStatus" IsOpen="True" IsClosable="False" Severity="Informational" Title="采集暂不可用" />
+                    <ProgressBar x:Name="Diagnostics_CaptureProgress" Minimum="0" Maximum="100" Value="0" AutomationProperties.Name="収集の進捗" />
+                    <InfoBar x:Name="Diagnostics_CaptureStatus" IsOpen="True" IsClosable="False" Severity="Informational" Title="収集は現在利用できません" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -96,7 +96,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="实时事件流" Style="{StaticResource IMaoSectionTitleStyle}" />
+                <TextBlock Text="リアルタイムイベントストリーム" Style="{StaticResource IMaoSectionTitleStyle}" />
                 <Border Grid.Row="1" Background="{StaticResource IMaoDeepInsetBrush}" BorderBrush="{StaticResource IMaoBorderBrush}"
                         BorderThickness="1" CornerRadius="8" Padding="8,4">
                     <ListView x:Name="Diagnostics_LogList" SelectionMode="None" ScrollViewer.HorizontalScrollBarVisibility="Disabled">

@@ -40,10 +40,10 @@ function readDraft() {
 }
 
 function formatDevice(source) {
-  if (source === "pc") return "PC 端";
-  if (source === "browser") return "浏览器扩展";
-  if (source === "pocket") return "移动端";
-  return source || "其它设备";
+  if (source === "pc") return "PC版";
+  if (source === "browser") return "ブラウザ拡張機能";
+  if (source === "pocket") return "モバイル版";
+  return source || "その他のデバイス";
 }
 
 function formatTime(iso) {
@@ -73,7 +73,7 @@ function renderAccounts(accounts) {
 
     const delBtn = document.createElement("button");
     delBtn.className = "danger";
-    delBtn.textContent = "清除云端";
+    delBtn.textContent = "クラウドを消去";
     delBtn.addEventListener("click", async () => {
       if (!confirm(`确定要从 WebDAV 删除账号 ${acc.accountId} 的云端凭证吗？不会影响本机或大地图现有进度。`)) return;
       delBtn.disabled = true;
@@ -121,7 +121,7 @@ enabledEl.addEventListener("change", async () => {
       settings: readDraft()
     });
     if (resp?.error) showNotice("err", `保存停用状态失败：${resp.error}`);
-    else showNotice("info", "已关闭 WebDAV 凭证同步。扩展不会再访问任何 WebDAV 服务。");
+    else showNotice("info", "WebDAV 認証情報の同期をオフにしました。拡張機能は今後 WebDAV サービスにアクセスしません。");
   } else {
     clearNotice();
   }
@@ -130,7 +130,7 @@ enabledEl.addEventListener("change", async () => {
 saveBtn.addEventListener("click", async () => {
   const draft = readDraft();
   if (!draft.baseUrl || !draft.username || !draft.password || !draft.passphrase) {
-    showNotice("err", "请完整填写 WebDAV 地址、用户名、应用密码和同步加密口令。");
+    showNotice("err", "WebDAVアドレス、ユーザー名、アプリパスワード、同期暗号化パスフレーズをすべて入力してください。");
     return;
   }
   try {
@@ -146,7 +146,7 @@ saveBtn.addEventListener("click", async () => {
     // 仅动态申请玩家自己填写的那一个 WebDAV 域名权限
     const granted = await requestHostPermission(draft.baseUrl);
     if (!granted) {
-      showNotice("err", "浏览器拒绝了对该 WebDAV 域名的访问授权，无法同步。");
+      showNotice("err", "ブラウザがこの WebDAV ドメインへのアクセス許可を拒否したため、同期できません。");
       return;
     }
     const resp = await chrome.runtime.sendMessage({ type: "webdavSaveSettings", settings: draft });
@@ -154,7 +154,7 @@ saveBtn.addEventListener("click", async () => {
       showNotice("err", `保存失败：${resp.error}`);
       return;
     }
-    showNotice("ok", "已保存 WebDAV 配置并完成域名授权。可以点击「测试连接」验证连通性。");
+    showNotice("ok", "WebDAV 設定を保存し、ドメインの許可を完了しました。「接続テスト」をクリックして接続を確認できます。");
     accountsCardEl.classList.remove("hidden");
   } catch (error) {
     showNotice("err", `保存时发生异常：${error?.message || error}`);
@@ -166,7 +166,7 @@ saveBtn.addEventListener("click", async () => {
 testBtn.addEventListener("click", async () => {
   const draft = readDraft();
   if (!draft.baseUrl || !draft.username || !draft.password || !draft.passphrase) {
-    showNotice("err", "请先完整填写四项配置。");
+    showNotice("err", "まず4つの設定をすべて入力してください。");
     return;
   }
   try {
@@ -181,10 +181,10 @@ testBtn.addEventListener("click", async () => {
   try {
     const granted = await requestHostPermission(draft.baseUrl);
     if (!granted) {
-      showNotice("err", "未授予该 WebDAV 域名的访问权限，无法测试连接。");
+      showNotice("err", "この WebDAV ドメインへのアクセス権限が付与されていないため、接続をテストできません。");
       return;
     }
-    showNotice("info", "正在测试 WebDAV 连接并检查同步目录…");
+    showNotice("info", "WebDAV 接続をテストし、同期フォルダーを確認しています…");
     const resp = await chrome.runtime.sendMessage({ type: "webdavTestConnection", settings: draft });
     if (resp?.error) {
       showNotice("err", `连接测试失败：${resp.error}`);
@@ -194,7 +194,7 @@ testBtn.addEventListener("click", async () => {
     accountsCardEl.classList.remove("hidden");
     renderAccounts(accounts);
     showNotice("ok", accounts.length === 0
-      ? "WebDAV 连接成功，同步目录已就绪（云端暂无账号凭证）。"
+      ? "WebDAV接続に成功しました。同期ディレクトリの準備が完了しました（クラウドにアカウント認証情報はまだありません）。"
       : `WebDAV 连接成功，云端已有 ${accounts.length} 个库街区账号的加密凭证。`);
   } catch (error) {
     showNotice("err", `连接测试异常：${error?.message || error}`);
@@ -206,7 +206,7 @@ testBtn.addEventListener("click", async () => {
 copyBundleBtn.addEventListener("click", async () => {
   const draft = readDraft();
   if (!draft.baseUrl || !draft.username || !draft.password || !draft.passphrase) {
-    showNotice("err", "请先填完四项配置，再复制给 PC 端 IMao 使用。");
+    showNotice("err", "まず4つの設定をすべて入力してから、PC 版 IMao で使うためにコピーしてください。");
     return;
   }
   const resp = await chrome.runtime.sendMessage({ type: "webdavEncodeBundle", bundle: draft });
@@ -215,7 +215,7 @@ copyBundleBtn.addEventListener("click", async () => {
     return;
   }
   await navigator.clipboard.writeText(resp.text);
-  showNotice("info", "已复制便携配置文本到剪贴板（含密码与口令，请仅粘贴给自己的 IMao 客户端，切勿外传）。");
+  showNotice("info", "ポータブル設定テキストをクリップボードにコピーしました（パスワードとパスフレーズを含むため、自分の IMao クライアントにのみ貼り付け、外部に共有しないでください）。");
 });
 
 pasteBundleBtn.addEventListener("click", async () => {
@@ -230,7 +230,7 @@ pasteBundleBtn.addEventListener("click", async () => {
     usernameEl.value = resp.bundle.username;
     passwordEl.value = resp.bundle.password;
     passphraseEl.value = resp.bundle.passphrase;
-    showNotice("ok", "已填入便携配置文本，请点击「保存并授权域名」。");
+    showNotice("ok", "ポータブル設定テキストを入力しました。「保存してドメインを許可」をクリックしてください。");
   } catch (error) {
     showNotice("err", `读取剪贴板失败：${error?.message || error}`);
   }

@@ -41,16 +41,16 @@ public sealed class MarkerGuideWindow : Window
     private readonly TextBlock picturePage = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock pagingHint = new() { FontSize = 12, Opacity = 0.7,
         TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
-    private readonly Button previous = new() { Content = "上一张" };
-    private readonly Button next = new() { Content = "下一张" };
-    private readonly Button enlarge = new() { Content = "放大图片" };
+    private readonly Button previous = new() { Content = "前へ" };
+    private readonly Button next = new() { Content = "次の画像" };
+    private readonly Button enlarge = new() { Content = "画像を拡大" };
     private readonly Button completion = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly Button skip = new() { HorizontalAlignment = HorizontalAlignment.Stretch,
         Visibility = Visibility.Collapsed };
     private readonly ProgressBar skipHold = new() { Minimum = 0, Maximum = 1, Height = 5, Visibility = Visibility.Collapsed };
-    private readonly Button refresh = new() { Content = "刷新攻略" };
-    private readonly HyperlinkButton sourceLink = new() { Content = "在库街区查看" };
-    private readonly HyperlinkButton guideLink = new() { Content = "打开攻略链接", Visibility = Visibility.Collapsed };
+    private readonly Button refresh = new() { Content = "攻略を更新" };
+    private readonly HyperlinkButton sourceLink = new() { Content = "KuroBBSで見る" };
+    private readonly HyperlinkButton guideLink = new() { Content = "攻略リンクを開く", Visibility = Visibility.Collapsed };
     private readonly StackPanel imagePanel = new() { Spacing = 8, Visibility = Visibility.Collapsed };
     private readonly ScrollViewer contentScroll;
     private CancellationTokenSource? selectionCancellation;
@@ -168,7 +168,7 @@ public sealed class MarkerGuideWindow : Window
         this.dismiss = dismiss;
         SetSkipHotkey(skipHotkey);
         nonClientProcedure = HandleNonClientMessage;
-        Title = "收集物攻略 · IMao";
+        Title = "収集物ガイド · IMao";
         GamepadWindowChrome.ApplyTheme(root);
         name.Foreground = description.Foreground = GamepadWindowChrome.Brush("IMaoTextBrush", 0xE7F0F7);
         metadata.Foreground = status.Foreground = GamepadWindowChrome.Brush("IMaoSecondaryTextBrush", 0x9DACBD);
@@ -193,8 +193,8 @@ public sealed class MarkerGuideWindow : Window
         header.Children.Add(heading);
         var close = new Button { Content = new FontIcon { Glyph = "\uE8BB", FontSize = 14 },
             VerticalAlignment = VerticalAlignment.Top, Padding = new Thickness(8) };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(close, "关闭攻略");
-        ToolTipService.SetToolTip(close, "关闭攻略");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(close, "ガイドを閉じる");
+        ToolTipService.SetToolTip(close, "ガイドを閉じる");
         close.Click += async (_, _) =>
         {
             if (ContentDismiss is { } action) await action(generation);
@@ -217,7 +217,7 @@ public sealed class MarkerGuideWindow : Window
         SetPagingHotkeys(33, 34);
         enlarge.HorizontalAlignment = HorizontalAlignment.Center;
         // Enter 也是这个按钮：攻略窗口里按 Enter 放大，大图里再按 Enter（或 ESC）收起来。
-        ToolTipService.SetToolTip(enlarge, "放大图片（Enter）");
+        ToolTipService.SetToolTip(enlarge, "画像を拡大（Enter）");
         imagePanel.Children.Add(enlarge);
         body.Children.Add(imagePanel);
         body.Children.Add(guideLink);
@@ -266,7 +266,7 @@ public sealed class MarkerGuideWindow : Window
         // XAML paints the top edge as well; keep all other window messages intact.
         var handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         if (!SetWindowSubclass(handle, nonClientProcedure, 1, 0))
-            throw new InvalidOperationException("无法移除攻略窗口边缘");
+            throw new InvalidOperationException("ガイドウィンドウの縁を除去できません");
         SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 0x0037); // FRAMECHANGED | NOMOVE | NOSIZE | NOZORDER | NOACTIVATE
         previous.Click += async (_, _) => await ChangePictureAsync(-1);
         next.Click += async (_, _) => await ChangePictureAsync(1);
@@ -311,10 +311,10 @@ public sealed class MarkerGuideWindow : Window
         picture.Source = null;
         imagePanel.Visibility = Visibility.Collapsed;
         guideLink.Visibility = Visibility.Collapsed;
-        name.Text = selection.IsFree?"本地自由点":"收集物攻略";
-        description.Text = "正在读取点位说明…";
+        name.Text = selection.IsFree?"ローカルのフリーポイント":"収集物ガイド";
+        description.Text = "地点の説明を読み取っています…";
         metadata.Text = string.Empty;
-        status.Text = "正在加载";
+        status.Text = "読み込み中";
         UpdateCompletionButton();
         contentScroll.ChangeView(null, 0, null, true);
         PlaceAtGameLeft(selection, gameBounds);
@@ -329,13 +329,13 @@ public sealed class MarkerGuideWindow : Window
             var local = await details.GetLocalAsync(selection, token);
             if (!IsCurrent(selection, token)) return;
             ApplyDetail(local);
-            if(selection.IsFree){status.Text="本地自由点";refresh.IsEnabled=sourceLink.IsEnabled=false;}
-            else {status.Text = "本地说明已就绪，正在加载图文攻略…";await LoadOnlineAsync(selection, false);}
+            if(selection.IsFree){status.Text="ローカルのフリーポイント";refresh.IsEnabled=sourceLink.IsEnabled=false;}
+            else {status.Text = "ローカルの説明の準備が完了しました。画像付きガイドを読み込み中…";await LoadOnlineAsync(selection, false);}
         }
         catch (OperationCanceledException) { }
         catch (Exception)
         {
-            if (IsCurrent(selection, token)) { description.Text = "暂时无法读取该点位的攻略。"; status.Text = "可以稍后刷新，或在库街区查看"; }
+            if (IsCurrent(selection, token)) { description.Text = "現在、この地点のガイドを読み取れません。"; status.Text = "後で更新するか、KuroBBSでご覧ください"; }
         }
     }
 
@@ -404,9 +404,9 @@ public sealed class MarkerGuideWindow : Window
     {
         string previousLabel = RuntimeConfiguration.HotkeyName(previousKey);
         string nextLabel = RuntimeConfiguration.HotkeyName(nextKey);
-        pagingHint.Text = gamepadMode ? FormatGamepadButtons("LB 上一张 · RB 下一张") : $"上一张：{previousLabel} · 下一张：{nextLabel}";
-        ToolTipService.SetToolTip(previous, $"上一张（{previousLabel}）");
-        ToolTipService.SetToolTip(next, $"下一张（{nextLabel}）");
+        pagingHint.Text = gamepadMode ? FormatGamepadButtons("LB 前の画像 · RB 次の画像") : $"前へ：{previousLabel} · 次へ：{nextLabel}";
+        ToolTipService.SetToolTip(previous, $"前の画像（{previousLabel}）");
+        ToolTipService.SetToolTip(next, $"次へ（{nextLabel}）");
     }
 
     internal async Task ChangePictureAsync(int direction)
@@ -423,7 +423,7 @@ public sealed class MarkerGuideWindow : Window
         if (selectionCancellation is null || currentDetail is null) return;
         var token = selectionCancellation.Token;
         refresh.IsEnabled = false;
-        if (force) status.Text = "正在刷新攻略…";
+        if (force) status.Text = "ガイドを更新しています…";
         try
         {
             var result = await details.GetOnlineAsync(selection, currentDetail, token, force);
@@ -433,21 +433,38 @@ public sealed class MarkerGuideWindow : Window
             await ShowPictureAsync();
         }
         catch (OperationCanceledException) { }
-        catch (Exception) { if (IsCurrent(selection, token)) status.Text = "在线攻略暂不可用，可以稍后刷新"; }
+        catch (Exception) { if (IsCurrent(selection, token)) status.Text = "オンラインガイドは現在利用できません。あとで更新できます"; }
         finally { if (IsCurrent(selection, token)) refresh.IsEnabled = true; }
     }
 
     private void ApplyDetail(MarkerDetail detail)
     {
         currentDetail = detail;
-        name.Text = string.IsNullOrWhiteSpace(detail.Name) ? "收集物攻略" : detail.Name;
-        description.Text = string.IsNullOrWhiteSpace(detail.Description) ? "该点位暂未提供文字攻略。" : detail.Description;
+        name.Text = string.IsNullOrWhiteSpace(detail.Name) ? "収集物ガイド" : detail.Name;
+        description.Text = string.IsNullOrWhiteSpace(detail.Description) ? "この地点には現在テキスト攻略がありません。" : detail.Description;
         string layer = LayerText(detail);
-        metadata.Text = layer.Length == 0 ? "攻略来源：库街区" : layer + " · 攻略来源：库街区";
+        metadata.Text = layer.Length == 0 ? "攻略の出典：KuroBBS" : layer + " · ガイド出典：KuroBBS";
         sourceLink.IsEnabled = MarkerDetailService.TryGetExternalUri(detail.SourceUrl, out _);
         guideLink.Visibility = detail.GuideUrl is null ? Visibility.Collapsed : Visibility.Visible;
         imagePanel.Visibility = detail.PictureUrls.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         pictureIndex = Math.Clamp(pictureIndex, 0, Math.Max(0, detail.PictureUrls.Length - 1));
+        _ = TranslateGuideTextAsync(detail);
+    }
+
+    // KuroBBS guide text is Chinese; show a cached machine translation when it
+    // arrives, keeping the original on any failure. Guarded by identity so a
+    // late result never overwrites a newer point's guide.
+    private async Task TranslateGuideTextAsync(MarkerDetail detail)
+    {
+        try
+        {
+            string translatedName = await GuideTranslator.TranslateAsync(detail.Name, CancellationToken.None);
+            string translatedDescription = await GuideTranslator.TranslateAsync(detail.Description, CancellationToken.None);
+            if (!ReferenceEquals(currentDetail, detail)) return;
+            if (!string.IsNullOrWhiteSpace(translatedName)) name.Text = translatedName;
+            if (!string.IsNullOrWhiteSpace(translatedDescription)) description.Text = translatedDescription;
+        }
+        catch (Exception) { /* original Chinese text stays */ }
     }
 
     private async Task ShowPictureAsync()
@@ -478,10 +495,10 @@ public sealed class MarkerGuideWindow : Window
         // it arrives, blank in between instead of showing the previous page's image.
         if (imageVisible && imageWindow is { } openImage)
         {
-            openImage.SetTitle($"攻略图片 · {index + 1}/{detail.PictureUrls.Length}");
+            openImage.SetTitle($"ガイド画像 · {index + 1}/{detail.PictureUrls.Length}");
             openImage.SetSource(null);
         }
-        SetPictureStatus("正在加载图片…");
+        SetPictureStatus("画像を読み込み中…");
         try
         {
             string path = await details.GetPicturePathAsync(detail.PictureUrls[index], token);
@@ -490,7 +507,7 @@ public sealed class MarkerGuideWindow : Window
             bitmap.ImageFailed += (_, _) =>
             {
                 if (!token.IsCancellationRequested && ReferenceEquals(picture.Source, bitmap))
-                { SetPictureStatus("图片无法显示，可在库街区查看"); enlarge.IsEnabled = false; }
+                { SetPictureStatus("画像を表示できません。KuroBBS で確認できます"); enlarge.IsEnabled = false; }
             };
             bitmap.ImageOpened += (_, _) =>
             {
@@ -503,7 +520,7 @@ public sealed class MarkerGuideWindow : Window
             imageWindow?.SetSource(bitmap);
         }
         catch (OperationCanceledException) { }
-        catch (Exception) { if (!token.IsCancellationRequested && !IsClosed) SetPictureStatus("图片暂时无法加载，可刷新或在库街区查看"); }
+        catch (Exception) { if (!token.IsCancellationRequested && !IsClosed) SetPictureStatus("画像を現在読み込めません。更新するか、KuroBBSでご覧ください"); }
     }
 
     private async Task ShowEnlargedAsync()
@@ -512,7 +529,7 @@ public sealed class MarkerGuideWindow : Window
         imageWindow ??= CreateImageWindow();
         imageVisible = true;
         imageWindow.ShowImage(currentImagePath,
-            $"攻略图片 · {pictureIndex + 1}/{currentDetail?.PictureUrls.Length ?? 1}",
+            $"ガイド画像 · {pictureIndex + 1}/{currentDetail?.PictureUrls.Length ?? 1}",
             pictureStatus.Text, lastGameBounds, gamepadMode);
         if (ImageWindowChanged is { } changed) changed(imageWindow, GuideImageStage.Opened);
         await Task.CompletedTask;
@@ -543,7 +560,7 @@ public sealed class MarkerGuideWindow : Window
         // LS 切换聚焦也写在这里：手柄呼出的攻略默认把聚焦留给游戏，玩家得知道怎么切过来。
         // B 与 LS 同义（退出攻略聚焦、回到游戏），收起整份攻略是 LB+X——这三条都要写清楚，
         // 否则玩家在攻略窗口上按 B 会以为攻略坏了（它只是把聚焦还给了游戏）。
-        gamepadHint.Text = FormatGamepadButtons("LS / B 退出聚焦回到游戏 · A 确认 · X 放大图片 · LB/RB 翻图 · LB+X 收起攻略 · 长按 A 完成／取消完成 · 长按 Y 跳过当前目标");
+        gamepadHint.Text = FormatGamepadButtons("LS / B フォーカスを解除してゲームに戻る · A 確認 · X 画像を拡大 · LB/RB 画像切り替え · LB+X ガイドを閉じる · A長押し 完了／完了取消 · Y長押し 現在の目標をスキップ");
         if (!enabled && imageVisible) CloseImageWindow();
         SetGamepadHoldProgress(0);
         UpdateCompletionButton();
@@ -567,13 +584,13 @@ public sealed class MarkerGuideWindow : Window
 
     internal void SetGamepadStatus(string value) { if (gamepadMode && IsGuideVisible) status.Text = value; }
 
-    /// <summary>按键绑定只用于键盘输入判定；按钮文案固定为"跳过"（键名与手柄 Y 由使用指南说明）。</summary>
+    /// <summary>按键绑定只用于键盘输入判定；按钮文案固定为"スキップ"（键名与手柄 Y 由使用指南说明）。</summary>
     internal void SetSkipHotkey(int key)
     {
         ResetSkipInputs();
         CancelSkipHold();
         skipHotkey = key;
-        skip.Content = "跳过";
+        skip.Content = "スキップ";
     }
 
     /// <summary>
@@ -606,11 +623,11 @@ public sealed class MarkerGuideWindow : Window
         try
         {
             if (!await skipRouteTarget(selection, requestGeneration) && IsCurrent(selection, requestGeneration))
-                status.Text = "路线目标未跳过，请重试";
+                status.Text = "ルート目標をスキップできませんでした。再試行してください";
         }
         catch (Exception)
         {
-            if (IsCurrent(selection, requestGeneration)) status.Text = "路线目标未跳过，请重试";
+            if (IsCurrent(selection, requestGeneration)) status.Text = "ルート目標をスキップできませんでした。再試行してください";
         }
         finally
         {
@@ -778,13 +795,13 @@ public sealed class MarkerGuideWindow : Window
         {
             bool accepted = await setCompletion(selection, target, requestGeneration);
             if (!IsCurrent(selection, requestGeneration)) return;
-            if (accepted) { selected = selected! with { Completed = target }; status.Text = target ? "已标记完成" : "已撤销完成"; }
-            else status.Text = "完成状态未保存，请重试";
+            if (accepted) { selected = selected! with { Completed = target }; status.Text = target ? "完了としてマーク済み" : "完了を取り消しました"; }
+            else status.Text = "完了状態を保存できませんでした。再試行してください";
         }
         catch (Exception)
         {
             if (IsCurrent(selection, requestGeneration))
-                status.Text = "完成状态未保存，请重试";
+                status.Text = "完了状態を保存できませんでした。再試行してください";
         }
         finally { if (IsCurrent(selection, requestGeneration)) { completing = false; UpdateCompletionButton(); } }
     }
@@ -792,13 +809,13 @@ public sealed class MarkerGuideWindow : Window
     private async Task OpenLinkAsync(string? url)
     {
         if (!MarkerDetailService.TryGetExternalUri(url, out var uri)) return;
-        try { if (!await Launcher.LaunchUriAsync(uri)) status.Text = "无法打开链接"; }
-        catch (Exception) { if (!IsClosed) status.Text = "无法打开链接"; }
+        try { if (!await Launcher.LaunchUriAsync(uri)) status.Text = "リンクを開けません"; }
+        catch (Exception) { if (!IsClosed) status.Text = "リンクを開けません"; }
     }
 
     private void UpdateCompletionButton()
     {
-        completion.Content = completing ? "正在保存…" : selected?.Completed == true ? "已完成 · 撤销标记" : "标记完成";
+        completion.Content = completing ? "保存しています…" : selected?.Completed == true ? "完了済み · マークを取り消す" : "完了にする";
         completion.IsEnabled = selected is not null && !completing;
     }
 
@@ -808,12 +825,12 @@ public sealed class MarkerGuideWindow : Window
         // which reads like an independent fact but is derived from the same level field as the
         // map badge, and that made a wrong upstream floor look like a contradiction.
         string name = Services.LayerFloorNames.NameFor(detail.Level);
-        if (name.Length > 0) return $"分层区域 · {name}";
+        if (name.Length > 0) return $"階層エリア · {name}";
         // Official compound values such as -2/16 contain an internal group ID, not a display label.
         string value = detail.Level.Split('/')[0];
         if (int.TryParse(value, out int level) && level is >= -20 and <= 20 && level != 0)
-            return $"分层区域 · 第 {Math.Abs(level)} 层";
-        return !string.IsNullOrWhiteSpace(detail.FloorId) || !string.IsNullOrWhiteSpace(value) && value != "0" ? "分层区域" : string.Empty;
+            return $"階層エリア · 第{Math.Abs(level)}層";
+        return !string.IsNullOrWhiteSpace(detail.FloorId) || !string.IsNullOrWhiteSpace(value) && value != "0" ? "階層エリア" : string.Empty;
     }
 
     private bool IsCurrent(MarkerSelection selection, CancellationToken token) => !IsClosed && !token.IsCancellationRequested &&

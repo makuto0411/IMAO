@@ -21,7 +21,7 @@ public static class Program
                     {
                         UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(launcher)!
                     });
-                    if (process is null) throw new IOException("无法启动程序更新器。");
+                    if (process is null) throw new IOException("プログラム更新ツールを起動できませんでした。");
                 }))
             {
                 StartupLog.Write("entry-launcher-handoff");
@@ -31,7 +31,7 @@ public static class Program
         catch (Exception error)
         {
             StartupLog.Write("entry-launcher-failed " + error);
-            MessageBox(IntPtr.Zero, "无法启动程序更新器：" + error.Message, "IMao 启动失败", 0x10);
+            MessageBox(IntPtr.Zero, "プログラム更新ツールを起動できません：" + error.Message, "IMao の起動に失敗しました", 0x10);
             return;
         }
         StartApplication();

@@ -19,10 +19,10 @@ const forward = detail => {
 window.addEventListener("imao-kuro-session", event => forward(event.detail));
 
 function formatDevice(source) {
-  if (source === "pc") return "PC 端";
-  if (source === "browser") return "浏览器扩展";
-  if (source === "pocket") return "移动端";
-  return source || "其它设备";
+  if (source === "pc") return "PC版";
+  if (source === "browser") return "ブラウザ拡張機能";
+  if (source === "pocket") return "モバイル版";
+  return source || "その他のデバイス";
 }
 
 function removeBanner() {
@@ -42,10 +42,10 @@ function showRecoveryBanner({ reason, suggestedAccountId, accounts }) {
   const selected = accounts.find(a => a.accountId === suggestedAccountId) || accounts[0];
   const titleText = reason === "updated"
     ? `检测到账号 ${selected.accountId} 有更新的登录凭证`
-    : "检测到当前大地图未登录或已掉线";
+    : "現在の全体マップが未ログインか、接続が切れていることを検出しました";
   const descText = reason === "updated"
     ? `WebDAV 上存在来自「${formatDevice(selected.sourceDevice)}」的新凭证（v${selected.version}），当前浏览器会话可能已被顶下线。是否立即恢复登录？`
-    : "WebDAV 中已有可用的库街区加密凭证，可一键恢复登录并刷新地图。";
+    : "WebDAV には利用できる KuroBBS の暗号化認証情報があります。ワンクリックでログインを復元し、マップを更新できます。";
 
   shadow.innerHTML = `
     <style>
@@ -105,7 +105,7 @@ function showRecoveryBanner({ reason, suggestedAccountId, accounts }) {
     <div class="card">
       <div class="header">
         <span class="title">IMao 凭证同步提醒</span>
-        <button class="close" id="btnClose" title="本次忽略">×</button>
+        <button class="close" id="btnClose" title="今回は無視">×</button>
       </div>
       <p class="desc" id="desc"></p>
       <select id="accountSelect" style="display:none"></select>
@@ -145,7 +145,7 @@ function showRecoveryBanner({ reason, suggestedAccountId, accounts }) {
   btnApply.addEventListener("click", async () => {
     const targetAccountId = accounts.length > 1 ? select.value : selected.accountId;
     btnApply.disabled = true;
-    btnApply.textContent = "正在解密并恢复…";
+    btnApply.textContent = "復号して復元しています…";
     statusEl.style.display = "none";
     try {
       const resp = await chrome.runtime.sendMessage({
@@ -156,13 +156,13 @@ function showRecoveryBanner({ reason, suggestedAccountId, accounts }) {
         statusEl.textContent = `恢复失败：${resp.error}`;
         statusEl.style.display = "block";
         btnApply.disabled = false;
-        btnApply.textContent = "立即恢复登录";
+        btnApply.textContent = "今すぐログインを復元";
       }
     } catch (error) {
       statusEl.textContent = `恢复失败：${error?.message || error}`;
       statusEl.style.display = "block";
       btnApply.disabled = false;
-      btnApply.textContent = "立即恢复登录";
+      btnApply.textContent = "今すぐログインを復元";
     }
   });
 

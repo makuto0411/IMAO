@@ -21,7 +21,7 @@ public:
     }
     void Set(const std::string& profile, const ItemDatas& item, bool value) {
         if(!AutoRoute::IsFreeStop(item)||item.freeRouteId.empty()||item.itemId.empty()||item.layer.stateId<=0)
-            throw std::invalid_argument("自由点身份无效");
+            throw std::invalid_argument("自由地点の識別情報が無効です");
         std::scoped_lock lock(mutex_);Select(profile);Expire();
         auto next=document_;auto& table=next[Table(item)];
         const auto key=AutoRoute::Key(item);
@@ -95,7 +95,7 @@ private:
             std::ifstream input(path);auto loaded=nlohmann::json::parse(input);
             if(loaded.value("schemaVersion",0)!=1||loaded.value("profileId",std::string{})!=profile||
                 !loaded.at("permanent").is_object()||!loaded.at("daily").is_object()||!loaded.at("epoch").is_number_integer())
-                throw std::runtime_error("自由点完成记录损坏，请恢复本地备份");
+                throw std::runtime_error("自由地点の完了記録が破損しています。ローカルバックアップから復元してください");
             next=std::move(loaded);
         }
         profile_=profile;document_=std::move(next);expired_=false;

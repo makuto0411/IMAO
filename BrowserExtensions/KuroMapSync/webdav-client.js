@@ -51,8 +51,8 @@ export function parseAccountIdsFromPropfind(xml) {
 export class WebDavClient {
   constructor({ baseUrl, username, password }) {
     this.baseUrl = validateBaseUrl(baseUrl);
-    if (!username || !String(username).trim()) throw new Error("请输入 WebDAV 用户名。");
-    if (!password) throw new Error("请输入 WebDAV 密码（坚果云请使用应用专用密码）。");
+    if (!username || !String(username).trim()) throw new Error("WebDAVユーザー名を入力してください。");
+    if (!password) throw new Error("WebDAVパスワードを入力してください（坚果云ではアプリ専用パスワードを使用してください）。");
     this.syncDirUrl = new URL(SYNC_DIR_RELATIVE, this.baseUrl).href;
     this.auth = basicAuthHeader(username, password);
   }
@@ -72,9 +72,9 @@ export class WebDavClient {
       });
     } catch (error) {
       if (error?.name === "AbortError") {
-        throw new Error("连接 WebDAV 超时（15 秒），请检查网络或浏览器代理设置。");
+        throw new Error("WebDAV への接続がタイムアウトしました（15 秒）。ネットワークまたはブラウザのプロキシ設定を確認してください。");
       }
-      throw new Error(`无法连接到 WebDAV 服务（${error?.message || "网络错误"}），请检查网络、代理或是否已授予域名权限。`);
+      throw new Error(`无法连接到 WebDAV 服务（${error?.message || "ネットワークエラー"}），请检查网络、代理或是否已授予域名权限。`);
     } finally {
       clearTimeout(timeoutId);
     }
@@ -83,7 +83,7 @@ export class WebDavClient {
   async _mkcol(url) {
     const response = await this._fetch(url, { method: "MKCOL" });
     if ([200, 201, 204, 301, 405, 409].includes(response.status)) return;
-    throw buildError("创建 WebDAV 同步目录失败", response.status, response.statusText);
+    throw buildError("WebDAV同期ディレクトリの作成に失敗しました", response.status, response.statusText);
   }
 
   async ensureSyncDirectory() {
@@ -107,7 +107,7 @@ export class WebDavClient {
     });
     if (response.status === 404) return [];
     if (response.status < 200 || response.status >= 300) {
-      throw buildError("读取 WebDAV 目录列表失败", response.status, response.statusText);
+      throw buildError("WebDAVディレクトリ一覧の読み取りに失敗しました", response.status, response.statusText);
     }
     const xml = await response.text();
     const accountIds = parseAccountIdsFromPropfind(xml);

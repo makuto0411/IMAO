@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -194,9 +194,14 @@ class StringItem
                 }
 
                 string? translation = null;
-                if (item.Value.TryGetProperty(specifiedLanguage, out JsonElement language))
+                foreach (string candidate in new[] { specifiedLanguage, "en-US", "zh-CN" })
                 {
-                    translation = language.GetString();
+                    if (item.Value.TryGetProperty(candidate, out JsonElement language)
+                        && !string.IsNullOrWhiteSpace(language.GetString()))
+                    {
+                        translation = language.GetString();
+                        break;
+                    }
                 }
                 else if (fallbackToId)
                 {

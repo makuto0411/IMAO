@@ -39,22 +39,22 @@ public:
     static Result Import(const nlohmann::json& document, const std::string& name, const std::string& profileId,
         const SceneLookup& sceneLookup, const PointLookup& pointLookup, double endpointTolerance = 1e-6) {
         Result result;
-        if (!document.is_object()) { result.rejected = "路线文件必须是场景对象"; return result; }
+        if (!document.is_object()) { result.rejected = "ルートファイルはシーンオブジェクトである必要があります"; return result; }
         for (const auto& [sceneName, segments] : document.items()) {
             const int sceneId = sceneLookup(sceneName);
-            if (sceneId <= 0) { result.rejected = "路线场景无法识别：" + sceneName; return result; }
-            if (!segments.is_array()) { result.rejected = "路线线段必须是数组"; return result; }
+            if (sceneId <= 0) { result.rejected = "ルートのシーンを認識できません：" + sceneName; return result; }
+            if (!segments.is_array()) { result.rejected = "ルートの線分は配列である必要があります"; return result; }
             std::vector<Coordinate> points;
             for (const auto& segment : segments) {
-                if (!segment.is_array() || segment.size() != 2) { result.rejected = "路线线段必须包含两个端点"; return result; }
+                if (!segment.is_array() || segment.size() != 2) { result.rejected = "ルートの線分には2つの端点が必要です"; return result; }
                 for (std::size_t endpoint = 0; endpoint < 2; ++endpoint) {
                     const auto& value = segment[endpoint];
                     if (!value.is_array() || value.size() != 2 || !value[0].is_number() || !value[1].is_number()) {
-                        result.rejected = "路线端点必须包含两个数值坐标";
+                        result.rejected = "ルートの端点には2つの数値座標が必要です";
                         return result;
                     }
                     const Coordinate point{value[0].get<double>(), value[1].get<double>()};
-                    if (!std::isfinite(point.x) || !std::isfinite(point.y)) { result.rejected = "路线坐标必须为有限数值"; return result; }
+                    if (!std::isfinite(point.x) || !std::isfinite(point.y)) { result.rejected = "ルート座標は有限の数値である必要があります"; return result; }
                     points.push_back(point);
                 }
             }

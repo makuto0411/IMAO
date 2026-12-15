@@ -23,7 +23,7 @@
         <ScrollViewer x:Name="FilterToolbarScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="FilterToolbar" Spacing="8">
                 <TextBlock x:Name="FilterEyebrow" Visibility="Collapsed" />
-                <TextBlock x:Name="FilterTitle" Text="点位筛选" Style="{StaticResource IMaoPageTitleStyle}" />
+                <TextBlock x:Name="FilterTitle" Text="地点フィルター" Style="{StaticResource IMaoPageTitleStyle}" />
                 <TextBlock x:Name="FilterDescription" Style="{StaticResource IMaoSecondaryTextStyle}" />
 
                 <InfoBar x:Name="FilterWarning" IsOpen="False" IsClosable="True" Severity="Warning" />
@@ -46,7 +46,7 @@
                                   Visibility="Collapsed" SelectionChanged="PresetPicker_SelectionChanged" />
                         <ToggleButton x:Name="SelectedOnly" Click="SelectedOnly_Click" CornerRadius="8" />
                         <ContentControl x:Name="AdditionalToolHost" Visibility="Collapsed" VerticalContentAlignment="Center" />
-                        <Button x:Name="CatalogNotice" Content="筛选提示" Visibility="Collapsed">
+                        <Button x:Name="CatalogNotice" Content="フィルターのヒント" Visibility="Collapsed">
                             <Button.Flyout>
                                 <Flyout><TextBlock x:Name="CatalogNoticeText" MaxWidth="340" TextWrapping="Wrap" /></Flyout>
                             </Button.Flyout>
@@ -63,7 +63,7 @@
                                    Foreground="{StaticResource IMaoAccentBrush}" FontWeight="Bold" TextWrapping="Wrap" />
                     </Border>
                     <TextBlock x:Name="SyncStatus" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6,0,0,0" />
-                    <Button x:Name="RetrySync" Content="重试同步" Click="RetrySync_Click" Visibility="Collapsed" />
+                    <Button x:Name="RetrySync" Content="同期を再試行" Click="RetrySync_Click" Visibility="Collapsed" />
                     <TextBlock x:Name="AttributionText" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
                                Margin="6,0,0,0" Foreground="{StaticResource IMaoSecondaryTextBrush}" Visibility="Collapsed" />
                 </controls:WrapPanel>

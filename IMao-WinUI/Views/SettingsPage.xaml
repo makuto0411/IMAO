@@ -5,16 +5,16 @@
     <StackPanel Spacing="16" Padding="0,2,0,20">
         <!-- 页面标题与分类切换栏 -->
         <StackPanel Spacing="12">
-            <TextBlock Text="设置" Style="{StaticResource IMaoPageTitleStyle}" />
+            <TextBlock Text="設定" Style="{StaticResource IMaoPageTitleStyle}" />
 
             <Border Style="{StaticResource IMaoSubCardStyle}" Padding="8,7">
                 <controls:WrapPanel x:Name="SettingsCategoryBar" HorizontalSpacing="6" VerticalSpacing="6">
-                    <Button x:Name="CategoryBtn_Sync" Content="记录本与云同步" Tag="sync" Click="SettingsCategory_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" Padding="14,7" />
-                    <Button x:Name="CategoryBtn_Display" Content="捕获与叠加显示" Tag="display" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
-                    <Button x:Name="CategoryBtn_Input" Content="快捷键与手柄" Tag="input" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
-                    <Button x:Name="CategoryBtn_Updates" Content="版本与地图区域" Tag="updates" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
-                    <Button x:Name="CategoryBtn_System" Content="数据目录与兼容" Tag="system" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
-                    <Button x:Name="CategoryBtn_Other" Content="其它" Tag="other" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
+                    <Button x:Name="CategoryBtn_Sync" Content="記録帳とクラウド同期" Tag="sync" Click="SettingsCategory_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" Padding="14,7" />
+                    <Button x:Name="CategoryBtn_Display" Content="キャプチャとオーバーレイ表示" Tag="display" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
+                    <Button x:Name="CategoryBtn_Input" Content="ショートカットとコントローラー" Tag="input" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
+                    <Button x:Name="CategoryBtn_Updates" Content="バージョンとマップエリア" Tag="updates" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
+                    <Button x:Name="CategoryBtn_System" Content="データフォルダーと互換性" Tag="system" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
+                    <Button x:Name="CategoryBtn_Other" Content="その他" Tag="other" Click="SettingsCategory_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="14,7" />
                 </controls:WrapPanel>
             </Border>
         </StackPanel>
@@ -31,8 +31,8 @@
                 <Border Grid.Column="0" Style="{StaticResource IMaoCardStyle}">
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="本地点位记录本" Style="{StaticResource IMaoSectionTitleStyle}" />
-                            <TextBlock Text="地图仅显示当前选中的记录本；每个记录本可独立绑定一个库街区账号。" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                            <TextBlock Text="ローカル地点記録帳" Style="{StaticResource IMaoSectionTitleStyle}" />
+                            <TextBlock Text="マップには現在選択中の記録帳のみ表示されます。各記録帳にはKuroBBSアカウントを1つずつ連携できます。" Style="{StaticResource IMaoSecondaryTextStyle}" />
                         </StackPanel>
 
                         <Border Style="{StaticResource IMaoSubCardStyle}">
@@ -42,12 +42,12 @@
                         <InfoBar x:Name="LocalAccountMessage" IsOpen="False" IsClosable="True" Visibility="Collapsed" />
 
                         <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
-                            <Button Content="新增" Click="LocalAccountCreate_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
-                            <Button Content="修改" Click="LocalAccountEdit_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button Content="删除" Click="LocalAccountDelete_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="LocalAccountImportButton" Content="导入旧记录" Click="LocalAccountImport_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Visibility="Collapsed" />
-                            <Button Content="导出体检" Click="LocalAccountDiagnostics_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button Content="打开目录" Click="OpenPoints_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="追加" Click="LocalAccountCreate_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
+                            <Button Content="編集" Click="LocalAccountEdit_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="削除" Click="LocalAccountDelete_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="LocalAccountImportButton" Content="旧記録をインポート" Click="LocalAccountImport_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Visibility="Collapsed" />
+                            <Button Content="診断結果をエクスポート" Click="LocalAccountDiagnostics_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="フォルダーを開く" Click="OpenPoints_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                         </controls:WrapPanel>
                     </StackPanel>
                 </Border>
@@ -56,8 +56,8 @@
                 <Border Grid.Column="1" Style="{StaticResource IMaoCardStyle}">
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="库街区点位进度同步" Style="{StaticResource IMaoSectionTitleStyle}" />
-                            <TextBlock Text="通过浏览器扩展连接桌面端并将账号 ID 绑定至左侧记录本后即可双向同步。" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                            <TextBlock Text="KuroBBS地点進捗の同期" Style="{StaticResource IMaoSectionTitleStyle}" />
+                            <TextBlock Text="ブラウザ拡張機能でデスクトップ版に接続し、アカウントIDを左側の記録帳に連携すると、双方向同期できます。" Style="{StaticResource IMaoSecondaryTextStyle}" />
                         </StackPanel>
 
                         <Border Style="{StaticResource IMaoSubCardStyle}">
@@ -67,7 +67,7 @@
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="210" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="同步地图区域范围" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="同期するマップエリア範囲" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <ComboBox x:Name="KuroSyncState" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="KuroSyncState_SelectionChanged" />
                             </Grid>
                         </Border>
@@ -76,8 +76,8 @@
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="自动同步" FontSize="13.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="游戏内完成点位立即推送，并每 10 分钟自动补齐" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                    <TextBlock Text="自動同期" FontSize="13.5" FontWeight="SemiBold" />
+                                    <TextBlock Text="ゲーム内で地点を完了するとすぐに送信し、10分ごとに自動で補完します" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                 </StackPanel>
                                 <ToggleSwitch x:Name="KuroSyncAutoSync" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="KuroSyncAutoSync_Toggled" />
                             </Grid>
@@ -91,10 +91,10 @@
                         </StackPanel>
 
                         <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
-                            <Button x:Name="KuroSyncPreviewButton" Content="预览同步" Click="KuroSyncPreview_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
-                            <Button Content="注册/修复浏览器桥接" Click="KuroBridgeRegister_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button Content="打开同步数据目录" Click="KuroSyncOpen_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button Content="断开库街区连接" Click="KuroSyncDisconnect_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="KuroSyncPreviewButton" Content="同期をプレビュー" Click="KuroSyncPreview_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
+                            <Button Content="ブラウザブリッジを登録／修復" Click="KuroBridgeRegister_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="同期データフォルダーを開く" Click="KuroSyncOpen_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="KuroBBSとの接続を解除" Click="KuroSyncDisconnect_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                         </controls:WrapPanel>
 
                         <TextBlock x:Name="KuroBridgeStatus" Style="{StaticResource IMaoSecondaryTextStyle}" TextWrapping="Wrap" />
@@ -112,12 +112,12 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Spacing="3">
-                            <TextBlock Text="WebDAV 库街区凭证同步（可选）" Style="{StaticResource IMaoSectionTitleStyle}" />
-                            <TextBlock x:Name="WebDavSummaryText" Text="仅通过您自己的 WebDAV 加密同步库街区登录凭证（大号/小号按账号 ID 隔离），点位进度仍走上方库街区同步。未开启时完全不发请求、不影响现有流程。" Style="{StaticResource IMaoSecondaryTextStyle}" TextWrapping="Wrap" />
+                            <TextBlock Text="WebDAVによるKuroBBS認証情報の同期（任意）" Style="{StaticResource IMaoSectionTitleStyle}" />
+                            <TextBlock x:Name="WebDavSummaryText" Text="KuroBBSのログイン認証情報は、ご自身のWebDAV経由でのみ暗号化同期されます（メイン/サブアカウントはアカウントIDで分離）。地点の進捗は上記のKuroBBS同期を使用します。オフの間はリクエストを一切送信せず、既存の処理に影響しません。" Style="{StaticResource IMaoSecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button x:Name="WebDavQuickSyncButton" Content="同步凭证" Click="WebDavSyncNow_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="10,5" Visibility="Collapsed" />
-                            <Button x:Name="WebDavExpandButton" Content="展开配置" Click="WebDavExpand_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="10,5" Visibility="Collapsed" />
+                            <Button x:Name="WebDavQuickSyncButton" Content="認証情報を同期" Click="WebDavSyncNow_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="10,5" Visibility="Collapsed" />
+                            <Button x:Name="WebDavExpandButton" Content="設定を展開" Click="WebDavExpand_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="10,5" Visibility="Collapsed" />
                             <ToggleSwitch x:Name="WebDavSyncEnabled" VerticalAlignment="Center" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="WebDavSyncEnabled_Toggled" />
                         </StackPanel>
                     </Grid>
@@ -134,39 +134,39 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
-                                <TextBlock Text="WebDAV 服务地址" FontSize="13" FontWeight="SemiBold" />
+                                <TextBlock Text="WebDAVサービスアドレス" FontSize="13" FontWeight="SemiBold" />
                                 <TextBox x:Name="WebDavBaseUrlBox" PlaceholderText="https://dav.jianguoyun.com/dav/" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
-                                <TextBlock Text="WebDAV 用户名" FontSize="13" FontWeight="SemiBold" />
-                                <TextBox x:Name="WebDavUsernameBox" PlaceholderText="邮箱或账号" />
+                                <TextBlock Text="WebDAVユーザー名" FontSize="13" FontWeight="SemiBold" />
+                                <TextBox x:Name="WebDavUsernameBox" PlaceholderText="メールアドレスまたはアカウント" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
-                                <TextBlock Text="WebDAV 密码（坚果云请填应用专用密码）" FontSize="13" FontWeight="SemiBold" />
-                                <PasswordBox x:Name="WebDavPasswordBox" PlaceholderText="应用专用密码" />
+                                <TextBlock Text="WebDAVパスワード（坚果云の場合はアプリ専用パスワード）" FontSize="13" FontWeight="SemiBold" />
+                                <PasswordBox x:Name="WebDavPasswordBox" PlaceholderText="アプリ専用パスワード" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
-                                <TextBlock Text="同步加密口令（多端须一致，绝不明文上传 Token）" FontSize="13" FontWeight="SemiBold" />
-                                <PasswordBox x:Name="WebDavPassphraseBox" PlaceholderText="自定义同步口令" />
+                                <TextBlock Text="同期暗号化パスフレーズ（全端末で統一、Tokenを平文でアップロードすることはありません）" FontSize="13" FontWeight="SemiBold" />
+                                <PasswordBox x:Name="WebDavPassphraseBox" PlaceholderText="カスタム同期パスフレーズ" />
                             </StackPanel>
                         </Grid>
 
                         <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
-                            <Button x:Name="WebDavSaveButton" Content="保存配置" Click="WebDavSave_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
-                            <Button x:Name="WebDavTestButton" Content="测试连接" Click="WebDavTest_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="WebDavSyncNowButton" Content="立即同步凭证" Click="WebDavSyncNow_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button Content="复制配置文本" Click="WebDavCopyConfig_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button Content="粘贴配置文本" Click="WebDavPasteConfig_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="WebDavSaveButton" Content="設定を保存" Click="WebDavSave_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
+                            <Button x:Name="WebDavTestButton" Content="接続テスト" Click="WebDavTest_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="WebDavSyncNowButton" Content="今すぐ認証情報を同期" Click="WebDavSyncNow_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="設定テキストをコピー" Click="WebDavCopyConfig_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="設定テキストを貼り付け" Click="WebDavPasteConfig_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                         </controls:WrapPanel>
 
                         <InfoBar x:Name="WebDavMessage" IsOpen="False" IsClosable="True" Visibility="Collapsed" />
 
                         <Border x:Name="WebDavAccountsCard" Style="{StaticResource IMaoSubCardStyle}" Visibility="Collapsed">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="WebDAV 云端已同步账号" FontSize="13" FontWeight="SemiBold" />
+                                <TextBlock Text="WebDAVクラウドで同期済みのアカウント" FontSize="13" FontWeight="SemiBold" />
                                 <Grid x:Name="WebDavAccountsGrid" ColumnSpacing="14" RowSpacing="6" />
                             </StackPanel>
                         </Border>
@@ -187,12 +187,12 @@
                     <!-- 左卡：地图显示与路线重排开关 -->
                     <Border Grid.Column="0" Style="{StaticResource IMaoCardStyle}">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="地图显示与自动重排" Style="{StaticResource IMaoSectionTitleStyle}" Margin="0,0,0,2" />
+                            <TextBlock Text="マップ表示と自動並べ替え" Style="{StaticResource IMaoSectionTitleStyle}" Margin="0,0,0,2" />
 
                             <Border Style="{StaticResource IMaoSettingRowStyle}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="显示小地图点位" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="ミニマップに地点を表示" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ToggleSwitch x:Name="Setting_MinMapShowItem" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="ToggleSwitch_MinMapShowItem" />
                                 </Grid>
                             </Border>
@@ -200,7 +200,7 @@
                             <Border Style="{StaticResource IMaoSettingRowStyle}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="显示大地图点位" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="ワールドマップに地点を表示" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ToggleSwitch x:Name="Setting_MapShowItem" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="ToggleSwitch_MapShowItem" />
                                 </Grid>
                             </Border>
@@ -208,7 +208,7 @@
                             <Border Style="{StaticResource IMaoSettingRowStyle}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="显示已完成点位" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="完了済み地点を表示" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ToggleSwitch x:Name="Setting_SetVisibleSavedPoints" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="ToggleSwitch_SetVisibleSavedPoints" />
                                 </Grid>
                             </Border>
@@ -216,7 +216,7 @@
                             <Border Style="{StaticResource IMaoSettingRowStyle}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="小地图状态条" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="ミニマップステータスバー" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ToggleSwitch x:Name="ToggleSwitch_StatusBar" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="ToggleSwitch_StatusBar_Toggled" />
                                 </Grid>
                             </Border>
@@ -224,7 +224,7 @@
                             <Border Style="{StaticResource IMaoSettingRowStyle}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="大地图状态条" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="ワールドマップステータスバー" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ToggleSwitch x:Name="ToggleSwitch_MapStatusBar" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="ToggleSwitch_MapStatusBar_Toggled" />
                                 </Grid>
                             </Border>
@@ -232,7 +232,7 @@
                             <Border Style="{StaticResource IMaoSettingRowStyle}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="小地图状态球" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="ミニマップステータスボール" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ToggleSwitch x:Name="ToggleSwitch_StatusBall" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="ToggleSwitch_StatusBall_Toggled" />
                                 </Grid>
                             </Border>
@@ -240,7 +240,7 @@
                             <Border Style="{StaticResource IMaoSettingRowStyle}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="偏离路线时自动重排剩余目标" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="ルートから外れたら残りの目標を自動で並べ替え" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ToggleSwitch x:Name="AutomaticReplan" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="AutomaticReplan_Toggled" />
                                 </Grid>
                             </Border>
@@ -250,14 +250,14 @@
                     <!-- 右卡：画面捕获、呈现与刷新率 -->
                     <Border Grid.Column="1" Style="{StaticResource IMaoCardStyle}">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="捕获、呈现与刷新率" Style="{StaticResource IMaoSectionTitleStyle}" Margin="0,0,0,2" />
+                            <TextBlock Text="キャプチャ、表示、リフレッシュレート" Style="{StaticResource IMaoSectionTitleStyle}" Margin="0,0,0,2" />
 
                             <Border Style="{StaticResource IMaoSettingRowStyle}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="205" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="画面捕获方式" FontSize="13.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="停止探索后可切换" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                        <TextBlock Text="画面キャプチャ方式" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="探索を停止すると切り替えられます" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                     </StackPanel>
                                     <ComboBox x:Name="ComboBox_CaptureMethod" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="CaptureMethod_SelectionChanged">
                                         <x:String>BitBlt</x:String>
@@ -270,12 +270,12 @@
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="205" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="叠加层呈现方式" FontSize="13.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="停止探索后可切换" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                        <TextBlock Text="オーバーレイ表示方式" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="探索を停止すると切り替えられます" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                     </StackPanel>
                                     <ComboBox x:Name="ComboBox_PresentMethod" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="PresentMethod_SelectionChanged">
-                                        <x:String>分层窗口（兼容）</x:String>
-                                        <x:String>DirectComposition（默认）</x:String>
+                                        <x:String>レイヤードウィンドウ（互換）</x:String>
+                                        <x:String>DirectComposition（既定）</x:String>
                                     </ComboBox>
                                 </Grid>
                             </Border>
@@ -284,9 +284,9 @@
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="200" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="性能与刷新档位" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="パフォーマンスと更新レベル" FontSize="13.5" FontWeight="SemiBold" />
                                         <TextBlock x:Name="PerformanceProfileSummary"
-                                                   Text="按当前场景动态调整采集频率与识别间隔，即时生效"
+                                                   Text="現在のシーンに応じてキャプチャ頻度と認識間隔を動的に調整し、即座に反映します"
                                                    FontSize="12" TextWrapping="Wrap"
                                                    Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                     </StackPanel>
@@ -303,8 +303,8 @@
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
                                         <StackPanel Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Text="采集帧率上限（FPS）" FontSize="13.5" FontWeight="SemiBold" />
-                                            <TextBlock Text="范围 5 ~ 60 FPS；OCR 模式下自动对齐 OCR 间隔" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                            <TextBlock Text="キャプチャフレームレート上限（FPS）" FontSize="13.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="範囲 5～60 FPS；OCRモードではOCR間隔に自動で合わせます" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                         </StackPanel>
                                         <NumberBox x:Name="CaptureMaxFpsBox" Grid.Column="1" Minimum="5" Maximum="60" SmallChange="1"
                                                    SpinButtonPlacementMode="Compact" VerticalAlignment="Center" ValueChanged="CaptureMaxFpsBox_ValueChanged" />
@@ -315,8 +315,8 @@
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
                                         <StackPanel Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Text="小地图刷新间隔（毫秒）" FontSize="13.5" FontWeight="SemiBold" />
-                                            <TextBlock Text="范围 16 ~ 1000 ms" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                            <TextBlock Text="ミニマップ更新間隔（ミリ秒）" FontSize="13.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="範囲 16～1000 ms" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                         </StackPanel>
                                         <NumberBox x:Name="UpdateMinMapItemDataCycle" Grid.Column="1" Minimum="16" Maximum="1000" SmallChange="10"
                                                    SpinButtonPlacementMode="Compact" VerticalAlignment="Center" ValueChanged="UpdateMinMapItemDataCycle_ValueChanged" />
@@ -327,8 +327,8 @@
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
                                         <StackPanel Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Text="大地图刷新间隔（毫秒）" FontSize="13.5" FontWeight="SemiBold" />
-                                            <TextBlock Text="范围 16 ~ 1000 ms" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                            <TextBlock Text="ワールドマップ更新間隔（ミリ秒）" FontSize="13.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="範囲 16～1000 ms" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                         </StackPanel>
                                         <NumberBox x:Name="UpdateMapItemDataCycle" Grid.Column="1" Minimum="16" Maximum="1000" SmallChange="10"
                                                    SpinButtonPlacementMode="Compact" VerticalAlignment="Center" ValueChanged="UpdateMapItemDataCycle_ValueChanged" />
@@ -339,8 +339,8 @@
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
                                         <StackPanel Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Text="坐标 OCR 识别间隔（毫秒）" FontSize="13.5" FontWeight="SemiBold" />
-                                            <TextBlock Text="范围 50 ~ 1000 ms" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                            <TextBlock Text="座標OCR認識間隔（ミリ秒）" FontSize="13.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="範囲 50～1000 ms" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                         </StackPanel>
                                         <NumberBox x:Name="OcrUpdateCycleBox" Grid.Column="1" Minimum="50" Maximum="1000" SmallChange="10"
                                                    SpinButtonPlacementMode="Compact" VerticalAlignment="Center" ValueChanged="OcrUpdateCycleBox_ValueChanged" />
@@ -353,12 +353,12 @@
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="170" /></Grid.ColumnDefinitions>
                                         <StackPanel Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Text="坐标识别模式" FontSize="13.5" FontWeight="SemiBold" />
-                                            <TextBlock Text="本地清晰画面选默认通用，云游戏模糊画面选云游戏增强，重启后生效" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" TextWrapping="Wrap" />
+                                            <TextBlock Text="座標認識モード" FontSize="13.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="ローカルの鮮明な画面にはデフォルト汎用、クラウドゲームのぼやけた画面にはクラウドゲーム強化を選んでください。再起動後に反映されます" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <ComboBox x:Name="ComboBox_OcrProfile" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="OcrProfile_SelectionChanged">
-                                            <ComboBoxItem Content="默认通用（推荐）" />
-                                            <ComboBoxItem Content="云游戏增强" />
+                                            <ComboBoxItem Content="デフォルト汎用（推奨）" />
+                                            <ComboBoxItem Content="クラウドゲーム強化" />
                                         </ComboBox>
                                     </Grid>
                                     <TextBlock x:Name="OcrBackendState" Style="{StaticResource IMaoSecondaryTextStyle}" TextWrapping="Wrap" />
@@ -381,110 +381,110 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource IMaoCardStyle}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="窗口与提示大小" Style="{StaticResource IMaoSectionTitleStyle}" />
+                        <TextBlock Text="ウィンドウとヒントのサイズ" Style="{StaticResource IMaoSectionTitleStyle}" />
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="小地图状态条" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="MinimapStatusScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="ミニマップステータスバー" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="MinimapStatusScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="MinimapStatusScaleSlider" Tag="MinimapStatus" AutomationProperties.Name="小地图状态条大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="MinimapStatusScaleSlider" Tag="MinimapStatus" AutomationProperties.Name="ミニマップステータスバーのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="大地图状态条" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="MapStatusScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="ワールドマップステータスバー" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="MapStatusScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="MapStatusScaleSlider" Tag="MapStatus" AutomationProperties.Name="大地图状态条大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="MapStatusScaleSlider" Tag="MapStatus" AutomationProperties.Name="ワールドマップステータスバーのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="工具栏入口与窗口" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="ToolsScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="ツールバー入口とウィンドウ" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="ToolsScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="ToolsScaleSlider" Tag="Tools" AutomationProperties.Name="工具栏入口与窗口大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="ToolsScaleSlider" Tag="Tools" AutomationProperties.Name="ツールバー入口とウィンドウのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="攻略窗口" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="GuideScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="攻略ウィンドウ" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="GuideScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="GuideScaleSlider" Tag="Guide" AutomationProperties.Name="攻略窗口大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="GuideScaleSlider" Tag="Guide" AutomationProperties.Name="攻略ウィンドウのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="操作与错误提示" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="HintScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="操作・エラーヒント" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="HintScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="HintScaleSlider" Tag="Hint" AutomationProperties.Name="操作与错误提示大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="HintScaleSlider" Tag="Hint" AutomationProperties.Name="操作・エラーヒントのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource IMaoCardStyle}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="地图标记与手绘大小" Style="{StaticResource IMaoSectionTitleStyle}" />
+                        <TextBlock Text="マップマーカーと手描きのサイズ" Style="{StaticResource IMaoSectionTitleStyle}" />
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="大地图标记" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="MapMarkerScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="ワールドマップマーカー" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="MapMarkerScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="MapMarkerScaleSlider" Tag="MapMarker" AutomationProperties.Name="大地图标记大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="MapMarkerScaleSlider" Tag="MapMarker" AutomationProperties.Name="ワールドマップマーカーのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="小地图标记" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="MinimapMarkerScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="ミニマップマーカー" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="MinimapMarkerScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="MinimapMarkerScaleSlider" Tag="MinimapMarker" AutomationProperties.Name="小地图标记大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="MinimapMarkerScaleSlider" Tag="MinimapMarker" AutomationProperties.Name="ミニマップマーカーのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="手绘选项栏" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="HandPaletteScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="手描きオプションバー" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="HandPaletteScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="HandPaletteScaleSlider" Tag="HandPalette" AutomationProperties.Name="手绘选项栏大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="HandPaletteScaleSlider" Tag="HandPalette" AutomationProperties.Name="手描きオプションバーのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="手绘节点编号" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="HandNodeScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="手描きノード番号" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="HandNodeScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="HandNodeScaleSlider" Tag="HandNode" AutomationProperties.Name="手绘节点编号大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="HandNodeScaleSlider" Tag="HandNode" AutomationProperties.Name="手描きノード番号のサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource IMaoSettingRowStyle}">
                             <StackPanel Spacing="4">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="小地图状态球" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="StatusBallScaleLabel" Grid.Column="1" Text="100% · 自动适配" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="ミニマップステータスボール" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="StatusBallScaleLabel" Grid.Column="1" Text="100% · 自動調整" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                 </Grid>
-                                <Slider x:Name="StatusBallScaleSlider" Tag="StatusBall" AutomationProperties.Name="小地图状态球大小" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
+                                <Slider x:Name="StatusBallScaleSlider" Tag="StatusBall" AutomationProperties.Name="ミニマップステータスボールのサイズ" Minimum="50" Maximum="200" StepFrequency="1" Value="100" ValueChanged="OverlayScale_ValueChanged" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -506,8 +506,8 @@
                 <Border Grid.Column="0" Style="{StaticResource IMaoCardStyle}">
                     <StackPanel Spacing="10">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="键盘快捷键" Style="{StaticResource IMaoSectionTitleStyle}" />
-                            <TextBlock Text="修改后点击下方「保存快捷键」生效（M、F10 为保留键不可分配）。" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                            <TextBlock Text="キーボードショートカット" Style="{StaticResource IMaoSectionTitleStyle}" />
+                            <TextBlock Text="変更後、下の「ショートカットを保存」をクリックすると反映されます（M、F10は予約キーで割り当て不可）。" Style="{StaticResource IMaoSecondaryTextStyle}" />
                         </StackPanel>
 
                         <Border Style="{StaticResource IMaoSubCardStyle}" Padding="12,8">
@@ -517,7 +517,7 @@
                         <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                             <Grid ColumnSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="完成点位" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="地点を完了" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <ComboBox x:Name="NearestCompletionKey" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
@@ -525,7 +525,7 @@
                         <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                             <Grid ColumnSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="打开 / 关闭攻略" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="攻略を開く／閉じる" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <ComboBox x:Name="CurrentTargetGuideKey" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
@@ -533,7 +533,7 @@
                         <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                             <Grid ColumnSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="开始 / 停止探索" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="探索を開始／停止" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <ComboBox x:Name="ToggleEnabledKey" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
@@ -541,7 +541,7 @@
                         <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                             <Grid ColumnSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="记录手绘线段端点" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="手描き線分の端点を記録" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <ComboBox x:Name="ManualRouteKey" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
@@ -549,7 +549,7 @@
                         <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                             <Grid ColumnSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="攻略内长按跳过目标" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="攻略内で長押しして目標をスキップ" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <ComboBox x:Name="GuideSkipKey" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
@@ -559,22 +559,22 @@
                             <Border Grid.Column="0" Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="105" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="攻略上一张" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="攻略の前の画像" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ComboBox x:Name="GuidePreviousImageKey" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                             <Border Grid.Column="1" Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="105" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="攻略下一张" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="攻略の次の画像" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ComboBox x:Name="GuideNextImageKey" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                         </Grid>
 
                         <controls:WrapPanel HorizontalSpacing="10" VerticalSpacing="10" Margin="0,4,0,0">
-                            <Button x:Name="SaveShortcuts" Content="保存快捷键" Click="SaveShortcuts_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
-                            <Button x:Name="ResetShortcuts" Content="恢复默认" Click="ResetShortcuts_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="SaveShortcuts" Content="ショートカットを保存" Click="SaveShortcuts_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
+                            <Button x:Name="ResetShortcuts" Content="デフォルトに戻す" Click="ResetShortcuts_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                         </controls:WrapPanel>
                         <InfoBar x:Name="ShortcutMessage" IsOpen="False" IsClosable="True" Visibility="Collapsed" />
                     </StackPanel>
@@ -584,14 +584,14 @@
                 <StackPanel Grid.Column="1" Spacing="16">
                     <Border Style="{StaticResource IMaoCardStyle}">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="触发范围与图标聚合" Style="{StaticResource IMaoSectionTitleStyle}" />
+                            <TextBlock Text="トリガー範囲とアイコン集約" Style="{StaticResource IMaoSectionTitleStyle}" />
 
                             <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="1" VerticalAlignment="Center">
-                                        <TextBlock Text="完成点位触发范围（像素）" FontSize="13.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="默认 15" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                        <TextBlock Text="地点完了のトリガー範囲（ピクセル）" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="デフォルト 15" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                     </StackPanel>
                                     <NumberBox x:Name="CompletionRangePixels" Grid.Column="1" Minimum="5" Maximum="120" SmallChange="5" SpinButtonPlacementMode="Compact" VerticalAlignment="Center" ValueChanged="CompletionRange_ValueChanged" />
                                 </Grid>
@@ -601,8 +601,8 @@
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="1" VerticalAlignment="Center">
-                                        <TextBlock Text="查看攻略触发范围（像素）" FontSize="13.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="默认 15" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                        <TextBlock Text="攻略表示のトリガー範囲（ピクセル）" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="デフォルト 15" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                     </StackPanel>
                                     <NumberBox x:Name="GuideRangePixels" Grid.Column="1" Minimum="5" Maximum="120" SmallChange="5" SpinButtonPlacementMode="Compact" VerticalAlignment="Center" ValueChanged="GuideRange_ValueChanged" />
                                 </Grid>
@@ -612,8 +612,8 @@
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="1" VerticalAlignment="Center">
-                                        <TextBlock Text="刷怪采集自动标记范围（像素）" FontSize="13.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="默认 30" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                        <TextBlock Text="敵周回・採取の自動マーク範囲（ピクセル）" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="デフォルト 30" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                     </StackPanel>
                                     <NumberBox x:Name="FarmRangePixels" Grid.Column="1" Minimum="5" Maximum="120" SmallChange="5" SpinButtonPlacementMode="Compact" VerticalAlignment="Center" ValueChanged="FarmRange_ValueChanged" />
                                 </Grid>
@@ -623,8 +623,8 @@
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="1" VerticalAlignment="Center">
-                                        <TextBlock Text="图标合并重叠阈值（%）" FontSize="13.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="1 接触即合并 · 50 半重叠 · 100 完全重叠" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                        <TextBlock Text="アイコン統合の重なりしきい値（%）" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="1 接触で統合 · 50 半分重なり · 100 完全に重なり" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                     </StackPanel>
                                     <NumberBox x:Name="MarkerMergeOverlapPercent" Grid.Column="1" Minimum="1" Maximum="100" SmallChange="1" LargeChange="10" SpinButtonPlacementMode="Compact" VerticalAlignment="Center" ValueChanged="MarkerMergeOverlap_ValueChanged" />
                                 </Grid>
@@ -638,14 +638,14 @@
                         <StackPanel Spacing="10">
                             <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="手柄设置" Style="{StaticResource IMaoSectionTitleStyle}" VerticalAlignment="Center" />
-                                <Button Grid.Column="1" Content="刷新设备" Click="RefreshGamepads_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" VerticalAlignment="Center" />
+                                <TextBlock Text="コントローラー設定" Style="{StaticResource IMaoSectionTitleStyle}" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="デバイスを更新" Click="RefreshGamepads_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" VerticalAlignment="Center" />
                             </Grid>
 
                             <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="启用手柄操作" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="コントローラー操作を有効化" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ToggleSwitch x:Name="GamepadEnabled" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="GamepadEnabled_Toggled" />
                                 </Grid>
                             </Border>
@@ -653,9 +653,9 @@
                             <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="190" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="使用的手柄设备" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="使用するコントローラーデバイス" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ComboBox x:Name="GamepadDevice" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="GamepadDevice_SelectionChanged">
-                                        <x:String>自动选择首个连接的手柄</x:String><x:String>手柄 1</x:String><x:String>手柄 2</x:String><x:String>手柄 3</x:String><x:String>手柄 4</x:String>
+                                        <x:String>最初に接続されたコントローラーを自動選択</x:String><x:String>コントローラー 1</x:String><x:String>コントローラー 2</x:String><x:String>コントローラー 3</x:String><x:String>コントローラー 4</x:String>
                                     </ComboBox>
                                 </Grid>
                             </Border>
@@ -663,7 +663,7 @@
                             <Border Style="{StaticResource IMaoSettingRowStyle}" Padding="12,8">
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="190" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="按键提示布局" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="ボタン表示レイアウト" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <ComboBox x:Name="GamepadLayout" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="GamepadLayout_SelectionChanged">
                                         <x:String>自动识别</x:String><x:String>Xbox</x:String><x:String>PlayStation</x:String>
                                     </ComboBox>
@@ -695,7 +695,7 @@
                 <!-- 左上卡：版本与地图资源更新 -->
                 <Border Grid.Column="0" Style="{StaticResource IMaoCardStyle}">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="版本与地图资源" Style="{StaticResource IMaoSectionTitleStyle}" />
+                        <TextBlock Text="バージョンとマップリソース" Style="{StaticResource IMaoSectionTitleStyle}" />
 
                         <Border Style="{StaticResource IMaoSubCardStyle}">
                             <StackPanel Spacing="4">
@@ -708,24 +708,24 @@
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="启动后检查更新" FontSize="13.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="每天最多自动检查一次，由你决定是否安装" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
+                                    <TextBlock Text="起動後に更新を確認" FontSize="13.5" FontWeight="SemiBold" />
+                                    <TextBlock Text="自動確認は1日最大1回。インストールするかはあなたが決められます" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" />
                                 </StackPanel>
                                 <ToggleSwitch x:Name="AutomaticUpdateCheck" Grid.Column="1" Style="{StaticResource IMaoCompactToggleStyle}" Toggled="AutomaticUpdateCheck_Toggled" />
                             </Grid>
                         </Border>
 
                         <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
-                            <Button x:Name="CheckUpdatesButton" Content="检查更新" Click="CheckUpdates_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="InstallResourcesButton" Content="下载并安装地图资源" Click="InstallResources_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
-                            <Button x:Name="DownloadProgramButton" Content="下载新版程序" Click="DownloadProgram_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="RestartProgramButton" Content="退出并更新" Click="RestartProgram_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
-                            <Button x:Name="ImportResourcesButton" Content="导入离线包" Click="ImportResources_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="RollbackResourcesButton" Content="回退上一版" Click="RollbackResources_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="RollbackProgramButton" Content="回退程序版本" Click="RollbackProgram_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="RepairUpdateStateButton" Content="修复更新状态" Click="RepairUpdateState_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Visibility="Collapsed" />
-                            <Button x:Name="SwitchDownloadSourceButton" Content="改用 GitHub 并重新检查" Click="SwitchDownloadSource_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Visibility="Collapsed" />
-                            <Button x:Name="CancelUpdateButton" Content="取消" Click="CancelUpdate_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="CheckUpdatesButton" Content="更新を確認" Click="CheckUpdates_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="InstallResourcesButton" Content="マップリソースをダウンロードしてインストール" Click="InstallResources_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
+                            <Button x:Name="DownloadProgramButton" Content="新しいバージョンのプログラムをダウンロード" Click="DownloadProgram_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="RestartProgramButton" Content="終了して更新" Click="RestartProgram_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
+                            <Button x:Name="ImportResourcesButton" Content="オフラインパックをインポート" Click="ImportResources_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="RollbackResourcesButton" Content="前のバージョンに戻す" Click="RollbackResources_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="RollbackProgramButton" Content="プログラムのバージョンを戻す" Click="RollbackProgram_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="RepairUpdateStateButton" Content="更新状態を修復" Click="RepairUpdateState_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Visibility="Collapsed" />
+                            <Button x:Name="SwitchDownloadSourceButton" Content="GitHubに切り替えて再確認" Click="SwitchDownloadSource_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Visibility="Collapsed" />
+                            <Button x:Name="CancelUpdateButton" Content="キャンセル" Click="CancelUpdate_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                         </controls:WrapPanel>
 
                         <TextBlock x:Name="ResourceUpdateSource" Style="{StaticResource IMaoBodyTextStyle}" Visibility="Collapsed" />
@@ -741,14 +741,14 @@
                     <StackPanel Spacing="12">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock Text="下载源管理" Style="{StaticResource IMaoSectionTitleStyle}" VerticalAlignment="Center" />
+                            <TextBlock Text="ダウンロード元の管理" Style="{StaticResource IMaoSectionTitleStyle}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                 <Border x:Name="GitHubSourceChip" CornerRadius="6" Padding="8,4" Background="{StaticResource IMaoRaisedSurfaceBrush}" BorderThickness="1" BorderBrush="{StaticResource IMaoBorderBrush}">
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <FontIcon FontSize="11" Glyph="&#xE774;" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                         <TextBlock Text="GitHub" FontSize="12" Foreground="{StaticResource IMaoTextBrush}" VerticalAlignment="Center" />
                                         <FontIcon x:Name="GitHubSourceMark" FontSize="10" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="GitHubSourceStatus" Text="未检测" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="GitHubSourceStatus" Text="未検出" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Border>
                                 <Border x:Name="MirrorSourceChip" CornerRadius="6" Padding="8,4" Background="{StaticResource IMaoRaisedSurfaceBrush}" BorderThickness="1" BorderBrush="{StaticResource IMaoBorderBrush}">
@@ -756,10 +756,10 @@
                                         <FontIcon FontSize="11" Glyph="&#xE896;" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                         <TextBlock Text="Mirror酱" FontSize="12" Foreground="{StaticResource IMaoTextBrush}" VerticalAlignment="Center" />
                                         <FontIcon x:Name="MirrorSourceMark" FontSize="10" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="MirrorSourceStatus" Text="未填 CDK" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="MirrorSourceStatus" Text="CDK未入力" FontSize="12" Foreground="{StaticResource IMaoSecondaryTextBrush}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Border>
-                                <Button x:Name="RefreshConnectivityButton" Click="RefreshConnectivity_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="8,5" ToolTipService.ToolTip="重新检测各下载源的连通性">
+                                <Button x:Name="RefreshConnectivityButton" Click="RefreshConnectivity_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" Padding="8,5" ToolTipService.ToolTip="各ダウンロード元の接続性を再検出">
                                     <FontIcon FontSize="12" Glyph="&#xE72C;" />
                                 </Button>
                             </StackPanel>
@@ -770,26 +770,26 @@
                             <Border Grid.Column="0" Style="{StaticResource IMaoSubCardStyle}">
                                 <RadioButton x:Name="SourceGitHubOption" GroupName="DownloadSourceOption" MinWidth="0" Margin="0" VerticalAlignment="Top" Checked="DownloadSourceOption_Checked">
                                     <StackPanel Spacing="2">
-                                        <TextBlock Text="GitHub 官方源" FontWeight="SemiBold" />
-                                        <TextBlock Text="免费直连" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                                        <TextBlock Text="GitHub公式ソース" FontWeight="SemiBold" />
+                                        <TextBlock Text="無料で直接接続" Style="{StaticResource IMaoSecondaryTextStyle}" />
                                     </StackPanel>
                                 </RadioButton>
                             </Border>
                             <Border Grid.Column="1" Style="{StaticResource IMaoSubCardStyle}">
                                 <RadioButton x:Name="SourceMirrorOption" GroupName="DownloadSourceOption" MinWidth="0" Margin="0" VerticalAlignment="Top" Checked="DownloadSourceOption_Checked">
                                     <StackPanel Spacing="2">
-                                        <TextBlock Text="Mirror酱 高速源" FontWeight="SemiBold" />
-                                        <TextBlock Text="国内高速节点，需配置 CDK" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                                        <TextBlock Text="Mirror酱 高速ソース" FontWeight="SemiBold" />
+                                        <TextBlock Text="国内高速ノード、CDKの設定が必要です" Style="{StaticResource IMaoSecondaryTextStyle}" />
                                     </StackPanel>
                                 </RadioButton>
                             </Border>
                         </Grid>
 
                         <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
-                            <PasswordBox x:Name="MirrorChyanCdkBox" Width="220" PlaceholderText="粘贴 Mirror酱 CDK" PasswordRevealMode="Peek" />
-                            <Button x:Name="SaveCdkButton" Content="保存 CDK" Click="SaveCdk_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="ClearCdkButton" Content="清除 CDK" Click="ClearCdk_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button x:Name="OpenMirrorChyanButton" Content="前往 Mirror酱" Click="OpenMirrorChyan_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <PasswordBox x:Name="MirrorChyanCdkBox" Width="220" PlaceholderText="Mirror酱 CDKを貼り付け" PasswordRevealMode="Peek" />
+                            <Button x:Name="SaveCdkButton" Content="CDKを保存" Click="SaveCdk_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="ClearCdkButton" Content="CDKをクリア" Click="ClearCdk_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button x:Name="OpenMirrorChyanButton" Content="Mirror酱へ移動" Click="OpenMirrorChyan_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                         </controls:WrapPanel>
                         <TextBlock x:Name="MirrorChyanCdkState" Style="{StaticResource IMaoSecondaryTextStyle}" />
                         <TextBlock x:Name="ConnectivitySummary" Style="{StaticResource IMaoSecondaryTextStyle}" />
@@ -803,8 +803,8 @@
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel Spacing="2">
-                            <TextBlock Text="地图区域管理" Style="{StaticResource IMaoSectionTitleStyle}" />
-                            <TextBlock Text="按国家分组管理区域定位包；关闭不需要的区域可减少内存占用。" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                            <TextBlock Text="マップエリア管理" Style="{StaticResource IMaoSectionTitleStyle}" />
+                            <TextBlock Text="国ごとにエリア位置特定パックを管理します。不要なエリアをオフにするとメモリ使用量を減らせます。" Style="{StaticResource IMaoSecondaryTextStyle}" />
                         </StackPanel>
                         <Border Grid.Column="1" Style="{StaticResource IMaoSubCardStyle}" VerticalAlignment="Top" Padding="12,8">
                             <StackPanel Spacing="2">
@@ -833,12 +833,12 @@
                 <Border Grid.Column="0" Style="{StaticResource IMaoCardStyle}">
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="本地进度与路线目录" Style="{StaticResource IMaoSectionTitleStyle}" />
-                            <TextBlock Text="点位完成记录与路线合集均保存在本机目录，可随时备份或查阅。" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                            <TextBlock Text="ローカル進捗とルートフォルダー" Style="{StaticResource IMaoSectionTitleStyle}" />
+                            <TextBlock Text="地点の完了記録とルートコレクションはどちらもこのPCのフォルダーに保存され、いつでもバックアップや確認ができます。" Style="{StaticResource IMaoSecondaryTextStyle}" />
                         </StackPanel>
                         <controls:WrapPanel HorizontalSpacing="10" VerticalSpacing="10">
-                            <Button Content="点位进度目录" Click="OpenPoints_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
-                            <Button Content="路线文件目录" Click="OpenRoutes_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="地点進捗フォルダー" Click="OpenPoints_Click" Style="{StaticResource IMaoPrimaryButtonStyle}" />
+                            <Button Content="ルートファイルフォルダー" Click="OpenRoutes_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                         </controls:WrapPanel>
                     </StackPanel>
                 </Border>
@@ -846,12 +846,12 @@
                 <Border Grid.Column="1" Style="{StaticResource IMaoCardStyle}">
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="Windows 窗口兼容设置" Style="{StaticResource IMaoSectionTitleStyle}" />
-                            <TextBlock Text="使用 BitBlt 捕获出现黑屏或画面静止时，可应用窗口兼容设置。" Style="{StaticResource IMaoSecondaryTextStyle}" />
+                            <TextBlock Text="Windowsウィンドウ互換設定" Style="{StaticResource IMaoSectionTitleStyle}" />
+                            <TextBlock Text="BitBltキャプチャで黒画面や画面の静止が起きる場合は、ウィンドウ互換設定を適用できます。" Style="{StaticResource IMaoSecondaryTextStyle}" />
                         </StackPanel>
                         <controls:WrapPanel HorizontalSpacing="10" VerticalSpacing="10">
-                            <Button Content="应用窗口兼容设置" Click="ApplyWindowCompatibility_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
-                            <Button Content="恢复图形默认设置" Click="RestoreWindowCompatibility_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="ウィンドウ互換設定を適用" Click="ApplyWindowCompatibility_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
+                            <Button Content="グラフィックスのデフォルト設定に戻す" Click="RestoreWindowCompatibility_Click" Style="{StaticResource IMaoSecondaryButtonStyle}" />
                         </controls:WrapPanel>
                     </StackPanel>
                 </Border>
@@ -860,12 +860,12 @@
         <Border x:Name="SettingsGroup_Other" Visibility="Collapsed" Style="{StaticResource IMaoCardStyle}">
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <TextBlock Text="关闭窗口时" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="ウィンドウを閉じるとき" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <ComboBox x:Name="CloseWindowActionBox" Grid.Column="1" MinWidth="160" IsEnabled="False"
-                          AutomationProperties.Name="关闭窗口时" SelectionChanged="CloseWindowAction_Changed">
-                    <ComboBoxItem Content="询问" />
-                    <ComboBoxItem Content="退出" />
-                    <ComboBoxItem Content="缩小到托盘" />
+                          AutomationProperties.Name="ウィンドウを閉じるとき" SelectionChanged="CloseWindowAction_Changed">
+                    <ComboBoxItem Content="確認する" />
+                    <ComboBoxItem Content="終了" />
+                    <ComboBoxItem Content="トレイに最小化" />
                 </ComboBox>
             </Grid>
         </Border>

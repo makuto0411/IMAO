@@ -68,11 +68,11 @@ public sealed class MarkerDetailService : IDisposable
     public async Task<MarkerDetailResult> GetOnlineAsync(MarkerSelection selection, MarkerDetail local,
         CancellationToken cancellationToken = default, bool refresh = false)
     {
-        if(selection.IsFree) return new(LocalFreeDetail(selection), "本地自由点", false);
+        if(selection.IsFree) return new(LocalFreeDetail(selection), "ローカルのフリーポイント", false);
         ValidateSelection(selection);
         var cached = await ReadCacheAsync(selection, local, cancellationToken).ConfigureAwait(false);
         if (!refresh && cached is not null && DateTimeOffset.UtcNow - cached.Value.SavedAt < CacheAge)
-            return new(cached.Value.Detail, "已加载缓存攻略", true);
+            return new(cached.Value.Detail, "キャッシュ済みガイドを読み込みました", true);
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.kurobbs.com/map/core/position/getDetailOnline");
@@ -85,27 +85,27 @@ public sealed class MarkerDetailService : IDisposable
             var bytes = await ReadBoundedAsync(response.Content, MaxDetailBytes, cancellationToken).ConfigureAwait(false);
             using var document = JsonDocument.Parse(bytes);
             var detail = ParseOnline(document.RootElement, selection, local);
-            string status = "攻略来源：库街区";
+            string status = "攻略の出典：KuroBBS";
             try
             {
                 await WriteCacheAsync(CachePath(selection), JsonSerializer.SerializeToUtf8Bytes(new
                 { savedAt = DateTimeOffset.UtcNow, response = document.RootElement }), cancellationToken).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { status = "攻略已加载，缓存暂不可写"; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { status = "攻略を読み込みました。キャッシュは現在書き込めません"; }
             return new(detail, status);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or InvalidDataException or InvalidOperationException or OperationCanceledException)
         {
             return cached is not null
-                ? new(cached.Value.Detail, "暂时无法更新，正在显示缓存攻略", true)
-                : new(local, "暂时无法加载在线攻略，正在显示本地说明");
+                ? new(cached.Value.Detail, "現在更新できないため、キャッシュしたガイドを表示しています", true)
+                : new(local, "現在オンラインガイドを読み込めないため、ローカルの説明を表示しています");
         }
     }
 
     public async Task<string> GetPicturePathAsync(string url, CancellationToken cancellationToken = default)
     {
-        if (!TryGetPictureUri(url, out var uri)) throw new InvalidDataException("攻略图片地址无效");
+        if (!TryGetPictureUri(url, out var uri)) throw new InvalidDataException("ガイド画像のアドレスが無効です");
         string path = Path.Combine(cacheDirectory, "images", Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uri.AbsoluteUri))) + ".image");
         var info = new FileInfo(path);
         if (info.Exists && info.Length > 0 && info.Length <= MaxImageBytes && DateTime.UtcNow - info.LastWriteTimeUtc < TimeSpan.FromDays(30))
@@ -114,12 +114,12 @@ public sealed class MarkerDetailService : IDisposable
         response.EnsureSuccessStatusCode();
         // Production clients disable redirects; injected handlers are still checked before their response is used.
         if (response.RequestMessage?.RequestUri is Uri finalUri && !TryGetPictureUri(finalUri.AbsoluteUri, out _))
-            throw new InvalidDataException("攻略图片重定向地址无效");
+            throw new InvalidDataException("ガイド画像のリダイレクトアドレスが無効です");
         string? contentType = response.Content.Headers.ContentType?.MediaType;
         if (contentType is not ("image/png" or "image/jpeg" or "image/webp" or "image/gif"))
-            throw new InvalidDataException("攻略图片格式不支持");
+            throw new InvalidDataException("攻略画像の形式に対応していません");
         byte[] bytes = await ReadBoundedAsync(response.Content, MaxImageBytes, cancellationToken).ConfigureAwait(false);
-        if (!HasImageSignature(bytes)) throw new InvalidDataException("攻略图片内容无效");
+        if (!HasImageSignature(bytes)) throw new InvalidDataException("ガイド画像の内容が無効です");
         await WriteCacheAsync(path, bytes, cancellationToken).ConfigureAwait(false);
         await TrimImageCacheAsync(cancellationToken).ConfigureAwait(false);
         return path;
@@ -150,7 +150,7 @@ public sealed class MarkerDetailService : IDisposable
     {
         PointId=selection.PointId, StateId=selection.StateId, Name=selection.LocalName,
         FloorId=selection.FloorId, Level=selection.Level,
-        Description=selection.FreeCategory=="collectible" ? "本地收集物自由点：完成后长期保留，可取消完成。" : "本地非收集物自由点：完成记录每日凌晨 04:00 刷新。"
+        Description=selection.FreeCategory=="collectible" ? "ローカル収集物の自由地点：完了後も長期保持され、完了を取り消せます。" : "ローカルの収集物以外の自由地点：完了記録は毎日午前04:00に更新されます。"
     };
     public static string BuildSourceUrl(MarkerSelection selection) =>
         selection.IsFree ? "" : $"https://www.kurobbs.com/mc/map/?state={selection.StateId}&country={selection.CountryId}&typeId={Uri.EscapeDataString(OfficialTypeId(selection.NameId))}&pointId={Uri.EscapeDataString(selection.PointId)}";
@@ -192,7 +192,7 @@ public sealed class MarkerDetailService : IDisposable
     {
         if (!root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object ||
             Text(data, "id") != selection.PointId || Integer(data, "stateId") != selection.StateId)
-            throw new InvalidDataException("攻略点位与选择不一致");
+            throw new InvalidDataException("ガイド地点と選択が一致しません");
         if (!data.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.Object)
             return local;
         var pictures = new List<string>();
@@ -269,14 +269,14 @@ public sealed class MarkerDetailService : IDisposable
 
     private static async Task<byte[]> ReadBoundedAsync(HttpContent content, int maximum, CancellationToken token)
     {
-        if (content.Headers.ContentLength > maximum) throw new InvalidDataException("攻略内容过大");
+        if (content.Headers.ContentLength > maximum) throw new InvalidDataException("ガイド内容が大きすぎます");
         await using var input = await content.ReadAsStreamAsync(token).ConfigureAwait(false);
         using var output = new MemoryStream();
         byte[] buffer = new byte[32 * 1024];
         int count;
         while ((count = await input.ReadAsync(buffer, token).ConfigureAwait(false)) > 0)
         {
-            if (output.Length + count > maximum) throw new InvalidDataException("攻略内容过大");
+            if (output.Length + count > maximum) throw new InvalidDataException("ガイド内容が大きすぎます");
             await output.WriteAsync(buffer.AsMemory(0, count), token).ConfigureAwait(false);
         }
         return output.ToArray();
@@ -295,7 +295,7 @@ public sealed class MarkerDetailService : IDisposable
     private static void ValidateSelection(MarkerSelection selection)
     {
         if (selection.StateId <= 0 || selection.PointId.Length is < 1 or > 32 || selection.PointId.Any(c => c is < '0' or > '9'))
-            throw new ArgumentException("点位编号无效", nameof(selection));
+            throw new ArgumentException("地点番号が無効です", nameof(selection));
     }
 
     public void Dispose() { if (ownsClient) http.Dispose(); }

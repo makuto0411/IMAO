@@ -1,4 +1,4 @@
-﻿#include "FeatureMatch.h"
+#include "FeatureMatch.h"
 #include "../Processing/FeatureProcessing.h"
 using namespace std;
 using namespace cv;
@@ -37,7 +37,7 @@ vector<DMatch> FeatureMatch::FindGoodMatches(const ImageFeatureData& originalFea
         matcher->knnMatch(originalFeatureData.imgDescriptors, testFeatureData.imgDescriptors, knnMatches, 2);
     }
     catch (const cv::Exception& e) {
-        std::cerr << "knnMatch 函数抛出异常: " << e.what() << std::endl;
+        std::cerr << "knnMatch 関数が例外をスローしました: " << e.what() << std::endl;
         vector<DMatch> err;
         return err;
     }
@@ -56,7 +56,7 @@ vector<DMatch> FeatureMatch::FindGoodMatchesFLANN(const ImageFeatureData& origin
         matcher.knnMatch(originalFeatureData.imgDescriptors, testFeatureData.imgDescriptors, knnMatches, 2);
     }
     catch (const cv::Exception& e) {
-        std::cerr << "knnMatch 函数抛出异常: " << e.what() << std::endl;
+        std::cerr << "knnMatch 関数が例外をスローしました: " << e.what() << std::endl;
         vector<DMatch> err;
         return err;
     }
@@ -84,7 +84,7 @@ vector<Point2f> FeatureMatch::GetTestImageCornersInOriginal(const ImageFeatureDa
     Mat H = findHomography(obj, scene, RANSAC);
 
     if (H.empty()) {
-        cout << "警告: 无法计算有效的单应性矩阵!" << endl;
+        cout << "警告: 有効なホモグラフィ行列を計算できません!" << endl;
         return vector<Point2f>(); 
     }
 

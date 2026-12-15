@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="IMao_WinUI.Views.SuggestionDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -8,8 +8,8 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
     <RichTextBlock>
-        <Paragraph>IMao无法替代官方地图工具。该工具目前仅支持70%的地图区域，且没有图片/文字引导，极端情况下识别准确率低。建议与官方工具
-            <Hyperlink NavigateUri="https://www.kurobbs.com/mc/map/">库街区</Hyperlink> 一起搭配使用。
+        <Paragraph>IMaoは公式マップツールの代わりにはなりません。現在対応しているのはマップエリアの約70%で、画像・文字による案内はなく、極端な状況では認識精度が下がります。公式ツールの
+            <Hyperlink NavigateUri="https://www.kurobbs.com/mc/map/">KuroBBS</Hyperlink> と併せて使うことをおすすめします。
         </Paragraph>
     </RichTextBlock>
 </Page>

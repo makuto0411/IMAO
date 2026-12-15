@@ -20,7 +20,7 @@ namespace IMao_WinUI.Views;
 internal sealed class MapToolsWindow : Window
 {
     private readonly Grid root = new() { Padding = new Thickness(18), RowSpacing = 10 };
-    private const string GapFillDescription = "仅显示当前筛选中已确认无法被探测仪发现的点位。查漏补缺点位取自B站up主：又肝又氪ya，欢迎大家关注催更。";
+    private const string GapFillDescription = "現在のフィルターのうち、探知機で発見できないことが確認済みの地点のみを表示します。取りこぼしチェックの地点はBilibiliの投稿者「又肝又氪ya」によるものです。ぜひフォローして更新を催促してください。";
     private readonly Button gapFillButton;
     private readonly Grid body = new();
     private readonly ContentControl bodyHost = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
@@ -36,11 +36,11 @@ internal sealed class MapToolsWindow : Window
     private readonly TextBlock routesCurrentKinds = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel routesCurrentKindsIcons = new() { Orientation = Orientation.Horizontal, Spacing = 10 };
     private readonly WrapPanel routesHeader = new() { HorizontalSpacing = 8, VerticalSpacing = 8 };
-    private readonly CheckBox routesAutoRotate = new() { Content="自动轮换（完成后导航下一条路线）", Tag="autoRotate" };
+    private readonly CheckBox routesAutoRotate = new() { Content="自動ローテーション（完了後に次のルートをナビゲート）", Tag="autoRotate" };
     private readonly WrapPanel routesCollections = new() { HorizontalSpacing = 8, VerticalSpacing = 8 };
     private readonly TextBlock routesEmpty = new() { FontSize = 15, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock routesFilter = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap };
-    private readonly TextBox routesName = new() { PlaceholderText = "手绘路线名称", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly TextBox routesName = new() { PlaceholderText = "手描きルート名", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock routesHand = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap };
     private readonly WrapPanel routesHandButtons = new() { HorizontalSpacing = 8, VerticalSpacing = 8 };
     private readonly List<(Button Row, SavedAutomaticRoute Route)> savedRows = [];
@@ -82,7 +82,7 @@ internal sealed class MapToolsWindow : Window
         this.command = command;
         this.formatButtons = formatButtons ?? (text => text);
         routesAutoRotate.Click += async (_,_)=>await command("autoRotate");
-        Title = "地图工具 · IMao";
+        Title = "マップツール · IMao";
         Handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         chrome = new GamepadWindowChrome(this);
         // This utility is not a taskbar/main-window entry and has no main-window owner.
@@ -96,9 +96,9 @@ internal sealed class MapToolsWindow : Window
         header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         header.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-        back = MakeButton("‹", "back", "返回上一级");
+        back = MakeButton("‹", "back", "前の階層に戻る");
         back.Width = 42;
-        close = MakeButton("×", "close", "收起并返回游戏");
+        close = MakeButton("×", "close", "閉じてゲームに戻る");
         close.Width = 42;
         Grid.SetColumn(title, 1); Grid.SetColumn(close, 2);
         title.VerticalAlignment = VerticalAlignment.Center;
@@ -109,14 +109,14 @@ internal sealed class MapToolsWindow : Window
         Grid.SetRow(notice, 2); root.Children.Add(notice);
         notice.Foreground = GamepadWindowChrome.Brush("IMaoMutedBrush", 0xA4B8C8);
         filter = new FilterControl(filters) { CompactMode = true, FormatGamepadButtons = this.formatButtons };
-        gapFillButton = MakeButton("查漏补缺：关", "gapFill");
+        gapFillButton = MakeButton("取りこぼしチェック：オフ", "gapFill");
         gapFillButton.MinHeight = 32; gapFillButton.FontSize = 14; gapFillButton.Padding = new Thickness(10, 4, 10, 4);
         filter.AdditionalFilterButton = gapFillButton;
         filter.InvokeAdditionalFilterButton = async () => { if (CanInteract) await command("gapFill"); };
         route.Children.Add(summary); route.Children.Add(routeStatus); route.Children.Add(routeButtons);
         homeScroll.Content = home; routeScroll.Content = route; routesScroll.Content = routes;
-        var routeCard = MakeButton("路径自动规划", "page:route");
-        var filterCard = MakeButton("点位筛选", "page:filter");
+        var routeCard = MakeButton("パス自動計画", "page:route");
+        var filterCard = MakeButton("地点フィルター", "page:filter");
         foreach (var card in new[] { routeCard, filterCard })
         {
             card.Width = 254; card.Height = 82; card.FontSize = 21;
@@ -151,10 +151,10 @@ internal sealed class MapToolsWindow : Window
 
     internal async Task<ContentDialogResult> ShowResetDailyDialogAsync(AutomaticRoute current)
     {
-        var dialog=new ContentDialog { XamlRoot=root.XamlRoot,Title="重置点位完成状态？",
-            Content=new TextBlock { Text=$"是否重置路线「{current.Name}」中以下点位的完成状态？\n\n范围包含当前路线中的：{string.Join("、", current.ResetGroups.Select(group => $"{group.Count} 个{group.Name}"))}。",
+        var dialog=new ContentDialog { XamlRoot=root.XamlRoot,Title="地点の完了状態をリセットしますか？",
+            Content=new TextBlock { Text=$"ルート「{current.Name}」の以下の地点の完了状態をリセットしますか？\n\n範囲には現在のルート内の次のものが含まれます：{string.Join("、", current.ResetGroups.Select(group => $"{group.Count} 个{group.Name}"))}。",
                 FontSize=14,TextWrapping=TextWrapping.Wrap,MaxWidth=440 },
-            PrimaryButtonText="重置",CloseButtonText="取消",DefaultButton=ContentDialogButton.Close };
+            PrimaryButtonText="リセット",CloseButtonText="キャンセル",DefaultButton=ContentDialogButton.Close };
         handFarmDialog=dialog;handFarmChoice=1;
         Grid.SetRowSpan(dialog, 3); root.Children.Add(dialog);
         try{return await dialog.ShowAsync(ContentDialogPlacement.InPlace);}
@@ -164,14 +164,14 @@ internal sealed class MapToolsWindow : Window
     internal ContentDialog CreateHandFarmDialog() => new()
     {
         XamlRoot = root.XamlRoot,
-        Title = "为此路线开启刷怪采集模式？",
+        Title = "このルートでモンスター周回収集モードを有効にしますか？",
         Content = new TextBlock
         {
-            Text = "导航时，接近当前目标并停留片刻会自动标记完成，然后指引下一个目标；无需逐个手动标记。此模式不会代替游戏内的战斗或拾取操作。",
+            Text = "ナビ中は、現在の目標に近づいて少し留まると自動で完了になり、次の目標を案内します。手動で1つずつマークする必要はありません。このモードがゲーム内の戦闘や拾得操作を代行することはありません。",
             FontSize = 14, TextWrapping = TextWrapping.Wrap, MaxWidth = 420
         },
-        PrimaryButtonText = "开启并绘制", SecondaryButtonText = "不开启并绘制",
-        CloseButtonText = "取消", DefaultButton = ContentDialogButton.Primary
+        PrimaryButtonText = "オンにして描画", SecondaryButtonText = "有効化せずに描く",
+        CloseButtonText = "キャンセル", DefaultButton = ContentDialogButton.Primary
     };
 
     private ContentDialog? handFarmDialog;
@@ -228,12 +228,12 @@ internal sealed class MapToolsWindow : Window
         Page = page is "route" or "filter" or "routes" ? page : "home";
         CanvasTool = "pan"; buttonSignature = ""; navigation.Reset();
         body.Children.Clear();
-        title.Text = Page switch { "route" => "路径自动规划", "filter" => "点位筛选", "routes" => "路线列表", _ => "地图工具" };
+        title.Text = Page switch { "route" => "パス自動計画", "filter" => "地点フィルター", "routes" => "ルートリスト", _ => "マップツール" };
         notice.Text = Page switch
         {
-            "filter" => "勾选后即时保存 · 左摇杆选择 · A 确认 · B 返回",
-            "routes" => "选择一条路线应用 · A 确认 · B 返回",
-            _ => "选择一个工具 · 左摇杆选择 · A 确认 · B 返回游戏"
+            "filter" => "チェックすると即時保存 · 左スティックで選択 · A 決定 · B 戻る",
+            "routes" => "ルートを1つ選択して適用 · A 確認 · B 戻る",
+            _ => "ツールを選択 · 左スティックで選択 · A 決定 · B ゲームに戻る"
         };
         notice.Text = formatButtons(notice.Text);
         if (Page == "filter") body.Children.Add(filter);
@@ -249,10 +249,10 @@ internal sealed class MapToolsWindow : Window
         CanvasTool = tool;
         routeButtons.Visibility = tool == "pan" ? Visibility.Visible : Visibility.Collapsed;
         summary.Text = tool == "pan" ? summary.Text : tool switch
-        { "point" => "单点选择", "box" => "矩形框选", "lasso" => "自由套索", _ => "指定起点" };
+        { "point" => "単一地点選択", "box" => "矩形選択", "lasso" => "自由なげなわ", _ => "開始地点を指定" };
         routeStatus.Text = tool == "pan" ? routeStatus.Text : tool == "point"
-            ? "左摇杆移动光标 · A 切换点位 · B 返回路线工具栏"
-            : "左摇杆移动光标 · 按住 A 绘制，松开提交\n也可直接用鼠标拖动地图选区 · B 取消";
+            ? "左スティックでカーソル移動 · A 地点切替 · B ルートツールバーに戻る"
+            : "左スティックでカーソル移動 · Aを長押しして描画、離すと確定\nマウスでマップ範囲を直接ドラッグすることもできます · B キャンセル";
         if (tool == "pan") RenderRoute(state);
         routeStatus.Text = formatButtons(routeStatus.Text);
         LayoutForGame();
@@ -271,7 +271,7 @@ internal sealed class MapToolsWindow : Window
         failedReturn = true; busy = false;
         bodyHost.IsEnabled = false; notice.Text = message;
         back.Content = "↩";
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(back, "重试返回游戏");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(back, "ゲームに戻るのを再試行");
         back.Focus(FocusState.Programmatic);
     }
 
@@ -279,50 +279,50 @@ internal sealed class MapToolsWindow : Window
     {
         state = next;
         filter.Attribution = next.GapFillModeEnabled
-            ? "查漏补缺点位取自B站up主：又肝又氪ya，欢迎大家关注催更。" : "";
-        gapFillButton.Content = next.GapFillModeEnabled ? "查漏补缺：开" : "查漏补缺：关";
+            ? "取りこぼし補完の地点は Bilibili の投稿者「又肝又氪ya」から取得しています。フォローと更新の応援を歓迎します。" : "";
+        gapFillButton.Content = next.GapFillModeEnabled ? "漏れ補完：オン" : "取りこぼしチェック：オフ";
         gapFillButton.Background = GamepadWindowChrome.Brush(next.GapFillModeEnabled ? "IMaoAccentBrush" : "IMaoSurfaceBrush", next.GapFillModeEnabled ? 0x63D8E8u : 0x19222Eu);
         gapFillButton.Foreground = GamepadWindowChrome.Brush(next.GapFillModeEnabled ? "IMaoCanvasBrush" : "IMaoTextBrush", next.GapFillModeEnabled ? 0x10151Du : 0xE7F0F7u);
         ToolTipService.SetToolTip(gapFillButton, GapFillDescription);
         filter.AdditionalStatus = !next.GapFillModeEnabled ? "" : !next.GapFillCatalogAvailable
-            ? "查漏补缺名录不可用，已隐藏普通点位；可关闭此模式恢复显示。"
-            : next.GapFillVisibleCount == 0 ? "当前筛选下没有已收录的查漏补缺点位" : "";
-        if (Page != "route" || CanvasTool != "pan") return;        summary.Text = next.Enabled ? $"已选 {next.SelectedCount} 个点 · 视野外 {next.HiddenCount} 个" :
-            next.Active is { } active ? $"{active.Name} · {next.NavigationLabel}" : "选择点位，规划你的探索路线";
+            ? "取りこぼしチェックのリストを利用できないため、通常の地点を非表示にしました。このモードをオフにすると表示が戻ります。"
+            : next.GapFillVisibleCount == 0 ? "現在のフィルターでは、収録済みの取りこぼし補完地点がありません" : "";
+        if (Page != "route" || CanvasTool != "pan") return;        summary.Text = next.Enabled ? $"選択済み {next.SelectedCount} 地点 · 視野外 {next.HiddenCount} 地点" :
+            next.Active is { } active ? $"{active.Name} · {next.NavigationLabel}" : "地点を選んで、探索ルートを計画しましょう";
         routeStatus.Text = next.Enabled
-            ? next.Start.Valid ? "起点已确认 · 可框选或套索追加点位" : "起点尚未确认，请指定起点或返回游戏定位"
-            : next.CurrentTarget is { } target ? $"当前目标：{target.DisplayName} · {next.AutoReplanLabel}" : "已有导航与新路线预览会分别保留";
+            ? next.Start.Valid ? "開始地点を確認しました · 範囲選択または投げ縄選択で地点を追加できます" : "起点がまだ確定していません。起点を指定するか、ゲームに戻って位置を特定してください"
+            : next.CurrentTarget is { } target ? $"現在の目標：{target.DisplayName} · {next.AutoReplanLabel}" : "既存のナビと新しいルートのプレビューはそれぞれ保持されます";
         var entries = new List<(string Key, string Label, bool Enabled, bool Primary)>();
         void Add(string key, string label, bool enabled = true, bool primary = false) => entries.Add((key, label, enabled, primary));
         if (next.Enabled)
         {
-            Add("tool:pan", "移动地图"); Add("tool:point", "单点选择"); Add("tool:box", "矩形框选"); Add("tool:lasso", "自由套索"); Add("tool:start", "指定起点");
-            Add("addVisible", "加入当前视野"); Add("undo", "撤销"); Add("clear", "清空", next.SelectedCount > 0);
-            Add("generate", "生成预览", !next.Computing && next.Start.Valid && next.SelectedCount > 0, true);
-            Add("activate", "开始指引", !next.Computing && next.Preview is not null, true); Add("end", "退出选点");
+            Add("tool:pan", "マップを移動"); Add("tool:point", "単一地点選択"); Add("tool:box", "矩形選択"); Add("tool:lasso", "自由なげなわ"); Add("tool:start", "開始地点を指定");
+            Add("addVisible", "現在の表示範囲に追加"); Add("undo", "元に戻す"); Add("clear", "クリア", next.SelectedCount > 0);
+            Add("generate", "プレビューを生成", !next.Computing && next.Start.Valid && next.SelectedCount > 0, true);
+            Add("activate", "ガイド開始", !next.Computing && next.Preview is not null, true); Add("end", "地点選択を終了");
         }
         else
         {
-            Add(next.SelectedCount > 0 ? "tool:edit" : "new", next.SelectedCount > 0 ? "继续选点" : "开始选点", true, next.Active is null);
-            if (next.SelectedCount > 0 || next.Active is not null) Add("new", "新建路线");
+            Add(next.SelectedCount > 0 ? "tool:edit" : "new", next.SelectedCount > 0 ? "地点選択を続ける" : "地点選択を開始", true, next.Active is null);
+            if (next.SelectedCount > 0 || next.Active is not null) Add("new", "ルートを新規作成");
         }
         if (next.Active is not null)
         {
             Add(next.NavigationStatus is "navigating" or "waitingForLocation" ? "pause" : "resume",
-                next.NavigationStatus is "navigating" or "waitingForLocation" ? "暂停导航" : "继续指引", next.CurrentTarget is not null);
+                next.NavigationStatus is "navigating" or "waitingForLocation" ? "ナビを一時停止" : "案内を続ける", next.CurrentTarget is not null);
             // 「当前目标攻略」的门槛必须与它背后的行为**同源**：打开路线目标的攻略要求路线正在指引
             // （见 MarkerGuideCoordinator 的 RouteIsGuiding）。以前这里只看"有没有当前目标"，于是
             // 路线暂停时按钮是亮的，按下去只换来一句"没有正在导航的路线目标"——按钮亮着却什么都不干。
-            Add("guide", "当前目标攻略", next.Guiding && next.CurrentTarget is not null);
-            Add("skip", "跳过目标", next.CurrentTarget is not null); Add("undoSkip", "撤销跳过", next.Active.Stops.Any(s => s.Skipped));
-            Add("replan", "重新规划", !next.Computing); Add("stop", "退出导航");
+            Add("guide", "現在の目標のガイド", next.Guiding && next.CurrentTarget is not null);
+            Add("skip", "目標をスキップ", next.CurrentTarget is not null); Add("undoSkip", "スキップを取り消す", next.Active.Stops.Any(s => s.Skipped));
+            Add("replan", "再計画", !next.Computing); Add("stop", "ナビゲーションを終了");
         }
         // 刷怪采集 is a property of the route being followed, so it can only be switched while
         // there is one. It stays visible without a route (greyed out) so the player can see the
         // control exists before starting one.
-        Add("farm", next.FarmMode ? "刷怪采集：开" : "刷怪采集：关", next.Active is not null, next.FarmMode);
-        Add("autoReplan", next.AutoReplanEnabled ? "实时规划：开" : "实时规划：关", true, next.AutoReplanEnabled);
-        Add("routes", "路线列表", true, false);
+        Add("farm", next.FarmMode ? "敵周回採取：オン" : "敵周回収集：オフ", next.Active is not null, next.FarmMode);
+        Add("autoReplan", next.AutoReplanEnabled ? "リアルタイム計画：オン" : "リアルタイム計画：オフ", true, next.AutoReplanEnabled);
+        Add("routes", "ルートリスト", true, false);
         string signature = string.Join('|', entries.Select(e => e.Key));
         if (signature != buttonSignature)
         {
@@ -337,8 +337,8 @@ internal sealed class MapToolsWindow : Window
             button.Background = GamepadWindowChrome.Brush(entry.Primary ? "IMaoAccentBrush" : "IMaoSurfaceBrush", entry.Primary ? 0x63D8E8u : 0x19222Eu);
             button.Foreground = GamepadWindowChrome.Brush(entry.Primary ? "IMaoCanvasBrush" : "IMaoTextBrush", entry.Primary ? 0x10151Du : 0xE7F0F7u);
         }
-        if (!failedReturn) notice.Text = next.Computing ? "正在计算路线，请稍候…" :
-            !string.IsNullOrWhiteSpace(next.Message) ? next.Message : "左摇杆选择 · A 确认 · B 返回上一级";
+        if (!failedReturn) notice.Text = next.Computing ? "ルートを計算中です。しばらくお待ちください…" :
+            !string.IsNullOrWhiteSpace(next.Message) ? next.Message : "左スティックで選択 · A 決定 · B 前の階層に戻る";
         RebuildNavigation();
         notice.Text = formatButtons(notice.Text);
     }
@@ -359,9 +359,9 @@ internal sealed class MapToolsWindow : Window
 
         var current = next.CurrentRoute;
         routesCurrent.Text = current is { } route
-            ? $"当前路线：{(string.IsNullOrWhiteSpace(route.Name) ? route.Id : route.Name)}" +
-              (next.CurrentRouteIsPreview ? "（尚未开始的预览）" : "")
-            : "当前路线：还没有路线。可以先生成预览，或在大地图上手绘一条。";
+            ? $"現在のルート：{(string.IsNullOrWhiteSpace(route.Name) ? route.Id : route.Name)}" +
+              (next.CurrentRouteIsPreview ? "（未開始のプレビュー）" : "")
+            : "現在のルート：まだルートがありません。先にプレビューを生成するか、大地図で手描きしてください。";
         if (current is not null)
         {
             // A route that is already saved carries type descriptors resolved by the core, so the
@@ -370,28 +370,28 @@ internal sealed class MapToolsWindow : Window
             // identifiers they hold.
             var kinds = next.SavedRoutes.FirstOrDefault(saved => saved.Id == current.Id)?.Kinds ?? [];
             routesCurrentKinds.Text = current.Stops.Length == 0 ? "" :
-                $"{current.Stops.Length} 个点 · {DescribeKinds(kinds)}";
+                $"{current.Stops.Length} 地点 · {DescribeKinds(kinds)}";
             foreach (var kind in kinds) AddKindBadge(routesCurrentKindsIcons, kind);
-            if (next.CurrentRouteIsPreview) routesHeader.Children.Add(MakeButton("保存这条路线", "saveCurrent"));
-            else routesHeader.Children.Add(MakeButton("删除这条路线", "deleteCurrent"));
+            if (next.CurrentRouteIsPreview) routesHeader.Children.Add(MakeButton("このルートを保存", "saveCurrent"));
+            else routesHeader.Children.Add(MakeButton("このルートを削除", "deleteCurrent"));
         }
-        routesHeader.Children.Add(MakeButton("刷新列表", "list"));
-        routesHeader.Children.Add(MakeButton("返回路线规划", "page:route"));
+        routesHeader.Children.Add(MakeButton("リストを更新", "list"));
+        routesHeader.Children.Add(MakeButton("ルート計画に戻る", "page:route"));
         var editable = !next.CurrentRouteIsPreview && current is not null &&
             next.SavedRoutes.Any(saved => saved.Id == current.Id && saved.HandDrawn && !saved.Corrupt) &&
             !next.HandDrawnActive && !next.HandDrawnPending;
-        routesHeader.Children.Add(MakeButton("修改路线", "edit:" + (current?.Id ?? ""),
-            "修改当前选中的手绘路线", editable));
+        routesHeader.Children.Add(MakeButton("ルートを変更", "edit:" + (current?.Id ?? ""),
+            "現在選択中の手描きルートを変更", editable));
 
-        routesHeader.Children.Add(MakeButton("重置完成状态", "resetDaily", "重置当前路线中指定点位的完成状态",
+        routesHeader.Children.Add(MakeButton("完了状態をリセット", "resetDaily", "現在のルート内の指定地点の完了状態をリセット",
             current is { RefreshableCount: > 0 } && !next.CurrentRouteIsPreview && !next.HandDrawnActive && !next.HandDrawnPending && !next.Computing));
 
         routes.Children.Add(routesCurrent);
         if (routeFilterActive)
         {
-            routesFilter.Text = $"导航中只显示“{(filteredRouteName.Length > 0 ? filteredRouteName : "这条路线")}”用到的 " +
-                $"{filteredKindCount} 种点位；退出导航后会自动恢复到你自己原来的筛选。" +
-                "自由点没有图标，会一直显示成带编号的小圈。";
+            routesFilter.Text = $"ナビ中は「{(filteredRouteName.Length > 0 ? filteredRouteName : "这条路线")}”で使用する " +
+                $"{filteredKindCount} 種類の地点；ナビゲーションを終了すると、元のフィルターに自動で戻ります。" +
+                "フリーポイントにはアイコンがなく、常に番号付きの小さい円で表示されます。";
             routes.Children.Add(routesFilter);
         }
         if (current is not null)
@@ -402,23 +402,23 @@ internal sealed class MapToolsWindow : Window
         }
         else routes.Children.Add(routesHeader);
 
-        var separator = new TextBlock { Text = "已保存的路线", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+        var separator = new TextBlock { Text = "保存済みのルート", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
         routes.Children.Add(separator);
         if (next.SavedRoutes.Length == 0)
         {
-            routesEmpty.Text = "还没有保存的路线。生成预览后可以「保存这条路线」，或在大地图上手绘一条。";
+            routesEmpty.Text = "保存済みのルートはまだありません。プレビュー生成後に「このルートを保存」するか、全体マップで手描きしてください。";
             routes.Children.Add(routesEmpty);
         }
         // Which collection the player is in is the thing that decides where the next save lands, so it
         // sits above the list rather than behind a filter button, and the list itself shows that
         // collection: a row from somewhere else would make "保存到当前合集" mean nothing.
-        routes.Children.Add(new TextBlock { Text = "合集", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        routes.Children.Add(new TextBlock { Text = "コレクション", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         routesCollections.Children.Clear();
         foreach (var collection in next.Collections)
         {
             var chip = MakeButton(collection.Name + (collection.RouteCount > 0 ? $"（{collection.RouteCount}）" : ""),
-                "collection:" + collection.Id, $"{collection.Name}，{collection.RouteCount} 条路线" +
-                (collection.Current ? "，当前合集" : formatButtons("，按 A 进入")));
+                "collection:" + collection.Id, $"{collection.Name}、ルート {collection.RouteCount} 件" +
+                (collection.Current ? "、現在のコレクション" : formatButtons("、Aで入る")));
             chip.Background = GamepadWindowChrome.Brush(collection.Current ? "IMaoAccentBrush" : "IMaoSurfaceBrush",
                 collection.Current ? 0x63D8E8u : 0x19222Eu);
             chip.Foreground = GamepadWindowChrome.Brush(collection.Current ? "IMaoCanvasBrush" : "IMaoTextBrush",
@@ -430,11 +430,11 @@ internal sealed class MapToolsWindow : Window
         routes.Children.Add(routesAutoRotate);
         var mine = next.SavedRoutes.Where(saved => saved.Collection == next.CurrentCollection).ToArray();
         var elsewhere = next.SavedRoutes.Length - mine.Length;
-        separator.Text = $"「{CurrentCollectionName(next)}」里的路线（{mine.Length} 条）" +
-            (elsewhere > 0 ? $" · 其它合集还有 {elsewhere} 条" : "");
+        separator.Text = $"「{CurrentCollectionName(next)}」内のルート（{mine.Length} 件）" +
+            (elsewhere > 0 ? $" · 他のコレクションにあと {elsewhere} 件" : "");
         if (next.SavedRoutes.Length > 0 && mine.Length == 0)
         {
-            routesEmpty.Text = "这个合集里还没有路线。在别的合集里点一条可以开始指引它，或者把「保存这条路线」用在当前预览上。";
+            routesEmpty.Text = "このコレクションにはまだルートがありません。別のコレクションでルートをクリックして案内を開始するか、現在のプレビューに「このルートを保存」を使ってください。";
             routes.Children.Add(routesEmpty);
         }
         foreach (var saved in mine)
@@ -446,14 +446,14 @@ internal sealed class MapToolsWindow : Window
 
         // Drawing by hand starts here and continues on the big map: click a spot, or press the key,
         // to record a point.
-        routes.Children.Add(new TextBlock { Text = "手绘路线", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        routes.Children.Add(new TextBlock { Text = "手描きルート", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         routesHand.Text = next.HandDrawnActive
-            ? $"正在{(next.HandEditingRouteId.Length>0?"修改路线":"手绘")}：画布有 {next.HandDrawnCount} 个点。点击创建或选择点位，按住点位拖到另一点连接；" +
-              "Ctrl+Z 撤销编辑；悬停点位并按两次 Backspace 删除；Esc 结束编辑，保留草稿。"
+            ? $"{(next.HandEditingRouteId.Length>0?"ルートを変更":"手绘")}：キャンバスには地点が {next.HandDrawnCount} 件あります。クリックして地点を作成または選択し、地点を長押しして別の地点へドラッグすると接続できます。" +
+              "Ctrl+Zで編集を元に戻します。地点にホバーしてBackspaceを2回押すと削除。Escで編集を終了し、下書きを保持します。"
             : next.HandDrawnPending
-                ? $"编辑草稿有 {next.HandDrawnCount} 个点：可以继续编辑、保存或放弃。未连接的点会保留，不参与导航。"
-                : $"选择路线类型后回到大地图：点击创建点位，按住点位拖拽产生带方向的连线；也可以按 {HotkeyLabel} 加点。" +
-                  "数字随连接顺序实时更新，非收集物图标在大地图左侧选择。";
+                ? $"編集下書きには地点が {next.HandDrawnCount} 件あります。編集の継続、保存、破棄ができます。未接続の地点は残りますが、案内には参加しません。"
+                : $"ルートの種類を選んで全体マップに戻ります。クリックで地点を作成し、地点を押したままドラッグすると方向付きの線が引けます。{HotkeyLabel} でも地点を追加できます。" +
+                  "数字は接続順にリアルタイム更新されます。収集物以外のアイコンは全体マップ左側で選択してください。";
         routesName.IsReadOnly=next.HandEditingRouteId.Length>0;
         if(routesName.IsReadOnly)routesName.Text=next.HandEditingRouteName;
         routes.Children.Add(routesHand);
@@ -461,21 +461,21 @@ internal sealed class MapToolsWindow : Window
         routesHandButtons.Children.Clear();
         if (next.HandDrawnActive)
         {
-            routesHandButtons.Children.Add(MakeButton("撤销最近编辑", "handUndo", null, next.HandCanUndo));
-            routesHandButtons.Children.Add(MakeButton("结束手绘", "handFinish"));
+            routesHandButtons.Children.Add(MakeButton("最近の編集を元に戻す", "handUndo", null, next.HandCanUndo));
+            routesHandButtons.Children.Add(MakeButton("手描きを終了", "handFinish"));
         }
         else if (next.HandDrawnPending)
         {
-            routesHandButtons.Children.Add(MakeButton("继续绘制", "handStart"));
+            routesHandButtons.Children.Add(MakeButton("描画を続ける", "handStart"));
             // The button says where the drawing will land: "保存到当前合集" is only true if the player
             // can see which collection that is at the moment they press it.
-            routesHandButtons.Children.Add(MakeButton(next.HandEditingRouteId.Length>0?"保存修改":$"保存到「{CurrentCollectionName(next)}」", "handCommit", null, next.HandCanCommit));
-            routesHandButtons.Children.Add(MakeButton(next.HandEditingRouteId.Length>0?"放弃修改":"放弃这次手绘", "handDiscard"));
+            routesHandButtons.Children.Add(MakeButton(next.HandEditingRouteId.Length>0?"変更を保存":$"「{CurrentCollectionName(next)}」に保存", "handCommit", null, next.HandCanCommit));
+            routesHandButtons.Children.Add(MakeButton(next.HandEditingRouteId.Length>0?"変更を破棄":"今回の手描きを破棄", "handDiscard"));
         }
         else
         {
-            routesHandButtons.Children.Add(MakeButton("绘制收集物路线", "handStart:collectible"));
-            routesHandButtons.Children.Add(MakeButton("绘制非收集物路线", "handStart:daily"));
+            routesHandButtons.Children.Add(MakeButton("収集物ルートを描く", "handStart:collectible"));
+            routesHandButtons.Children.Add(MakeButton("収集物以外のルートを描画", "handStart:daily"));
         }
         routes.Children.Add(routesHandButtons);
         RebuildNavigation();
@@ -486,7 +486,7 @@ internal sealed class MapToolsWindow : Window
 
     /// <summary>The current collection's name, as the buttons that save into it should say it.</summary>
     private static string CurrentCollectionName(RoutePlanningState state) =>
-        state.Collections.FirstOrDefault(collection => collection.Current)?.Name ?? "默认合集";
+        state.Collections.FirstOrDefault(collection => collection.Current)?.Name ?? "既定のコレクション";
 
     /// <summary>The hand-drawn route's name as typed in the list page.</summary>
     public string HandRouteName => routesName.Text ?? "";
@@ -503,7 +503,7 @@ internal sealed class MapToolsWindow : Window
         var badges = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         foreach (var kind in saved.Kinds) AddKindBadge(badges, kind);
         if (saved.Kinds.Length == 0)
-            badges.Children.Add(new TextBlock { Text = saved.HandDrawn ? "自由点 · " + (saved.RouteCategory=="collectible"?"收集物":"每日刷新") : "无点位类型", FontSize = 13 });
+            badges.Children.Add(new TextBlock { Text = saved.HandDrawn ? "自由地点 · " + (saved.RouteCategory=="collectible"?"收集物":"毎日更新") : "地点の種類なし", FontSize = 13 });
         stack.Children.Add(badges);
         var row = new Button
         {
@@ -564,7 +564,7 @@ internal sealed class MapToolsWindow : Window
 
     /// <summary>Resolves point-type identifiers to the names and icons the filter uses.</summary>
     private static string DescribeKinds(IReadOnlyList<RouteKindSummary> kinds) =>
-        kinds.Count == 0 ? "没有可筛选的点位类型" : string.Join("、", kinds.Select(kind => kind.Label));
+        kinds.Count == 0 ? "絞り込める地点の種類がありません" : string.Join("、", kinds.Select(kind => kind.Label));
 
     public bool TryBackWithinControl() => Page == "filter" && filter.HandleGamepad(GamepadAction.Back);
     public async Task HandleGamepadAsync(GamepadAction action)

@@ -32,7 +32,7 @@ class MarkerLayoutSettings {
 public:
     static int OverlapPercent() { return overlap_.load(std::memory_order_relaxed); }
     static void Apply(int percent) {
-        if (percent < 1 || percent > 100) throw std::invalid_argument("图标合并重叠阈值必须在 1–100 之间");
+        if (percent < 1 || percent > 100) throw std::invalid_argument("アイコン統合の重なりしきい値は 1–100 の範囲にしてください");
         overlap_.store(percent, std::memory_order_relaxed);
     }
 private:

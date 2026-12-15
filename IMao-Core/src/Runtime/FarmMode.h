@@ -15,7 +15,7 @@ public:
     static int Pixels() { return pixels_.load(std::memory_order_relaxed); }
     static void Validate(int pixels) {
         if (pixels < MinimumRangePixels || pixels > MaximumRangePixels)
-            throw std::invalid_argument("刷怪采集触发范围必须在 5–120 像素之间");
+            throw std::invalid_argument("敵狩り・採取のトリガー範囲は 5–120 ピクセルの間である必要があります");
     }
     static void Apply(int pixels) { Validate(pixels); pixels_.store(pixels, std::memory_order_relaxed); }
 private:

@@ -33,7 +33,7 @@ public sealed partial class KuroAutoSyncService : ObservableObject, IDisposable
     private bool disposed;
 
     [ObservableProperty] private bool isEnabled;
-    [ObservableProperty] private string status = "自动同步未启用";
+    [ObservableProperty] private string status = "自動同期は有効化されていません";
     [ObservableProperty] private string lastResult = "";
 
     public KuroAutoSyncService(KuroProgressSyncService sync, ILocalSettingsService settings, CoreHostService core)
@@ -50,9 +50,9 @@ public sealed partial class KuroAutoSyncService : ObservableObject, IDisposable
     {
         bool enabled = await settings.ReadSettingAsync<bool?>(KuroSyncSettings.Automatic) ?? false;
         IsEnabled = enabled;
-        if (!enabled) { Status = "自动同步未启用"; return; }
+        if (!enabled) { Status = "自動同期は有効化されていません"; return; }
         schedule.RecordStartup();
-        Status = "自动同步已启用，稍后开始第一次同步";
+        Status = "自動同期を有効化しました。まもなく初回同期を開始します";
         ScheduleNext();
     }
 
@@ -63,14 +63,14 @@ public sealed partial class KuroAutoSyncService : ObservableObject, IDisposable
         if (enabled)
         {
             schedule.RecordStartup();
-            Status = "自动同步已启用，稍后开始第一次同步";
+            Status = "自動同期を有効化しました。まもなく初回同期を開始します";
             ScheduleNext();
         }
         else
         {
             timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             LastResult = "";
-            Status = "自动同步未启用";
+            Status = "自動同期は有効化されていません";
         }
     }
 
@@ -104,13 +104,13 @@ public sealed partial class KuroAutoSyncService : ObservableObject, IDisposable
             if (profile.Length == 0)
             {
                 schedule.RecordSuccess();
-                Status = "自动同步已暂停：还没有选择本地点位记录本";
+                Status = "自動同期は一時停止中です：ローカルの地点記録帳がまだ選択されていません";
                 return null;
             }
             if ((core.ActiveLocalAccount?.KuroAccountId ?? "").Length == 0)
             {
                 schedule.RecordSuccess();
-                Status = $"自动同步已暂停：记录本“{core.ActiveLocalAccount?.Name}”还没有绑定库街区账号";
+                Status = $"自動同期は一時停止中です：記録帳「{core.ActiveLocalAccount?.Name}」はまだ KuroBBS アカウントと連携されていません";
                 return null;
             }
             // A ledger without a stored credential cannot be synced at all; pause
@@ -118,7 +118,7 @@ public sealed partial class KuroAutoSyncService : ObservableObject, IDisposable
             if (!sync.IsConnected(profile))
             {
                 schedule.RecordSuccess();
-                Status = $"自动同步已暂停：记录本 {profile} 在本机没有库街区凭据，请在设置页重新连接";
+                Status = $"自動同期を一時停止しました：記録帳 {profile} にはこの端末にKuroBBSの認証情報がありません。設定ページで再接続してください";
                 return null;
             }
             int state = await settings.ReadSettingAsync<int?>(KuroSyncSettings.State) ?? 0;
@@ -126,20 +126,20 @@ public sealed partial class KuroAutoSyncService : ObservableObject, IDisposable
             if (!comparison.NeedsApply)
             {
                 schedule.RecordSuccess();
-                LastResult = $"{DateTime.Now:HH:mm} 已是最新（本地 {comparison.LocalCompleted} · 云端 {comparison.CloudCompleted}）";
+                LastResult = $"{DateTime.Now:HH:mm} 最新です（ローカル {comparison.LocalCompleted} · クラウド {comparison.CloudCompleted}）";
                 Status = LastResult;
                 return null;
             }
             var result = await sync.ApplyAsync(profile, comparison, cancellationToken);
             schedule.RecordSuccess();
-            LastResult = $"{DateTime.Now:HH:mm} 推送 {result.Pushed} 个、拉取 {result.Fetched} 个；本地还有 {result.PendingLocal} 个待推送";
+            LastResult = $"{DateTime.Now:HH:mm} 送信 {result.Pushed} 件、受信 {result.Fetched} 件。ローカルに送信待ちが {result.PendingLocal} 件あります";
             Status = LastResult;
             return result;
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             schedule.RecordFailure();
-            Status = $"自动同步失败（约 {schedule.NextDelay.TotalMinutes:0} 分钟后重试）：{error.Message}";
+            Status = $"自動同期に失敗しました（約 {schedule.NextDelay.TotalMinutes:0} 分後に再試行）：{error.Message}";
             return null;
         }
         finally { if (!disposed) gate.Release(); }
@@ -204,9 +204,9 @@ public sealed partial class KuroAutoSyncService : ObservableObject, IDisposable
     {
         if (pushed == 0 && failed == 0) return;
         LastResult = pushed > 0
-            ? $"{DateTime.Now:HH:mm} 已立即推送 {pushed} 个点位"
-            : $"{DateTime.Now:HH:mm} 立即推送失败：{message}";
-        if (failed > 0 && pushed > 0) LastResult += $"（{failed} 个稍后重试）";
+            ? $"{DateTime.Now:HH:mm} {pushed} 地点を即時プッシュしました"
+            : $"{DateTime.Now:HH:mm} 即時プッシュに失敗しました：{message}";
+        if (failed > 0 && pushed > 0) LastResult += $"（{failed} 件は後で再試行）";
         Status = LastResult;
     }
 

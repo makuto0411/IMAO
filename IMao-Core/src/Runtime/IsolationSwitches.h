@@ -60,18 +60,18 @@ inline int Set(int value) {
 
 inline const char* Describe(int value) {
     switch (value & kAll) {
-    case 0: return "正常（全部开启）";
-    case kCapture: return "关闭画面采集";
-    case kGameStateDetection: return "关闭游戏状态检测";
-    case kLocalization: return "关闭定位";
-    case kOverlayRender: return "关闭覆盖层绘制";
-    case kOverlayClear: return "关闭覆盖层整屏清屏";
-    case kWindowSync: return "关闭窗口几何同步";
-    case kOverlayComposition: return "改用 DirectComposition 呈现";
-    case kForceFullReadback: return "强制整帧回读（回退/对照）";
-    case kForceFullOverlay: return "强制整屏覆盖层（对照/回滚）";
-    case kMarkerMouseHook: return "停用标记鼠标钩子（诊断）";
-    default: return "自定义组合";
+    case 0: return "正常（すべてオン）";
+    case kCapture: return "画面キャプチャをオフ";
+    case kGameStateDetection: return "ゲーム状態の検出をオフ";
+    case kLocalization: return "位置特定をオフ";
+    case kOverlayRender: return "オーバーレイ描画をオフ";
+    case kOverlayClear: return "オーバーレイの全画面クリアをオフ";
+    case kWindowSync: return "ウィンドウ形状の同期をオフ";
+    case kOverlayComposition: return "DirectComposition による表示に切り替え";
+    case kForceFullReadback: return "全フレーム読み戻しを強制（フォールバック/比較）";
+    case kForceFullOverlay: return "全画面オーバーレイを強制（比較/ロールバック）";
+    case kMarkerMouseHook: return "マーカーマウスフックを無効化（診断）";
+    default: return "カスタム組み合わせ";
     }
 }
 

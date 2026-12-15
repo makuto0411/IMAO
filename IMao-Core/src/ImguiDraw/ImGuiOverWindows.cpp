@@ -458,12 +458,27 @@ int ImGuiOverWindows::start()
     //io.Fonts->AddFontFromFileTTF("../../misc/fonts/Roboto-Medium.ttf", 16.0f);
     //io.Fonts->AddFontFromFileTTF("../../misc/fonts/Cousine-Regular.ttf", 15.0f);
     std::string FontsPath = (ResourceSnapshotContext::BaselineRoot() / "Fonts" / "msyh.ttc").string();
-    ImFont* font = io.Fonts->AddFontFromFileTTF(FontsPath.c_str(), 15.0f, nullptr, io.Fonts->GetGlyphRangesChineseFull());
+    // Japanese localization: prefer a Japanese system font (Yu Gothic / Meiryo)
+    // so kana and Japanese kanji forms render correctly; fall back to the
+    // bundled YaHei. Glyph ranges cover Japanese plus the original Chinese
+    // set, because map data names can still arrive in Chinese.
+    std::string jpFontPath;
+    for (const char* candidate : {"c:\\Windows\\Fonts\\YuGothM.ttc", "c:\\Windows\\Fonts\\meiryo.ttc",
+                                  "c:\\Windows\\Fonts\\msgothic.ttc"})
+        if (std::filesystem::exists(candidate)) { jpFontPath = candidate; break; }
+    const std::string mainFontPath = !jpFontPath.empty() ? jpFontPath : FontsPath;
+    ImFontGlyphRangesBuilder mainGlyphs;
+    mainGlyphs.AddRanges(io.Fonts->GetGlyphRangesChineseFull());
+    mainGlyphs.AddRanges(io.Fonts->GetGlyphRangesJapanese());
+    mainGlyphs.AddText(IMaoUiGlyphs);
+    ImVector<ImWchar> mainRanges; mainGlyphs.BuildRanges(&mainRanges);
+    ImFont* font = io.Fonts->AddFontFromFileTTF(mainFontPath.c_str(), 15.0f, nullptr, mainRanges.Data);
     if (!font) {
-       font = io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\msyh.ttc", 15.0f, nullptr, io.Fonts->GetGlyphRangesChineseFull());
+       font = io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\msyh.ttc", 15.0f, nullptr, mainRanges.Data);
     }
     ImFontGlyphRangesBuilder uiGlyphs;
     uiGlyphs.AddRanges(io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+    uiGlyphs.AddRanges(io.Fonts->GetGlyphRangesJapanese());
     uiGlyphs.AddText(IMaoUiGlyphs);
     for (const auto* categories : {&DrawItemBase::itemsJsonData_World, &DrawItemBase::itemsJsonData_Tethys,
         &DrawItemBase::itemsJsonData_Fabricatorium, &DrawItemBase::itemsJsonData_Avinoleum, &DrawItemBase::itemsJsonData_Lahai,
@@ -473,7 +488,8 @@ int ImGuiOverWindows::start()
             uiGlyphs.AddText(category.value("name", std::string{}).c_str());
     ImVector<ImWchar> uiRanges; uiGlyphs.BuildRanges(&uiRanges);
     ImFontConfig uiConfig; uiConfig.OversampleH = uiConfig.OversampleV = 1;
-    const auto uiPath = std::filesystem::exists(FontsPath) ? FontsPath : "c:\\Windows\\Fonts\\msyh.ttc";
+    const auto uiPath = !jpFontPath.empty() ? jpFontPath
+        : std::filesystem::exists(FontsPath) ? FontsPath : "c:\\Windows\\Fonts\\msyh.ttc";
     ImFont* uiFont = io.Fonts->AddFontFromFileTTF(uiPath.c_str(), 40.0f, &uiConfig, uiRanges.Data);
     ShareLastFontSource(*io.Fonts, font, uiFont);
     RuntimeStatusBar::SetUiFont(uiFont);

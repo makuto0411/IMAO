@@ -298,7 +298,7 @@ async function getActiveMapTab(explicitTabId) {
   }
   const tab = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
   if (!tab?.id || !MAP_URL_REGEX.test(tab.url || "")) {
-    throw new Error("请先打开库街区鸣潮大地图页面（kurobbs.com/mc/map）。");
+    throw new Error("まず KuroBBS の鳴潮全体マップページ（kurobbs.com/mc/map）を開いてください。");
   }
   return tab;
 }
@@ -309,11 +309,11 @@ async function getActiveMapTab(explicitTabId) {
  */
 async function applyAccountToTab(tabId, accountId) {
   const settings = await loadWebDavSettings();
-  if (!isWebDavReady(settings)) throw new Error("请先在扩展设置页开启并填好 WebDAV 配置。");
+  if (!isWebDavReady(settings)) throw new Error("まず拡張機能の設定ページで WebDAV 同期を有効にし、設定を入力してください。");
   if (!(await hasWebDavOriginPermission(settings.baseUrl))) {
-    throw new Error("尚未授予该 WebDAV 域名的访问权限，请到扩展设置页重新点「保存并授权」。");
+    throw new Error("この WebDAV ドメインへのアクセス権限がまだ付与されていません。拡張機能の設定ページで「保存して許可」を再度クリックしてください。");
   }
-  if (!isAccountId(accountId)) throw new Error("无效的库街区账号 ID。");
+  if (!isAccountId(accountId)) throw new Error("無効な KuroBBS アカウント ID です。");
 
   const client = new WebDavClient(settings);
   const downloaded = await client.download(accountId, settings.passphrase);
@@ -345,7 +345,7 @@ async function applyAccountToTab(tabId, accountId) {
             verified: false,
             expired: true,
             code: checkJson?.code,
-            msg: checkJson?.msg || "登录已失效"
+            msg: checkJson?.msg || "ログインの有効期限が切れています"
           };
         }
       } catch {
@@ -388,7 +388,7 @@ async function applyAccountToTab(tabId, accountId) {
     throw new Error(`账号 ${accountId} 的云端凭证已在库街区失效（code=${execResult.code}，${execResult.msg}），可能曾在网页点过退出登录或已过期，请重新登录并上传新凭证。`);
   }
   if (!execResult?.verified) {
-    throw new Error("未能将新凭证写入大地图页面存储，请刷新页面后重试。");
+    throw new Error("新しい認証情報を全体マップページのストレージに書き込めませんでした。ページを更新して再試行してください。");
   }
 
   // 清除缓存的旧指纹并由浏览器原生刷新标签页，让大地图以新凭证重新加载
@@ -412,7 +412,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const session = await readLiveSessionFromTab(tab.id);
       const profile = profileId(session?.accountId || "");
       if (!profile || !session?.token) {
-        const seen = session ? `已读取页面会话但缺少账号信息（${session.diagnostic || "无诊断信息"}）` : "未检测到已登录的库街区会话";
+        const seen = session ? `已读取页面会话但缺少账号信息（${session.diagnostic || "診断情報がありません"}）` : "ログイン済みの KuroBBS セッションを検出できませんでした";
         throw new Error(`未找到可用登录会话：${seen}。请确认已在库街区大地图登录，刷新页面后重试。`);
       }
       const response = await chrome.runtime.sendNativeMessage(HOST_NAME, {
@@ -422,7 +422,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         token: session.token,
         accountId: String(session.accountId || "")
       });
-      if (!response?.accepted) throw new Error("桌面端拒绝保存凭据：" + (response?.error || "unknown"));
+      if (!response?.accepted) throw new Error("デスクトップ版が認証情報の保存を拒否しました：" + (response?.error || "unknown"));
       await chrome.storage.session.remove(sessionStorageKey(tab.id));
 
       const accountId = response.profileId.replace(/^kuro_/, "");
@@ -497,9 +497,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "webdavTestConnection") {
     (async () => {
       const draft = message.settings ? { ...DEFAULT_WEBDAV_SETTINGS, ...message.settings } : await loadWebDavSettings();
-      if (!draft.passphrase) throw new Error("请输入同步加密口令。");
+      if (!draft.passphrase) throw new Error("同期暗号化の合言葉を入力してください。");
       if (!(await hasWebDavOriginPermission(draft.baseUrl))) {
-        throw new Error("尚未授予该 WebDAV 域名的访问权限，请先点击「保存并授权」。");
+        throw new Error("この WebDAV ドメインへのアクセス権限がまだ付与されていません。まず「保存して許可」をクリックしてください。");
       }
       const client = new WebDavClient(draft);
       const accounts = await client.testConnection();
@@ -514,7 +514,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const settings = await loadWebDavSettings();
       if (!isWebDavReady(settings)) return { accounts: [], ready: false };
       if (!(await hasWebDavOriginPermission(settings.baseUrl))) {
-        throw new Error("尚未授予该 WebDAV 域名的访问权限，请到扩展设置页重新授权。");
+        throw new Error("この WebDAV ドメインへのアクセス権限がまだ付与されていません。拡張機能の設定ページで再度許可してください。");
       }
       const client = new WebDavClient(settings);
       const accounts = await client.listAccounts();
@@ -554,15 +554,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "webdavUploadCurrentTab") {
     (async () => {
       const settings = await loadWebDavSettings();
-      if (!isWebDavReady(settings)) throw new Error("请先在扩展设置页开启并填好 WebDAV 配置。");
+      if (!isWebDavReady(settings)) throw new Error("まず拡張機能の設定ページで WebDAV 同期を有効にし、設定を入力してください。");
       if (!(await hasWebDavOriginPermission(settings.baseUrl))) {
-        throw new Error("尚未授予该 WebDAV 域名的访问权限，请到扩展设置页重新点「保存并授权」。");
+        throw new Error("この WebDAV ドメインへのアクセス権限がまだ付与されていません。拡張機能の設定ページで「保存して許可」を再度クリックしてください。");
       }
       const tab = await getActiveMapTab();
       const session = await readLiveSessionFromTab(tab.id);
       const accountId = isAccountId(session?.accountId) ? session.accountId : "";
       if (!accountId || !session?.token) {
-        throw new Error("当前大地图网页未检测到已登录的库街区账号，请先登录后刷新页面再试。");
+        throw new Error("現在の全体マップのウェブページでログイン済みの KuroBBS アカウントを検出できませんでした。まずログインし、ページを更新してから再試行してください。");
       }
       const client = new WebDavClient(settings);
       const envelope = await client.upload({
@@ -596,7 +596,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "webdavDeleteAccount") {
     (async () => {
       const settings = await loadWebDavSettings();
-      if (!isWebDavReady(settings)) throw new Error("WebDAV 尚未启用或配置不完整。");
+      if (!isWebDavReady(settings)) throw new Error("WebDAV がまだ有効になっていないか、設定が不完全です。");
       const client = new WebDavClient(settings);
       await client.deleteAccount(String(message.accountId || ""));
       return { ok: true };

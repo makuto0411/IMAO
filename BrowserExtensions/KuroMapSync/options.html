@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>IMao 库街区同步 · 扩展设置</title>
+  <title>IMao KuroBBS同期 · 拡張機能設定</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -133,13 +133,13 @@
 <body>
   <div class="container">
     <div class="card">
-      <h1>IMao 库街区同步 · 扩展设置</h1>
-      <p class="sub">WebDAV 凭证同步为完全可选项（默认关闭）。未开启时，扩展仅保留原有“连接本机桌面端 IMao”功能，不会发起任何外部网络请求。</p>
+      <h1>IMao KuroBBS同期 · 拡張機能設定</h1>
+      <p class="sub">WebDAV認証情報の同期は完全な任意機能です（既定オフ）。オフの間、拡張機能は「このPCのデスクトップ版IMaoへ接続」機能のみを使い、外部へのネットワークリクエストは行いません。</p>
 
       <div class="switch-row">
         <div>
-          <strong>启用 WebDAV 库街区凭证同步</strong>
-          <p class="sub">使用您自己的 WebDAV 服务在多设备间端到端加密同步库街区大地图登录凭证（支持大号/小号多账号隔离）。</p>
+          <strong>WebDAV KuroBBS認証情報同期を有効化</strong>
+          <p class="sub">ご自身のWebDAVサービスを使い、KuroBBS全体マップのログイン認証情報を複数デバイス間でエンドツーエンド暗号化同期します（複数アカウントの分離に対応）。</p>
         </div>
         <input id="enabled" type="checkbox">
       </div>
@@ -147,44 +147,44 @@
       <div id="configArea" class="hidden">
         <div class="grid">
           <label class="field">
-            WebDAV 服务地址
+            WebDAVサービスアドレス
             <input id="baseUrl" type="url" placeholder="https://dav.jianguoyun.com/dav/" autocomplete="off">
           </label>
           <label class="field">
-            WebDAV 用户名
-            <input id="username" type="text" placeholder="邮箱或账号" autocomplete="username">
+            WebDAVユーザー名
+            <input id="username" type="text" placeholder="メールアドレスまたはアカウント" autocomplete="username">
           </label>
           <label class="field">
-            WebDAV 密码（坚果云请填应用专用密码）
-            <input id="password" type="password" placeholder="应用专用密码" autocomplete="current-password">
+            WebDAVパスワード（Jianguoyunの場合はアプリ専用パスワード）
+            <input id="password" type="password" placeholder="アプリ専用パスワード" autocomplete="current-password">
           </label>
           <label class="field">
-            同步加密口令（多端须一致，绝不明文上传 Token）
-            <input id="passphrase" type="password" placeholder="自定义同步口令" autocomplete="off">
+            同期暗号化パスフレーズ（全デバイスで一致させること。トークンが平文でアップロードされることはありません）
+            <input id="passphrase" type="password" placeholder="カスタム同期パスフレーズ" autocomplete="off">
           </label>
         </div>
 
         <div class="switch-row">
           <div>
-            <strong>检测到登录凭证时自动上传到 WebDAV</strong>
-            <p class="sub">开启后在大地图登录新账号或刷新凭证时自动验活并加密上传，弹窗中隐藏手动上传按钮。</p>
+            <strong>ログイン認証情報を検出したら自動でWebDAVへアップロード</strong>
+            <p class="sub">オンにすると、全体マップで新しいアカウントにログインした時や認証情報が更新された時に自動で検証・暗号化アップロードし、ポップアップの手動アップロードボタンを隠します。</p>
           </div>
           <input id="autoUploadCredentials" type="checkbox" checked>
         </div>
 
         <div class="switch-row">
           <div>
-            <strong>大地图掉线或有更新凭证时自动浮层提醒</strong>
-            <p class="sub">打开库街区大地图时，若检测到已掉线或 WebDAV 存在更新的登录凭证，在网页右上角弹出恢复提示条。</p>
+            <strong>全体マップのログイン切れ・新しい認証情報がある時に自動で通知</strong>
+            <p class="sub">KuroBBS全体マップを開いた時にログイン切れ、またはWebDAVにより新しいログイン認証情報があることを検出すると、ページ右上に復旧案内を表示します。</p>
           </div>
           <input id="autoPromptRecovery" type="checkbox" checked>
         </div>
 
         <div class="actions">
-          <button id="saveBtn" class="primary">保存并授权域名</button>
-          <button id="testBtn" class="secondary">测试连接</button>
-          <button id="copyBundleBtn" class="secondary">复制配置文本</button>
-          <button id="pasteBundleBtn" class="secondary">粘贴配置文本</button>
+          <button id="saveBtn" class="primary">保存してドメインを許可</button>
+          <button id="testBtn" class="secondary">接続テスト</button>
+          <button id="copyBundleBtn" class="secondary">設定テキストをコピー</button>
+          <button id="pasteBundleBtn" class="secondary">設定テキストを貼り付け</button>
         </div>
       </div>
 
@@ -193,10 +193,10 @@
 
     <div id="accountsCard" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2>WebDAV 云端账号管理</h2>
-        <button id="refreshAccountsBtn" class="secondary">刷新列表</button>
+        <h2>WebDAVクラウドアカウント管理</h2>
+        <button id="refreshAccountsBtn" class="secondary">リストを更新</button>
       </div>
-      <p class="sub">每个库街区账号独立保存为一个加密文件（kuro_&lt;账号ID&gt;.json），可按需清除不再使用的云端凭证。</p>
+      <p class="sub">KuroBBSアカウントごとに1つの暗号化ファイル（kuro_&lt;アカウントID&gt;.json）として保存されます。不要になったクラウド認証情報は削除できます。</p>
       <div id="accountsList" class="account-table"></div>
     </div>
   </div>

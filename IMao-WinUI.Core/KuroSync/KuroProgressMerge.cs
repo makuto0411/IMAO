@@ -24,7 +24,7 @@ public static class KuroProgressMerge
             if (here == there) continue;
             if (here != before && there == before) uploads.Add(new(pointId, here));
             else if (here == before && there != before) downloads.Add(new(pointId, there));
-            else throw new InvalidOperationException($"无法确定点位 {pointId} 的同步顺序。");
+            else throw new InvalidOperationException($"地点 {pointId} の同期順序を判定できません。");
         }
         return new(false, uploads, downloads);
     }

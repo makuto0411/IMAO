@@ -12,7 +12,7 @@ namespace AutoRoute {
 // The name the default collection always carries. It lives here because the core is the only side
 // that knows both the collection ids and the names, which is the same reason the route list gets
 // its point-type names and icons from the core rather than looking them up itself.
-inline constexpr const char* DefaultCollectionName = "默认合集";
+inline constexpr const char* DefaultCollectionName = "既定のコレクション";
 
 // One collection the player created. The default collection is deliberately *not* in this list:
 // it always exists, it is always first, and it is the answer for every route that names a
@@ -103,13 +103,13 @@ public:
     }
 
     void Save(const std::string& profile, const Index& value) const {
-        if(!value.writable)throw std::runtime_error("合集索引无法读取，原文件已保留，请修复后重试");
+        if(!value.writable)throw std::runtime_error("コレクション索引を読み取れません。元のファイルは保持されています。修復して再試行してください");
         const auto index = Normalized(value);
         Json items = Json::array();
         for (const auto& collection : index.collections) {
             ValidateRouteComponent(collection.id);
-            if (IsDefaultCollection(collection.id)) throw std::invalid_argument("默认合集不能写进合集索引");
-            if (!IsValidName(collection.name)) throw std::invalid_argument("合集名字无效");
+            if (IsDefaultCollection(collection.id)) throw std::invalid_argument("デフォルトコレクションはコレクション索引に書き込めません");
+            if (!IsValidName(collection.name)) throw std::invalid_argument("コレクション名が無効です");
             items.push_back({{"id", collection.id}, {"name", collection.name},
                 {"createdUnixMs", collection.createdUnixMs}});
         }
@@ -149,7 +149,7 @@ public:
             const auto candidate = wanted + " (" + std::to_string(nth) + ")";
             if (!taken(candidate)) return candidate;
         }
-        throw std::runtime_error("无法为合集取一个可用的名字");
+        throw std::runtime_error("コレクションに利用できる名前を付けられません");
     }
 
     /// <summary>

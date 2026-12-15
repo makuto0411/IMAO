@@ -90,7 +90,7 @@ bool RunOverlayAttempt(HWND hwnd, const RECT& clientRect, bool useGraphicsCaptur
 
     if (!currentApp->StartTasks()) return false;
 
-    RuntimeStatus::SetCoreState("running", "核心正在运行");
+    RuntimeStatus::SetCoreState("running", "コアが実行中です");
     {
         std::unique_lock lock(runtimeMutex);
         while (!stopToken.stop_requested() && !shutdownRequested && runRequested && !currentApp->HasStopped() &&
@@ -98,7 +98,7 @@ bool RunOverlayAttempt(HWND hwnd, const RECT& clientRect, bool useGraphicsCaptur
             runtimeCondition.wait_for(lock, std::chrono::milliseconds(100));
         if (runRequested && (currentApp->HasStopped() || session.overlay->HasStopped()) && !shutdownRequested &&
             RuntimeStatus::Snapshot().coreState != "faulted")
-            RuntimeStatus::SetCoreState("faulted", "运行任务意外停止，请检查游戏窗口后重试");
+            RuntimeStatus::SetCoreState("faulted", "実行タスクが予期せず停止しました。ゲームウィンドウを確認して再試行してください");
         runRequested = false;
     }
     return true;
@@ -216,7 +216,7 @@ void RuntimeMain(std::stop_token stopToken) {
 			hwnd = requestedWindow;
 			runtimeRunning = true;
 		}
-		RuntimeStatus::SetCoreState("startingOverlay", "正在初始化游戏叠加层");
+		RuntimeStatus::SetCoreState("startingOverlay", "ゲームオーバーレイを初期化しています");
 
 		RECT clientRect{};
 		if (!GetUsableClientRect(hwnd, clientRect) || !GameCaptureTarget::Client(hwnd, clientRect)) {
@@ -225,7 +225,7 @@ void RuntimeMain(std::stop_token stopToken) {
 			std::scoped_lock lock(runtimeMutex);
 			runRequested = false;
 			runtimeRunning = false;
-			RuntimeStatus::SetCoreState("waitingForGame", "未找到可用的游戏窗口");
+			RuntimeStatus::SetCoreState("waitingForGame", "利用可能なゲームウィンドウが見つかりません");
 			continue;
 		}
 
@@ -259,20 +259,20 @@ void RuntimeMain(std::stop_token stopToken) {
 		}
 		if (!started) {
 			if (RuntimeStatus::Snapshot().coreState != "faulted") {
-				RuntimeStatus::SetCoreState("faulted", "叠加层启动失败，请回到可见的游戏窗口后重试");
+				RuntimeStatus::SetCoreState("faulted", "オーバーレイの起動に失敗しました。表示されているゲームウィンドウに戻って再試行してください");
 			}
 			Notification::AddError(NotificationDatas(RuntimeStatus::Snapshot().message, 10));
 		}
 		else if (fellBackToBitBlt) {
-			Notification::AddInfo(NotificationDatas("Windows Graphics Capture 启动失败，已自动改用 BitBlt 捕获画面", 10));
+			Notification::AddInfo(NotificationDatas("Windows Graphics Capture の起動に失敗したため、BitBlt による画面キャプチャに自動で切り替えました", 10));
 		}
 
         } catch (const std::exception& exception) {
             Diagnostics::Record("runtime-session-error", exception.what());
-            RuntimeStatus::SetCoreState("faulted", "运行会话异常，已停止并释放资源");
+            RuntimeStatus::SetCoreState("faulted", "実行セッションで異常が発生したため、停止してリソースを解放しました");
         } catch (...) {
             Diagnostics::Record("runtime-session-error", "unknown exception");
-            RuntimeStatus::SetCoreState("faulted", "运行会话异常，已停止并释放资源");
+            RuntimeStatus::SetCoreState("faulted", "実行セッションで異常が発生したため、停止してリソースを解放しました");
         }
         DrawItemOnGameMap::ClearNearItemsData();
         DrawItemOnMinMap::ClearNearItemsData();
@@ -283,7 +283,7 @@ void RuntimeMain(std::stop_token stopToken) {
 			runtimeRunning = false;
             runRequested = false;
 		}
-		if (!stopToken.stop_requested() && started && RuntimeStatus::Snapshot().coreState != "faulted") RuntimeStatus::SetCoreState("ready", "核心已就绪");
+		if (!stopToken.stop_requested() && started && RuntimeStatus::Snapshot().coreState != "faulted") RuntimeStatus::SetCoreState("ready", "コアの準備完了");
 		if (stopToken.stop_requested()) return;
 	}
 }
@@ -315,7 +315,7 @@ void Initi()
 	runtimeRunning = false;
 	runtimeThread = std::jthread(RuntimeMain);
 	runtimeInitialized = true;
-	RuntimeStatus::SetCoreState("ready", "核心已就绪，等待游戏启动");
+	RuntimeStatus::SetCoreState("ready", "コアの準備が完了しました。ゲームの起動を待っています");
 }
 
 int Start() { return StartWithCaptureTarget(std::nullopt); }
@@ -336,7 +336,7 @@ int StartWithCaptureTarget(std::optional<GameCaptureTarget::Selection> target) {
         GetWindowThreadProcessId(gameWindow, &requestedProcessId);
 		runRequested = true;
 		runtimeCondition.notify_all();
-		RuntimeStatus::SetCoreState("startingOverlay", "已找到游戏窗口，正在启动");
+		RuntimeStatus::SetCoreState("startingOverlay", "ゲームウィンドウが見つかりました。起動しています");
         return 1;
     }
     return 0;
@@ -375,7 +375,7 @@ void Stop(){
 	std::scoped_lock lock(runtimeMutex);
 	runRequested = false;
 	runtimeCondition.notify_all();
-	RuntimeStatus::SetCoreState(runtimeRunning ? "stopping" : "ready", runtimeRunning ? "正在停止核心" : "核心已就绪");
+	RuntimeStatus::SetCoreState(runtimeRunning ? "stopping" : "ready", runtimeRunning ? "コアを停止しています" : "コアの準備完了");
 }
 
 void Shutdown() {
@@ -404,7 +404,7 @@ void Shutdown() {
 		requestedWindow = nullptr;
         requestedProcessId = 0;
 	}
-	RuntimeStatus::SetCoreState("stopped", "核心已停止");
+	RuntimeStatus::SetCoreState("stopped", "コアを停止しました");
 }
 
 void EnabledMinMapShowItem(bool setValue)

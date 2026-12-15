@@ -13,16 +13,16 @@ internal static class CaptureWindowDialog
 {
     public static async Task ShowAsync(XamlRoot root, CoreHostService core)
     {
-        var windows = new ComboBox { Header = "云鸣潮所在的浏览器窗口", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var windows = new ComboBox { Header = "クラウド鳴潮があるブラウザウィンドウ", HorizontalAlignment = HorizontalAlignment.Stretch };
         var preview = new Image { MaxHeight = 330, Stretch = Stretch.Uniform };
-        var message = new TextBlock { Text = "请在浏览器中打开云鸣潮游戏画面，再选择窗口。全屏和普通窗口均可自动识别游戏区域。", TextWrapping = TextWrapping.Wrap };
-        var refresh = new Button { Content = "刷新窗口列表" };
+        var message = new TextBlock { Text = "ブラウザでクラウド鳴潮のゲーム画面を開いてから、ウィンドウを選択してください。全画面でも通常ウィンドウでもゲーム領域を自動認識できます。", TextWrapping = TextWrapping.Wrap };
+        var refresh = new Button { Content = "ウィンドウ一覧を更新" };
         var content = new StackPanel { Spacing = 12, Width = 680 };
         content.Children.Add(message);content.Children.Add(windows);content.Children.Add(refresh);content.Children.Add(preview);
         var dialog = new ContentDialog
         {
-            XamlRoot = root, Title = "选择游戏窗口", Content = content,
-            PrimaryButtonText = "使用此窗口", SecondaryButtonText = "使用本地客户端", CloseButtonText = "取消",
+            XamlRoot = root, Title = "ゲームウィンドウを選択", Content = content,
+            PrimaryButtonText = "このウィンドウを使用", SecondaryButtonText = "ローカルクライアントを使用", CloseButtonText = "キャンセル",
             IsPrimaryButtonEnabled = false
         };
         dialog.Resources["ContentDialogMaxWidth"] = 760d;
@@ -35,7 +35,7 @@ internal static class CaptureWindowDialog
         {
             int current = ++generation; selected = null; preview.Source = null; dialog.IsPrimaryButtonEnabled = false;
             if (windows.SelectedItem is not BrowserWindows.Entry entry) return;
-            message.Text = "正在自动识别游戏画面区域…";
+            message.Text = "ゲーム画面の範囲を自動認識しています…";
             try
             {
                 var data = await core.ExecuteMarkerAsync("markerCaptureWindowPreview", new { captureTarget = entry.Selection.ToPayload() });
@@ -47,9 +47,9 @@ internal static class CaptureWindowDialog
                 var bitmap = new BitmapImage(); await bitmap.SetSourceAsync(stream);
                 if (closed || current != generation) return;
                 preview.Source = bitmap;selected = entry.Selection;dialog.IsPrimaryButtonEnabled = true;
-                message.Text = $"已自动识别 {data.GetProperty("width").GetInt32()} × {data.GetProperty("height").GetInt32()} 游戏区域。窗口缩放或切换全屏后会自动重新识别，无需框选。";
+                message.Text = $"自動認識したゲーム領域：{data.GetProperty("width").GetInt32()} × {data.GetProperty("height").GetInt32()}。ウィンドウのサイズ変更や全画面切替後は自動で再認識するため、範囲選択は不要です。";
             }
-            catch (Exception error) { if (!closed && current == generation) message.Text = "预览暂不可用：" + error.Message; }
+            catch (Exception error) { if (!closed && current == generation) message.Text = "プレビューは現在使用できません：" + error.Message; }
         };
         Reload();
         var result = await dialog.ShowAsync();closed = true;generation++;

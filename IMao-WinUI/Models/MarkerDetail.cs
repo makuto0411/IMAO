@@ -7,7 +7,7 @@ public sealed record MarkerSelection
     public string RouteId { get; init; } = "";
     public string FreeCategory { get; init; } = "daily";
     public string FreeIcon { get; init; } = "number";
-    public string LocalName { get; init; } = "自由点";
+    public string LocalName { get; init; } = "自由地点";
     public bool IsFree => StopKind == "free";
     public string Scene { get; init; } = string.Empty;
     public string ProfileId { get; init; } = "local";

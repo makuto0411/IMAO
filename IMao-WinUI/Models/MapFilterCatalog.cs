@@ -1,4 +1,5 @@
 using System.Text.Json;
+using IMao_WinUI.Helpers;
 
 namespace IMao_WinUI.Models;
 
@@ -114,11 +115,11 @@ public sealed class MapFilterCatalog
                 files = Directory.GetFiles(directory, "catalog-*.json")
                     .OrderBy(path => Path.GetFileName(path) == "catalog-8.json" ? 0 : 1)
                     .ThenBy(path => Path.GetFileName(path), StringComparer.Ordinal).ToArray();
-            if (files.Length == 0) warnings.Add("未找到库街区分类目录，现有筛选项已保留在补充分类中。");
+            if (files.Length == 0) warnings.Add("KuroBBSのカテゴリカタログが見つかりません。既存のフィルター項目は補充分類に保持されています。");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            warnings.Add("无法读取库街区分类目录：" + exception.Message);
+            warnings.Add("KuroBBS の分類カタログを読み取れませんでした：" + exception.Message);
         }
 
         foreach (string file in files)
@@ -127,13 +128,13 @@ public sealed class MapFilterCatalog
             {
                 using JsonDocument document = JsonDocument.Parse(File.ReadAllText(file));
                 if (document.RootElement.ValueKind != JsonValueKind.Array)
-                    throw new FormatException("分类目录必须是数组。");
+                    throw new FormatException("カテゴリカタログは配列でなければなりません。");
                 foreach (JsonElement category in document.RootElement.EnumerateArray())
                 {
                     string categoryName = Text(category, "name");
                     if (categoryName.Length == 0 || !Children(category, out JsonElement children))
                     {
-                        warnings.Add(Path.GetFileName(file) + " 含有无法读取的分类，相关筛选项仍然保留。");
+                        warnings.Add(Path.GetFileName(file) + " 読み取れないカテゴリが含まれています。関連するフィルター項目は保持されます。");
                         continue;
                     }
                     if (categoryName is "角色" or "武器")
@@ -170,7 +171,7 @@ public sealed class MapFilterCatalog
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or FormatException)
             {
-                warnings.Add(Path.GetFileName(file) + " 读取失败，现有筛选项仍然保留：" + exception.Message);
+                warnings.Add(Path.GetFileName(file) + " の読み取りに失敗しました。既存のフィルター項目は保持されます：" + exception.Message);
             }
         }
 
@@ -186,12 +187,12 @@ public sealed class MapFilterCatalog
         var categories = items.GroupBy(item => item.Category, StringComparer.Ordinal)
             .OrderBy(group => CategoryRank(group.Key))
             .ThenBy(group => group.Key, StringComparer.Ordinal)
-            .Select(group => new MapFilterGroup("category:" + group.Key, group.Key, "分类",
+            .Select(group => new MapFilterGroup("category:" + group.Key, JapaneseDisplayNames.For(group.Key), "カテゴリ",
                 group.OrderBy(item => official.TryGetValue(item.Id, out OfficialItem? metadata) ? metadata.Order : int.MaxValue)
                     .ThenBy(item => item.Name, StringComparer.CurrentCulture))).ToArray();
 
         MapFilterGroup[] MakeShortcuts(string kind) => shortcuts.Values.Where(shortcut => shortcut.Kind == kind)
-            .Select(shortcut => new MapFilterGroup(kind + ":" + shortcut.Id, shortcut.Name, kind,
+            .Select(shortcut => new MapFilterGroup(kind + ":" + shortcut.Id, JapaneseDisplayNames.For(shortcut.Name), kind,
                 shortcut.ItemIds.Where(byId.ContainsKey).Select(id => byId[id]),
                 icons.GetValueOrDefault(shortcut.Id), shortcut.Acronym))
             .Where(group => group.Items.Count > 0).ToArray();
@@ -234,7 +235,7 @@ public sealed class MapFilterCatalog
             using JsonDocument document = JsonDocument.Parse(File.ReadAllText(manifestPath));
             if (document.RootElement.ValueKind != JsonValueKind.Object ||
                 !document.RootElement.TryGetProperty("icons", out JsonElement mapping) || mapping.ValueKind != JsonValueKind.Object)
-                throw new FormatException("图标清单缺少 icons 对象。");
+                throw new FormatException("アイコンリストにiconsオブジェクトがありません。");
             string root = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
             foreach (JsonProperty icon in mapping.EnumerateObject())
             {
@@ -248,7 +249,7 @@ public sealed class MapFilterCatalog
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or FormatException or ArgumentException or NotSupportedException)
         {
-            warnings.Add("分类图标读取失败，文字筛选仍然可用：" + exception.Message);
+            warnings.Add("分類アイコンの読み取りに失敗しました。テキストフィルターは引き続き利用できます：" + exception.Message);
         }
         return icons;
     }

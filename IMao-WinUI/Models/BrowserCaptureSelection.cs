@@ -15,7 +15,7 @@ public sealed record BrowserCaptureSelection(ulong Window, uint ProcessId, ulong
 {
     public object ToPayload()
     {
-        if (Window == 0 || ProcessId == 0 || Created == 0) throw new ArgumentException("请选择有效的云鸣潮窗口。");
+        if (Window == 0 || ProcessId == 0 || Created == 0) throw new ArgumentException("有効なクラウド鳴潮ウィンドウを選択してください。");
         return new
         {
             version = 1, kind = "cloudBrowser", hwnd = Window.ToString(CultureInfo.InvariantCulture),

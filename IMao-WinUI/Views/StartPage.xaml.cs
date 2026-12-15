@@ -131,7 +131,7 @@ public sealed partial class StartPage : Page
     {
         SelectCaptureWindowButton.IsEnabled = false;
         try { await CaptureWindowDialog.ShowAsync(XamlRoot, coreHost); }
-        catch (Exception error) { coreHost.ReportUserError("无法选择游戏窗口：" + error.Message); }
+        catch (Exception error) { coreHost.ReportUserError("ゲームウィンドウを選択できません：" + error.Message); }
         finally { if (IsLoaded) UpdateCoreStatus(coreHost.Status); }
     }
 
@@ -218,7 +218,7 @@ public sealed partial class StartPage : Page
                     if (IsLoaded && generation == loadGeneration && path == ActiveProgressPath())
                     {
                         progressSnapshot = null;
-                        progressReadError = "暂时无法读取当前记录本的进度，正在重试。";
+                        progressReadError = "現在、記録帳の進捗を読み取れません。再試行中です。";
                         RefreshRegionalCompletionUI(force: true);
                     }
                 }
@@ -230,12 +230,12 @@ public sealed partial class StartPage : Page
     // 更新当前记录本显示
     private void UpdateAccountSummary()
     {
-        string accountName = coreHost.ActiveLocalAccount?.Name ?? "默认记录";
+        string accountName = coreHost.ActiveLocalAccount?.Name ?? "デフォルト記録";
         string boundInfo = coreHost.ActiveLocalAccount is { IsBound: true } bound
-            ? $"（已绑定库街区 {bound.KuroAccountId}）"
-            : "（本地记录）";
+            ? $"（KuroBBS {bound.KuroAccountId} 紐付け済み）"
+            : "（ローカル記録）";
         OverviewAccountBadgeText.Text = $"{accountName} {boundInfo}";
-        RegionLedgerHintText.Text = $"当前统计记录本：{accountName}";
+        RegionLedgerHintText.Text = $"現在の統計対象の記録帳：{accountName}";
     }
 
     private void UpdateCoreStatus(CoreRuntimeStatus status)
@@ -245,15 +245,15 @@ public sealed partial class StartPage : Page
         bool busy = status.CoreState is "connecting" or "loading" or "startingOverlay" or "stopping";
         Start_Button.IsEnabled = !busy;
         SelectCaptureWindowButton.IsEnabled = !busy && !status.IsRunning;
-        CaptureSourceSummary.Text = coreHost.SelectedCaptureTarget is null ? "本地客户端" : "云鸣潮浏览器窗口";
+        CaptureSourceSummary.Text = coreHost.SelectedCaptureTarget is null ? "ローカルクライアント" : "クラウド鳴潮ブラウザウィンドウ";
         Start_Button_Icon.Glyph = status.IsRunning ? "\uE71A" : "\uE768";
-        Start_Button_Text.Text = busy ? (status.CoreState == "stopping" ? "正在停止…" : "正在准备…") : status.IsRunning ? "停止探索" : "开始探索";
+        Start_Button_Text.Text = busy ? (status.CoreState == "stopping" ? "停止しています…" : "準備しています…") : status.IsRunning ? "探索を停止" : "探索を開始";
 
         bool waitingForGame = status.CoreState == "waitingForGame";
         Start_InfoBar_FindNotTargetProcess.IsOpen = waitingForGame;
         if (waitingForGame && lastNotifiedCoreState != "waitingForGame")
         {
-            AppToast.Show("请先启动《鸣潮》客户端，或点击「选择游戏窗口」绑定云鸣潮浏览器窗口。", InfoBarSeverity.Warning, "暂未检测到游戏窗口");
+            AppToast.Show("先に『鳴潮』クライアントを起動するか、「ゲームウィンドウを選択」をクリックしてクラウド鳴潮のブラウザウィンドウと連携してください。", InfoBarSeverity.Warning, "ゲームウィンドウはまだ検出されていません");
         }
         lastNotifiedCoreState = status.CoreState ?? "";
 
@@ -263,21 +263,21 @@ public sealed partial class StartPage : Page
             CoreStateDot.Fill = dotBrush;
         }
 
-        OverviewLocationSummary.Text = !status.IsRunning ? "尚未开始" : (status.Localization switch
+        OverviewLocationSummary.Text = !status.IsRunning ? "まだ開始していません" : (status.Localization switch
         {
-            "waiting" => "等待地图画面",
-            "tracking" => "已定位",
-            "lost" => "等待重新定位",
-            "recovering" => "正在恢复定位",
-            "mapLocating" => "正在识别大地图",
-            "mapTracking" => "大地图已定位",
-            "stale" => "等待画面更新",
-            "stable" => "定位稳定",
-            _ => "等待有效位置"
+            "waiting" => "マップ画面を待っています",
+            "tracking" => "位置特定済み",
+            "lost" => "再位置特定を待っています",
+            "recovering" => "位置特定を復旧しています",
+            "mapLocating" => "全体マップを認識中",
+            "mapTracking" => "全体マップの位置を特定しました",
+            "stale" => "画面の更新を待っています",
+            "stable" => "位置特定は安定しています",
+            _ => "有効な位置を待っています"
         });
         OverviewMarkerSummary.Text = status.IsRunning
-            ? $"小地图 {status.MinimapMarkers} · 大地图 {status.MapMarkers}"
-            : "启动后显示地图点位数";
+            ? $"ミニマップ {status.MinimapMarkers} · 大地図 {status.MapMarkers}"
+            : "開始後にマップ地点数を表示します";
         UpdateAccountSummary();
     }
 
@@ -285,16 +285,16 @@ public sealed partial class StartPage : Page
     {
         if (state.Active is not { } route)
         {
-            OverviewRouteTitle.Text = "还没有活动路线";
-            OverviewRouteDetail.Text = "可在路线导航页或游戏内大地图选择路线。";
+            OverviewRouteTitle.Text = "アクティブなルートはまだありません";
+            OverviewRouteDetail.Text = "ルートナビゲーションページまたはゲーム内のワールドマップでルートを選べます。";
             OverviewRouteTarget.Text = "";
             OverviewRouteTarget.Visibility = Visibility.Collapsed;
         }
         else
         {
-            OverviewRouteTitle.Text = string.IsNullOrWhiteSpace(route.Name) ? "当前探索路线" : route.Name;
-            OverviewRouteDetail.Text = $"{state.NavigationLabel}  ·  已完成 {route.Stops.Count(stop => stop.Completed)} / {route.Stops.Length}  ·  {route.SceneName}";
-            OverviewRouteTarget.Text = state.CurrentTarget is { } target ? $"下一站：{target.DisplayName}" : "当前没有待前往的目标";
+            OverviewRouteTitle.Text = string.IsNullOrWhiteSpace(route.Name) ? "現在の探索ルート" : route.Name;
+            OverviewRouteDetail.Text = $"{state.NavigationLabel}  ·  完了 {route.Stops.Count(stop => stop.Completed)} / {route.Stops.Length}  ·  {route.SceneName}";
+            OverviewRouteTarget.Text = state.CurrentTarget is { } target ? $"次の地点：{target.DisplayName}" : "現在、向かう目標はありません";
             OverviewRouteTarget.Visibility = Visibility.Visible;
         }
         OverviewReplanStatus.Text = state.AutoReplanLabel;
@@ -315,7 +315,7 @@ public sealed partial class StartPage : Page
         {
             if (IsLoaded)
             {
-                RegionCollectibleEmptyText.Text = "暂时无法读取本地地图区域数据。";
+                RegionCollectibleEmptyText.Text = "現在、ローカルのマップエリアデータを読み取れません。";
                 RegionCollectibleEmptyText.Visibility = Visibility.Visible;
             }
         }
@@ -367,7 +367,7 @@ public sealed partial class StartPage : Page
 
         if (completedKeys is null)
         {
-            ClearRegionalCompletion(progressReadError.Length > 0 ? progressReadError : "正在读取当前记录本的进度…");
+            ClearRegionalCompletion(progressReadError.Length > 0 ? progressReadError : "現在の記録帳の進捗を読み取り中…");
             return;
         }
 
@@ -379,7 +379,7 @@ public sealed partial class StartPage : Page
         if (countryRegions.Count == 0)
         {
             selectedRegionId = "all";
-            ClearRegionalCompletion("该国度暂无可用的收集物数据，请检查地图资源是否完整。");
+            ClearRegionalCompletion("この国には利用できる収集物データがまだありません。マップリソースが完全か確認してください。");
             return;
         }
 
@@ -400,7 +400,7 @@ public sealed partial class StartPage : Page
 
         SubRegionTabsPanel.Children.Add(CreateSubRegionButton(
             "all",
-            $"全部{countryName}（{FormatPercent(countryDone, countryTotal)}）",
+            $"全{countryName}（{FormatPercent(countryDone, countryTotal)}）",
             selectedRegionId == "all",
             activeStyle,
             normalStyle));
@@ -449,11 +449,11 @@ public sealed partial class StartPage : Page
         double totalPct = totalCount > 0 ? Math.Clamp(totalDone * 100.0 / totalCount, 0.0, 100.0) : 0.0;
 
         string regionDisplayName = selectedRegionId == "all"
-            ? $"{countryName} · 全部区域"
+            ? $"{countryName} · 全エリア"
             : $"{countryName} · {countryRegions.First(r => r.Id == selectedRegionId).Name}";
 
         SelectedRegionTitleText.Text = regionDisplayName;
-        SelectedRegionFractionText.Text = $"已收集 {totalDone} / {totalCount}";
+        SelectedRegionFractionText.Text = $"収集済み {totalDone} / {totalCount}";
         SelectedRegionPercentText.Text = $"{totalPct:F1}%";
         AnimateScaleX(SelectedRegionFillScale, Math.Clamp(totalPct / 100.0, 0.0, 1.0), fromCurrent: true, durationMs: 360);
 
@@ -475,7 +475,7 @@ public sealed partial class StartPage : Page
         RegionCollectibleEmptyText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (rows.Count == 0)
         {
-            RegionCollectibleEmptyText.Text = "该区域暂无收集物统计项。";
+            RegionCollectibleEmptyText.Text = "このエリアには収集物の統計項目がまだありません。";
         }
     }
 
@@ -501,9 +501,9 @@ public sealed partial class StartPage : Page
         RegionCollectibleItemsControl.ItemsSource = Array.Empty<CollectibleProgressRow>();
         SelectedRegionTitleText.Text = selectedCountryId switch
         {
-            1 => "瑝珑", 900 => "黑海岸", 3 => "黎那汐塔", 4 => "罗伊冰原", _ => "当前国度"
+            1 => "瑝瓏", 900 => "ブラックショア", 3 => "リナシータ", 4 => "ロイ氷原", _ => "現在の国"
         };
-        SelectedRegionFractionText.Text = "暂无统计";
+        SelectedRegionFractionText.Text = "統計はまだありません";
         SelectedRegionPercentText.Text = "—";
         SelectedRegionFillScale.ScaleX = 0;
         RegionCollectibleEmptyText.Text = message;
@@ -653,20 +653,20 @@ public sealed partial class StartPage : Page
         // 3. 地区定义表
         var regions = new List<RegionDefinition>
         {
-            new("jinzhou", "今州", 1, "瑝珑", 1),
-            new("mengzhou", "梦州", 1, "瑝珑", 2),
-            new("mengshutianluo", "梦枢天罗", 1, "瑝珑", 3),
-            new("blackshores", "黑海岸群岛", 900, "黑海岸", 1),
-            new("tethys", "泰缇斯之底", 900, "黑海岸", 2),
-            new("timeriftruins", "时隙废都", 900, "黑海岸", 3),
-            new("laguna", "拉古那", 3, "黎那汐塔", 1),
-            new("qiqiu", "七丘", 3, "黎那汐塔", 2),
-            new("lowervault", "下层金库", 3, "黎那汐塔", 3),
-            new("avinoleum", "阿维纽林", 3, "黎那汐塔", 4),
-            new("fabricatorium", "隐海试验场", 3, "黎那汐塔", 5),
-            new("roysurface", "冰原地表", 4, "罗伊冰原", 1),
-            new("lahai", "拉海洛", 4, "罗伊冰原", 2),
-            new("darkplain", "黯原", 4, "罗伊冰原", 3)
+            new("jinzhou", "今州", 1, "瑝瓏", 1),
+            new("mengzhou", "夢州", 1, "瑝瓏", 2),
+            new("mengshutianluo", "夢枢天羅", 1, "瑝瓏", 3),
+            new("blackshores", "ブラックショア諸島", 900, "ブラックショア", 1),
+            new("tethys", "テティスの底", 900, "ブラックショア", 2),
+            new("timeriftruins", "時隙廃都", 900, "ブラックショア", 3),
+            new("laguna", "ラグーナ", 3, "リナシータ", 1),
+            new("qiqiu", "セブン・ヒルズ", 3, "リナシータ", 2),
+            new("lowervault", "下層金庫", 3, "リナシータ", 3),
+            new("avinoleum", "アヴィニュリウム", 3, "リナシータ", 4),
+            new("fabricatorium", "隠海試験場", 3, "リナシータ", 5),
+            new("roysurface", "氷原地表", 4, "ロイ氷原", 1),
+            new("lahai", "ラハイロイ", 4, "ロイ氷原", 2),
+            new("darkplain", "黯原", 4, "ロイ氷原", 3)
         };
 
         // 4. 读取大世界（stateId=8）的全部二级与三级区域锚点，统一按全图坐标归属大世界点位

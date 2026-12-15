@@ -108,7 +108,7 @@ double CaptureHeight(const std::vector<cv::Point2f>& corners) {
 
 bool App::Init() {
 	Diagnostics::Initialize();
-	RuntimeStatus::SetCoreState("loading", "正在加载地图特征与识别资源");
+	RuntimeStatus::SetCoreState("loading", "マップ特徴と認識リソースを読み込んでいます");
 	// MainThread captured this client rectangle immediately after selecting the
 	// game window. Keep that verified startup snapshot: creating the overlay can
 	// transiently make a second Win32 query report a zero-size client area.
@@ -121,7 +121,7 @@ bool App::Init() {
 	imguiWindowsHeight = rect.bottom * 0.15;
 	imguiWindowsWidth = rect.right * 0.3;
 
-	Notification::AddInfo(NotificationDatas("这是一款免费使用的软件，如果你是付钱买来的，你已经被骗了。", 20));
+	Notification::AddInfo(NotificationDatas("このソフトウェアは無料で利用できます。お金を払って購入した場合は、詐欺に遭っています。", 20));
 	Notification::AddInfo(NotificationDatas("The resource is loading, please be patient.", 40));
 
 	const auto assetRoot = ResourceSnapshotContext::BaselineRoot();
@@ -136,10 +136,10 @@ bool App::Init() {
 	if (!featureResources) {
 		Notification::AddError(NotificationDatas("Resource loading failed.", 30));
 		Diagnostics::Record("resource-load-error", resourceError);
-		RuntimeStatus::SetCoreState("faulted", "资源加载失败：" + resourceError);
+		RuntimeStatus::SetCoreState("faulted", "リソースの読み込みに失敗しました：" + resourceError);
 		return false;
 	}
-	RuntimeStatus::SetMessage("正在初始化全局地图定位器");
+	RuntimeStatus::SetMessage("全体マップの位置特定を初期化しています");
 	const auto visualLocalizerStart = std::chrono::steady_clock::now();
 	std::string visualError;
 	const bool visualReady = GlobalVisualLocalizer::Initialize(featureResources, visualError);
@@ -147,10 +147,10 @@ bool App::Init() {
 		" durationMs=" + std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(
 			std::chrono::steady_clock::now() - visualLocalizerStart).count()) + " error=" + visualError);
 	if (!visualReady) {
-		RuntimeStatus::SetCoreState("faulted", "小地图定位器初始化失败：" + visualError);
+		RuntimeStatus::SetCoreState("faulted", "ミニマップ位置特定の初期化に失敗しました：" + visualError);
 		return false;
 	}
-	RuntimeStatus::SetMessage("正在初始化大地图定位器");
+	RuntimeStatus::SetMessage("全体マップ位置特定を初期化しています");
 	const auto viewportLocalizerStart = std::chrono::steady_clock::now();
 	std::string viewportError;
 	const bool viewportReady = MapViewportLocalizer::Initialize(featureResources, viewportError);
@@ -159,7 +159,7 @@ bool App::Init() {
 			std::chrono::steady_clock::now() - viewportLocalizerStart).count()) + " error=" + viewportError);
 	if (!viewportReady) {
 		GlobalVisualLocalizer::Shutdown();
-		RuntimeStatus::SetCoreState("faulted", "大地图定位器初始化失败：" + viewportError);
+		RuntimeStatus::SetCoreState("faulted", "全体マップ位置特定の初期化に失敗しました：" + viewportError);
 		return false;
 	}
 	// The World search prior itself is derived exclusively from the verified
@@ -190,7 +190,7 @@ bool App::Init() {
 		" visualPublishes=true ocrRole=search-prior-only legacyPublishes=false");
 
 
-	RuntimeStatus::SetMessage("正在验证游戏画面捕获");
+	RuntimeStatus::SetMessage("ゲーム画面のキャプチャを確認しています");
 	const auto initialCaptureStart = std::chrono::steady_clock::now();
 	Mat snapshot;
 	GetMatSnapshot(true, snapshot).get();
@@ -203,7 +203,7 @@ bool App::Init() {
 	// already in place here, and nothing downstream of it is yet.
 	Diagnostics::RecordMemory("app-ready");
 	RuntimeStatus::SetLocalization(isReady ? "waiting" : "recovering", {},
-		isReady ? "等待游戏界面确认" : "未能获取游戏画面");
+		isReady ? "ゲーム画面の確認を待っています" : "ゲーム画面を取得できませんでした");
 	if (Diagnostics::Enabled()) {
 		Notification::AddInfo(NotificationDatas("Diagnostics ready. Map detection is active; press M now.", 30));
 	}
@@ -256,7 +256,7 @@ void App::Thread_Capture() {
                     std::this_thread::sleep_for(std::chrono::milliseconds(100));continue;
                 }
                 allThreadStopFlag=true;
-                RuntimeStatus::SetCoreState("faulted", "游戏窗口已关闭或不可用");break;
+                RuntimeStatus::SetCoreState("faulted", "ゲームウィンドウが閉じられているか、利用できません");break;
             }
             const auto geometryRevision=GameCaptureTarget::Revision();
             cv::Mat image;
@@ -480,7 +480,7 @@ winrt::IAsyncAction App::Start() {
             LocalizationLatencyTrace::Scope phase(localizationLatency, "bigmap-work", captured.frameId);
             measuredMapCycle = true;
             const auto predictStarted = std::chrono::steady_clock::now();
-			RuntimeStatus::SetLocalization("mapLocating", {}, "正在识别大地图视口");
+			RuntimeStatus::SetLocalization("mapLocating", {}, "全体マップの表示範囲を認識しています");
 			imguiWindowsHeight = rect.bottom;
 			imguiWindowsWidth = rect.right;
 
@@ -1777,7 +1777,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 			std::string(recognition ? "recognition" : (visual ? (relative ? "relative" : "tracked") : "readout")));
 		RuntimeStatus::SetLocalization("tracking", recognition
 			? std::string(GlobalVisualLocalizer::QualityName(candidate.quality)) : "local-verified",
-			relative ? "小地图地形轮廓短时追踪" : "小地图定位正常");
+			relative ? "ミニマップの地形輪郭を短時間追跡中" : "ミニマップの位置特定は正常です");
         return true;
 	};
 
@@ -1919,7 +1919,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 			// distance to that same trusted position, so those repairs are candidates too -
 			// they used to be dropped here along with the search hints.
 			// 触发条件不能只看恢复控制器：实测过一次会话从头到尾 lock=0 scene=0
-			// （工具根本没锁上过，控制器还在 Uninitialized），那时用户看到的就是"正在恢复定位"。
+			// （工具根本没锁上过，控制器还在 Uninitialized），那时用户看到的就是"位置特定を復旧しています"。
             // The recovery controller also records global-search failures while
             // independent local SURF is healthy. Source health owns handoff;
             // display-recovery state alone must not let a standby OCR take over.
@@ -2197,15 +2197,15 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 			globalVisualConfirmation.Reset();
 			coordinateRecovery.OnRecognitionFailure();
 			if (rejectionReason == "geometry-scale-mismatch") {
-				RuntimeStatus::SetLocalization("recovering", {}, "小地图与本地地图特征包不一致（已检索 " +
-					std::to_string(result.coarseCandidateCount) + " 块，但几何尺度不符）");
+				RuntimeStatus::SetLocalization("recovering", {}, "ミニマップとローカルのマップ特徴パックが一致しません（" +
+					std::to_string(result.coarseCandidateCount) + " ブロックを検索しましたが、幾何スケールが一致しません）");
 			}
 			else if (rejectionReason == "no-stable-descriptor-correspondence") {
-				RuntimeStatus::SetLocalization("recovering", {}, "小地图已检索到地图块，但没有稳定地形特征对应");
+				RuntimeStatus::SetLocalization("recovering", {}, "ミニマップでマップブロックは検索できましたが、安定した地形特徴の対応がありません");
 			}
 			else {
-				RuntimeStatus::SetLocalization("recovering", {}, "小地图图像匹配失败（" +
-					std::to_string(result.candidates.size()) + " 个几何候选），正在重试");
+				RuntimeStatus::SetLocalization("recovering", {}, "ミニマップの画像マッチングに失敗しました（" +
+					std::to_string(result.candidates.size()) + " 件の幾何候補）。再試行しています");
 			}
 			return false;
 		}
@@ -2237,7 +2237,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
                 recordRecoveryOutcome(true, false);
             globalVisualConfirmation.Reset();
 				coordinateRecovery.OnRecognitionFailure();
-				RuntimeStatus::SetLocalization("recovering", {}, "小地图候选位置复核失败，正在重试");
+				RuntimeStatus::SetLocalization("recovering", {}, "ミニマップ候補位置の再確認に失敗しました。再試行しています");
 				return false;
 			}
 		}
@@ -2278,7 +2278,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 		IdentifyWorldCoordinates::BeginPreload(ocrModelDirectory.string());
 		ocrPreloadStarted = true;
 		Diagnostics::Record("ocr-preload", "enabled=true trigger=minimap-recovery-bootstrap");
-		RuntimeStatus::SetLocalization("recovering", {}, "正在加载小地图坐标文本识别");
+		RuntimeStatus::SetLocalization("recovering", {}, "ミニマップ座標テキスト認識を読み込んでいます");
 	};
 	auto submitOcrRead = [&](bool stalledTracker) {
         LocalizationLatencyTrace::Scope phase(localizationLatency, "ocr-submit", snapshotFrameId);
@@ -2327,7 +2327,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 			" submitSteadyMs=" + std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(submitNow.time_since_epoch()).count()) +
 			" trigger=" + std::string(stalledTracker ? "tracker-stalled" : "recovery"));
 		if (coordinateRecovery.State() == CoordinateLockState::Recovering)
-			RuntimeStatus::SetLocalization("recovering", {}, "正在参考坐标文字缩小图像搜索范围");
+			RuntimeStatus::SetLocalization("recovering", {}, "座標テキストを参考に画像の検索範囲を絞り込んでいます");
 	};
 
 	auto submitRecovery = [&]() {
@@ -2571,8 +2571,8 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 		}
 		resumeAwaitingConfirmation = minimapResumePolicy.AwaitingConfirmation();
 		RuntimeStatus::SetLocalization("recovering", {}, supported
-			? "小地图候选位置等待下一帧几何确认"
-			: "小地图最近位置校验失败，正在尝试其他区域线索");
+			? "ミニマップ候補位置は次フレームでの幾何確認を待っています"
+			: "ミニマップの直近位置の検証に失敗しました。他のエリアの手がかりを試しています");
 		return false;
 	};
 
@@ -2582,9 +2582,9 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 		// different place in every scene, and the big map is the only thing that shows which
 		// scene the player is standing in.  Say that instead of showing "recovering" forever.
 		RuntimeStatus::SetLocalizationHint(coordinateTrust.HasScene() ? std::string{} :
-			"请打开一次大地图以确定所在区域");
+			"現在いるエリアを確定するため、全体マップを一度開いてください");
 		if (!minimapFeaturesReady) {
-			RuntimeStatus::SetLocalization("recovering", {}, "小地图特征不足，等待清晰画面");
+			RuntimeStatus::SetLocalization("recovering", {}, "ミニマップの特徴が不足しています。鮮明な画面を待っています");
 		}
 		if (acceptVisualResult()) {
 			outPlayerROC = RelativeCoordinates::ImgMapCoordToROC(lastPlayerImgMapCoordinate, playerCurrentSceneId);
@@ -2602,7 +2602,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 			// remove the already trusted markers.
 			if (returnTrustedPosition()) {
 				RuntimeStatus::SetLocalization("stale", "last-trusted",
-					"正在复核候选位置，使用上次可信定位");
+					"候補位置を再確認しています。前回の信頼できる位置情報を使用します");
 				RuntimeStatus::SetLastGoodAgeMilliseconds(coordinateRecovery.TrustedAgeMilliseconds(now));
 				co_return true;
 			}
@@ -2611,7 +2611,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 		submitRecovery();
 		if (returnTrustedPosition()) {
 			const int ageMs = coordinateRecovery.TrustedAgeMilliseconds(now);
-			RuntimeStatus::SetLocalization("stale", "last-trusted", "正在使用上次可信定位");
+			RuntimeStatus::SetLocalization("stale", "last-trusted", "前回の信頼できる位置情報を使用しています");
 			RuntimeStatus::SetLastGoodAgeMilliseconds(ageMs);
 			co_return true;
 		}
@@ -2631,7 +2631,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 		// The readout can only refresh the position once the region is known, so a stall in an
 		// unnamed region is the same "open the big map" situation as a recovery there.
 		RuntimeStatus::SetLocalizationHint(coordinateTrust.HasScene() ? std::string{} :
-			"请打开一次大地图以确定所在区域");
+			"現在いるエリアを確定するため、全体マップを一度開いてください");
 		submitOcrRead(true);
 	}
 
@@ -2654,7 +2654,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 	if (now - lastTrustedConfirmAt <= std::chrono::seconds(15)) coordinateRecovery.OnContinuitySuccess(now);
 	else coordinateRecovery.OnContinuityFailure(now);
 		if (returnTrustedPosition()) {
-			RuntimeStatus::SetLocalization("stale", "last-trusted", "小地图特征不足，使用上次可信定位");
+			RuntimeStatus::SetLocalization("stale", "last-trusted", "ミニマップの特徴が不足しているため、前回の信頼できる位置情報を使用します");
 			RuntimeStatus::SetLastGoodAgeMilliseconds(coordinateRecovery.TrustedAgeMilliseconds(now));
 			co_return true;
 		}
@@ -2673,7 +2673,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 		coordinateRecovery.State() == CoordinateLockState::Hidden || playerCurrentSceneId == 0 ||
 		!minimapFeaturesReady) {
 		if (!minimapFeaturesReady) {
-			RuntimeStatus::SetLocalization("recovering", {}, "小地图特征不足，等待清晰画面");
+			RuntimeStatus::SetLocalization("recovering", {}, "ミニマップの特徴が不足しています。鮮明な画面を待っています");
 		}
 		co_return false;
 	}
@@ -2751,7 +2751,7 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 		if (returnTrustedPosition()) {
 			Diagnostics::Record("minimap-continuity", "action=hold-trusted previous=" +
 				std::string(CoordinateRecoveryController::StateName(previousState)));
-			RuntimeStatus::SetLocalization("stale", "last-trusted", "小地图短暂失配，使用上次可信定位");
+			RuntimeStatus::SetLocalization("stale", "last-trusted", "ミニマップが一時的に一致しないため、前回の信頼できる位置情報を使用します");
 			RuntimeStatus::SetLastGoodAgeMilliseconds(coordinateRecovery.TrustedAgeMilliseconds(now));
 			co_return true;
 		}
@@ -2773,14 +2773,14 @@ winrt::IAsyncOperation<bool> App::GetMinMapPlayerROC(const Mat& snapshot, Coordi
 		coordinateRecoveryStartedAt = now;
 		Notification::AddInfo(NotificationDatas("Visual tracking paused; keeping the last trusted markers while recovering.", 3));
 		Diagnostics::Record("coordinate-recovery", "reason=three-local-tracking-failures mode=global");
-		RuntimeStatus::SetLocalization("stale", "last-trusted", "小地图正在恢复，保留上次可信标记");
+		RuntimeStatus::SetLocalization("stale", "last-trusted", "ミニマップを復旧しています。前回の信頼できるマーカーを保持します");
 		RuntimeStatus::SetLastGoodAgeMilliseconds(coordinateRecovery.TrustedAgeMilliseconds(now));
 		submitRecovery();
 	}
 	if (returnTrustedPosition()) {
 		const int ageMs = coordinateRecovery.TrustedAgeMilliseconds(now);
 		Diagnostics::Record("minimap-continuity", "action=hold-trusted-recovering ageMs=" + std::to_string(ageMs));
-		RuntimeStatus::SetLocalization("stale", "last-trusted", "小地图正在恢复，使用上次可信定位");
+		RuntimeStatus::SetLocalization("stale", "last-trusted", "ミニマップを復旧しています。前回の信頼できる位置情報を使用します");
 		RuntimeStatus::SetLastGoodAgeMilliseconds(ageMs);
 		co_return true;
 	}
@@ -2888,7 +2888,7 @@ void App::BeginMinimapReacquisition() {
 	++coordinateUiGeneration;
 	PrepareMinimapResumeHints(now);
 	DrawItemOnMinMap::ClearNearItemsData();
-	RuntimeStatus::SetLocalization("recovering", {}, "小地图正在重新定位");
+	RuntimeStatus::SetLocalization("recovering", {}, "ミニマップの位置を再特定しています");
 }
 
 void App::BeginMapViewportSession() {
@@ -3001,7 +3001,7 @@ void App::CommitMapViewportResult(const MapViewportLocalizationResult& result,
 		!std::isfinite(CaptureWidth(result.captureCorners)) || !std::isfinite(CaptureHeight(result.captureCorners)) ||
 		CaptureWidth(result.captureCorners) < 1.0 || CaptureHeight(result.captureCorners) < 1.0) {
 		Diagnostics::Record("map-viewport-result", "accepted=false reason=scene-unresolved");
-		RuntimeStatus::SetLocalization("mapLocating", {}, "大地图场景未识别");
+		RuntimeStatus::SetLocalization("mapLocating", {}, "全体マップのシーンを認識できませんでした");
 		return;
 	}
 	{
@@ -3099,7 +3099,7 @@ void App::CommitMapViewportResult(const MapViewportLocalizationResult& result,
 			Diagnostics::RecordMemory("viewport-result-" + std::to_string(viewportResultNumber) +
 				" atMs" + std::to_string(static_cast<long long>(result.durationMilliseconds)));
 	}
-	RuntimeStatus::SetLocalization("mapTracking", {}, "大地图定位正常");
+	RuntimeStatus::SetLocalization("mapTracking", {}, "全体マップの位置特定は正常です");
 }
 
 void App::ProcessMapViewportResult(const Mat& currentSnapshot) {
@@ -3244,7 +3244,7 @@ void App::ProcessMapViewportResult(const Mat& currentSnapshot) {
 		std::to_string(result.inlierRatio) + " quadrants=" + std::to_string(result.coveredQuadrants) +
 		" reprojectionMedian=" + std::to_string(result.medianReprojectionError) +
 		" durationMs=" + std::to_string(result.durationMilliseconds) + MapViewportRetrievalFields(result));
-	RuntimeStatus::SetLocalization("mapLocating", {}, "大地图匹配不足，正在重试");
+	RuntimeStatus::SetLocalization("mapLocating", {}, "全体マップのマッチングが不足しています。再試行しています");
 	// A local search that missed goes straight to the global one.
 	//
 	// It used to widen the window around the centre that had just failed first, on the theory that
@@ -3330,7 +3330,7 @@ void App::PollHandDrawnRoute() {
         const auto entered = RoutePlanningService::Command({{"action", "handStart"}, {"profileId", view.profileId},
             {"sceneId", scene}});
         if (!entered.value("accepted", false))
-            Notification::AddError(NotificationDatas(entered.value("message", "无法进入手绘模式"), 5));
+            Notification::AddError(NotificationDatas(entered.value("message", "手描きモードに入れません"), 5));
         return;
     }
     if (scene != view.sceneId || scene != view.handDrawnSceneId) return;
@@ -3371,7 +3371,7 @@ void App::Thread_KeyMonitoring_SavePlayerNearItemPoint() {
             if (gamepadWorldVisible)
                 DrawItemOnMinMap::HandlePlayerNearbyAction(request->action == GamepadWorldActions::Action::ToggleGuide,
                     true, request->gameHwnd);
-            else DrawItemBase::NotifyNearby("当前位置暂不可用，请等小地图定位恢复后重试。", "world-context-unavailable");
+            else DrawItemBase::NotifyNearby("現在位置は利用できません。ミニマップの位置特定が復旧してから再試行してください。", "world-context-unavailable");
         }
 		if (keyIsPressed && !keyWasPressed && !RuntimeHotkeyPressOwnership::BlocksPolling(configuredKey) &&
             plainKey && presented->Fresh() && presented->minimapVisible &&
@@ -3528,7 +3528,7 @@ void App::PublishOverlayFrame(const CapturedFrame& requestedCapture, const MapVi
         RetainAcceptedMinimapAnchor(frame, *overlayFrames.Read());
     if (frame.minimapReadout.active) {
         if (frame.minimapMotion.reliable)
-            RuntimeStatus::SetLocalization("tracking", "readout-verified", "小地图定位正常");
+            RuntimeStatus::SetLocalization("tracking", "readout-verified", "ミニマップの位置特定は正常です");
         static auto lastReadoutPublicationReport = std::chrono::steady_clock::time_point{};
         if (readoutPublicationAt - lastReadoutPublicationReport >= std::chrono::seconds(1)) {
             lastReadoutPublicationReport = readoutPublicationAt;

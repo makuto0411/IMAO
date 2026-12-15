@@ -24,9 +24,9 @@ internal sealed class ProgramProcessJob : IDisposable
     {
         if (!OperatingSystem.IsWindows()) return;
         var name = Environment.GetEnvironmentVariable("IMAO_LAUNCH_JOB");
-        if (name is null || !name.StartsWith("IMao.ProgramJob.", StringComparison.Ordinal)) throw new IOException("启动器进程保护信息缺失。");
+        if (name is null || !name.StartsWith("IMao.ProgramJob.", StringComparison.Ordinal)) throw new IOException("ランチャープロセス保護情報がありません。");
         using var job = OpenJobObject(0x1, false, name); // JOB_OBJECT_ASSIGN_PROCESS
-        if (job.IsInvalid || !AssignProcessToJobObject(job, Process.GetCurrentProcess().Handle)) throw new Win32Exception(Marshal.GetLastWin32Error(), "无法加入启动器进程组。");
+        if (job.IsInvalid || !AssignProcessToJobObject(job, Process.GetCurrentProcess().Handle)) throw new Win32Exception(Marshal.GetLastWin32Error(), "ランチャープロセスグループに参加できません。");
     }
     public void Dispose() => handle?.Dispose();
     [StructLayout(LayoutKind.Sequential)] private struct BasicLimits

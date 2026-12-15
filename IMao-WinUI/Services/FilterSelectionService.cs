@@ -63,10 +63,10 @@ public sealed class FilterSelectionService : IDisposable
             lock (gate)
             {
                 if (saveError.Length > 0) return saveError;
-                if (running) return English ? "Saved locally. Synchronizing…" : "已保存，正在同步…";
-                if (IsSyncPending) return (English ? "Saved locally. Waiting to sync." : "已保存，等待同步。") +
+                if (running) return English ? "Saved locally. Synchronizing…" : "保存しました。同期しています…";
+                if (IsSyncPending) return (English ? "Saved locally. Waiting to sync." : "保存しました。同期待ちです。") +
                     (syncError.Length > 0 ? " " + syncError : "");
-                return English ? "Saved and synchronized." : "筛选已保存并同步。";
+                return English ? "Saved and synchronized." : "フィルターを保存して同期しました。";
             }
         }
     }
@@ -76,7 +76,8 @@ public sealed class FilterSelectionService : IDisposable
         core = coreHost;
         English = CultureInfo.CurrentUICulture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase);
         var strings = new StringItem();
-        strings.LoadString(English ? "en-US" : "zh-CN");
+        bool japanese = CultureInfo.CurrentUICulture.Name.StartsWith("ja", StringComparison.OrdinalIgnoreCase);
+        strings.LoadString(japanese ? "ja-JP" : English ? "en-US" : "zh-CN");
         Catalog = MapFilterCatalog.Load(strings.itemsDatas.SelectMany(category => category.ItemDatas
             .Select(item => new MapFilterSourceItem(item.Id, item.Name_SpecifiedLanguage, category.Category))));
         var local = new LocalItemFilter();
@@ -116,7 +117,7 @@ public sealed class FilterSelectionService : IDisposable
             catch (Exception error) { result = (false, error.Message); }
             if (!result.Success)
             {
-                saveError = (English ? "Could not save filter settings: " : "无法保存筛选设置：") + result.Error;
+                saveError = (English ? "Could not save filter settings: " : "フィルター設定を保存できません：") + result.Error;
                 PublishChanged();
                 return false;
             }

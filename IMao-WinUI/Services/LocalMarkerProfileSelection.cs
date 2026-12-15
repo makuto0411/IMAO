@@ -8,7 +8,7 @@ public sealed class LocalMarkerProfileSelection
 {
     internal const int MaximumBytes = 1024 * 1024;
     internal const int MaximumDepth = 16;
-    private const string ReadWarning = "旧版本保存的点位档案选择无法读取，当前使用本地档案；原有进度文件已保留。";
+    private const string ReadWarning = "旧バージョンで保存された地点プロフィールの選択を読み取れません。現在はローカルプロフィールを使用しています。元の進捗ファイルは保持されています。";
 
     public string ProfileId { get; } = "local";
     public string Warning { get; } = "";

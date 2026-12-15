@@ -14,7 +14,7 @@ document.querySelector("#openOptions").addEventListener("click", () => {
 
 connectBtn.addEventListener("click", async () => {
   connectBtn.disabled = true;
-  statusEl.textContent = "正在连接桌面端…";
+  statusEl.textContent = "デスクトップ版に接続しています…";
   try {
     const response = await chrome.runtime.sendMessage({ type: "connect" });
     if (response?.error) {
@@ -36,10 +36,10 @@ connectBtn.addEventListener("click", async () => {
 });
 
 function formatDevice(source) {
-  if (source === "pc") return "PC 端";
-  if (source === "browser") return "浏览器";
-  if (source === "pocket") return "移动端";
-  return source || "其它设备";
+  if (source === "pc") return "PC版";
+  if (source === "browser") return "ブラウザ";
+  if (source === "pocket") return "モバイル版";
+  return source || "その他のデバイス";
 }
 
 function formatTime(iso) {
@@ -58,7 +58,7 @@ function renderAccounts(accounts, currentAccountId) {
   if (!accounts || accounts.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-hint";
-    empty.textContent = "WebDAV 中还没有已上传的账号凭证。";
+    empty.textContent = "WebDAV にはまだアップロードされたアカウント認証情報がありません。";
     accountListEl.appendChild(empty);
     return;
   }
@@ -86,10 +86,10 @@ function renderAccounts(accounts, currentAccountId) {
     if (hasActiveAccount && String(acc.accountId) === String(currentAccountId)) {
       const badge = document.createElement("span");
       badge.className = "account-active";
-      badge.textContent = "正在使用";
+      badge.textContent = "使用中";
       row.appendChild(badge);
     } else {
-      const actionLabel = hasActiveAccount ? "切换" : "登录";
+      const actionLabel = hasActiveAccount ? "切り替え" : "ログイン";
       const btn = document.createElement("button");
       btn.className = "account-btn";
       btn.textContent = actionLabel;
@@ -139,20 +139,20 @@ async function refreshAccounts() {
 
 tempLogoutBtn.addEventListener("click", async () => {
   tempLogoutBtn.disabled = true;
-  statusEl.textContent = "正在清除当前网页登录状态…";
+  statusEl.textContent = "現在のウェブログイン状態をクリアしています…";
   const resp = await chrome.runtime.sendMessage({ type: "temporaryLogoutCurrentTab" });
   if (resp?.error) {
     statusEl.textContent = `临时退出失败：${resp.error}`;
     tempLogoutBtn.disabled = false;
     return;
   }
-  statusEl.textContent = "已临时退出当前账号（旧凭证仍有效），正在刷新大地图…";
+  statusEl.textContent = "現在のアカウントから一時的にログアウトしました（古い認証情報はまだ有効です）。全体マップを更新しています…";
   setTimeout(() => window.close(), 700);
 });
 
 uploadWebDavBtn.addEventListener("click", async () => {
   uploadWebDavBtn.disabled = true;
-  statusEl.textContent = "正在加密上传当前网页凭证到 WebDAV…";
+  statusEl.textContent = "現在のウェブ認証情報を暗号化して WebDAV にアップロードしています…";
   const resp = await chrome.runtime.sendMessage({ type: "webdavUploadCurrentTab" });
   uploadWebDavBtn.disabled = false;
   if (resp?.error) {

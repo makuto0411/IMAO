@@ -85,7 +85,7 @@ public sealed class ResourceSnapshotService
         catch (Exception ex) when (ex is JsonException or InvalidDataException)
         {
             _state = new();
-            LastNotice = "资源更新状态损坏，已恢复程序附带资源。";
+            LastNotice = "リソース更新状態が破損しているため、プログラム付属リソースに復元しました。";
         }
         if (_state.BaselineId != _bundled.BaselineId)
             _state = new ActivationState { BaselineId = _bundled.BaselineId, ActivePath = bundledPath };
@@ -99,7 +99,7 @@ public sealed class ResourceSnapshotService
             _state.ActivePath = bundledPath;
             _state.PreviousPath = null;
             _state.PendingPath = null;
-            LastNotice = "程序附带资源已更新，已重新采用当前资源。";
+            LastNotice = "プログラム付属リソースが更新されたため、現在のリソースを再び採用しました。";
         }
         if (string.IsNullOrEmpty(_state.ActivePath)) _state.ActivePath = bundledPath;
         _selection = ReadSelection();
@@ -119,18 +119,18 @@ public sealed class ResourceSnapshotService
             _state.ActivePath = selectedPath;
             _state.PreviousPath = null;
             LastFailure = ex.Message;
-            LastNotice = "当前资源校验失败，已恢复可用资源版本。";
+            LastNotice = "現在のリソースの検証に失敗したため、使用可能なリソースバージョンに復元しました。";
         }
 
         if (_state.Attempt is not null && !UpdateStorage.IsProcessAlive(_state.Attempt.ProcessId, _state.Attempt.ProcessStartUtcTicks))
         {
             if (_state.PendingPath == _state.Attempt.SnapshotPath) _state.PendingPath = null;
             _state.Attempt = null;
-            LastNotice = "上次新资源启动未完成，已恢复上一成功版本。";
+            LastNotice = "前回の新リソースの起動が完了しなかったため、前回成功したバージョンに復元しました。";
         }
         if (_state.Attempt is not null)
         {
-            LastNotice = "另一个软件实例正在验证新资源，本次继续使用已验证版本。";
+            LastNotice = "別のソフトウェアインスタンスが新リソースを検証中のため、今回は検証済みバージョンを引き続き使用します。";
         }
         else if (!string.IsNullOrEmpty(_state.PendingPath))
         {
@@ -148,7 +148,7 @@ public sealed class ResourceSnapshotService
                 var candidate = await ReadAndValidateAsync(_state.PendingPath, ct).ConfigureAwait(false);
                 selectedPath = _state.PendingPath;
                 Current = candidate;
-                LastNotice = "正在验证新资源启动。";
+                LastNotice = "新リソースの起動を検証しています。";
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -156,7 +156,7 @@ public sealed class ResourceSnapshotService
                 _state.Attempt = null;
                 _attemptToken = null;
                 LastFailure = ex.Message;
-                LastNotice = "待启用资源校验失败，继续使用上一成功版本。";
+                LastNotice = "有効化待ちリソースの検証に失敗しました。前回成功したバージョンを引き続き使用します。";
             }
         }
         _selectedStoredPath = selectedPath;
@@ -307,8 +307,8 @@ public sealed class ResourceSnapshotService
             .Select(p => p.Directory)
             .ToList();
         LastNotice = removable.Count > 0
-            ? "已停用并删除本机副本，重新启用会重新下载，重启软件后生效。"
-            : "已停用，重启软件后生效。";
+            ? "無効化してこのPCのコピーを削除しました。再度有効化すると再ダウンロードされます。ソフトウェアの再起動後に有効になります。"
+            : "無効化しました。ソフトウェアの再起動後に有効になります。";
         return removable;
     }
 
@@ -319,8 +319,8 @@ public sealed class ResourceSnapshotService
         foreach (var id in packageIds)
         {
             if (string.IsNullOrWhiteSpace(id) || !configured.Packages.Any(p => string.Equals(p.Id, id, StringComparison.Ordinal)))
-                throw new InvalidDataException("资源包标识不属于当前资源快照：" + id);
-            if (!IsSelectable(configured, id)) throw new InvalidDataException("该资源包为必需资源，不能删除：" + id);
+                throw new InvalidDataException("リソースパッケージ識別子が現在のリソーススナップショットに属していません：" + id);
+            if (!IsSelectable(configured, id)) throw new InvalidDataException("このリソースパッケージは必須リソースのため削除できません：" + id);
             wanted.Add(id);
         }
         return wanted;
@@ -347,12 +347,12 @@ public sealed class ResourceSnapshotService
         foreach (var p in selected)
         {
             ct.ThrowIfCancellationRequested();
-            if (!IsSelectable(p)) throw new InvalidDataException("该资源包为必需资源，不能单独安装：" + p.Id);
+            if (!IsSelectable(p)) throw new InvalidDataException("このリソースパッケージは必須リソースのため単独ではインストールできません：" + p.Id);
             if (!Directory.Exists(p.Directory)) { missing = true; continue; }
             var shipped = FindBundledPackage(p);
             bool inBundle = shipped is not null && Path.GetFullPath(shipped.Directory).Equals(Path.GetFullPath(p.Directory), StringComparison.OrdinalIgnoreCase);
             if (!inBundle && !Path.GetFullPath(p.Directory).Equals(Path.GetFullPath(Path.Combine(Root, "packages", p.Id, p.Version)), StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("资源包路径超出安装目录。");
+                throw new InvalidDataException("リソースパッケージのパスがインストールディレクトリの範囲外です。");
             var linkedTestPack = inBundle && File.GetAttributes(p.Directory).HasFlag(FileAttributes.ReparsePoint) &&
                 File.Exists(Path.Combine(_bundled.BaselineRoot, "..", "maptest-build-receipt.json"));
             if (!linkedTestPack) UpdateStorage.RejectLink(p.Directory);
@@ -363,7 +363,7 @@ public sealed class ResourceSnapshotService
                     // Legacy bundles have no file inventory. Use the same native loader as the app,
                     // also for development bundles whose installed region directories are junctions.
                     if (!Directory.EnumerateFileSystemEntries(p.Directory).Any()) { damaged.Add(p.Id); continue; }
-                    if (_preflight is null) throw new InvalidOperationException("无法验证内置地图区域，缺少资源验证器：" + p.Id);
+                    if (_preflight is null) throw new InvalidOperationException("内蔵マップエリアを検証できません。リソース検証ツールがありません：" + p.Id);
                     var candidate = ApplySelection(configured);
                     candidate = candidate with { Packages = [.. candidate.Packages.Where(other => other.Id != p.Id), p] };
                     await _preflight(await MaterializeAsync(candidate, _selectedStoredPath, ct), ct).ConfigureAwait(false);
@@ -452,7 +452,7 @@ public sealed class ResourceSnapshotService
         EnsureInitialized();
         var requested = packages.ToList();
         foreach (var package in requested)
-            if (!IsSelectable(package)) throw new InvalidDataException("不是可安装的区域包：" + package.Id);
+            if (!IsSelectable(package)) throw new InvalidDataException("インストール可能なエリアパッケージではありません：" + package.Id);
         var placements = requested.ToDictionary(package => package.Id, StringComparer.Ordinal);
         var updated = Current.Packages
             .Select(existing => placements.TryGetValue(existing.Id, out var placement) ? placement : existing)
@@ -509,7 +509,7 @@ public sealed class ResourceSnapshotService
         _selection = new PackageSelection { SnapshotId = configured.SnapshotId, Deselected = wanted.ToList() };
         await UpdateStorage.WriteAsync(_selectionPath, _selection, ct).ConfigureAwait(false);
         await ApplySelectionAsync(ct).ConfigureAwait(false);
-        LastNotice = "区域选择已保存，重启软件后生效。";
+        LastNotice = "エリア選択を保存しました。ソフトウェアの再起動後に有効になります。";
     }
 
     /// <summary>True when the package may be deselected: a selectable kind that is not a required package.</summary>
@@ -590,7 +590,7 @@ public sealed class ResourceSnapshotService
     public async Task ReportHealthyAsync(string coreSnapshotId, CancellationToken ct = default)
     {
         EnsureInitialized();
-        if (!string.Equals(coreSnapshotId, Current.SnapshotId, StringComparison.Ordinal)) throw new InvalidDataException("WinUI 与 CoreHost 的资源版本不一致。");
+        if (!string.Equals(coreSnapshotId, Current.SnapshotId, StringComparison.Ordinal)) throw new InvalidDataException("WinUIとCoreHostのリソースバージョンが一致しません。");
         await using var gate = await UpdateStorage.LockAsync(Root, ct).ConfigureAwait(false);
         _state = UpdateStorage.Read<ActivationState>(_statePath);
         if (_attemptToken is null || _state.Attempt?.Token != _attemptToken || _state.Attempt.SnapshotPath != _selectedStoredPath) return;
@@ -600,7 +600,7 @@ public sealed class ResourceSnapshotService
         _state.Attempt = null;
         await UpdateStorage.WriteAsync(_statePath, _state, ct).ConfigureAwait(false);
         _attemptToken = null;
-        LastNotice = "新资源已成功启用。";
+        LastNotice = "新リソースが正常に有効化されました。";
     }
 
     public async Task QueueRollbackAsync(CancellationToken ct = default)
@@ -608,13 +608,13 @@ public sealed class ResourceSnapshotService
         EnsureInitialized();
         await using var gate = await UpdateStorage.LockAsync(Root, ct).ConfigureAwait(false);
         _state = UpdateStorage.Read<ActivationState>(_statePath);
-        if (_state.Attempt is not null && UpdateStorage.IsProcessAlive(_state.Attempt.ProcessId, _state.Attempt.ProcessStartUtcTicks)) throw new InvalidOperationException("新资源仍在启动验证，请稍后重试。");
-        if (string.IsNullOrEmpty(_state.PreviousPath) || _state.PreviousPath == _state.ActivePath) throw new InvalidOperationException("没有可回退的资源版本。");
+        if (_state.Attempt is not null && UpdateStorage.IsProcessAlive(_state.Attempt.ProcessId, _state.Attempt.ProcessStartUtcTicks)) throw new InvalidOperationException("新リソースはまだ起動検証中です。しばらくしてから再試行してください。");
+        if (string.IsNullOrEmpty(_state.PreviousPath) || _state.PreviousPath == _state.ActivePath) throw new InvalidOperationException("ロールバックできるリソースバージョンがありません。");
         await ReadAndValidateAsync(_state.PreviousPath, ct).ConfigureAwait(false);
         _state.PendingPath = _state.PreviousPath;
         _state.Attempt = null;
         await UpdateStorage.WriteAsync(_statePath, _state, ct).ConfigureAwait(false);
-        LastNotice = "已准备回退，重启软件后生效。";
+        LastNotice = "ロールバックの準備ができました。ソフトウェアの再起動後に有効になります。";
     }
 
     // The caller holds the update lock for the entire install transaction.
@@ -622,7 +622,7 @@ public sealed class ResourceSnapshotService
     {
         EnsureInitialized();
         _state = UpdateStorage.Read<ActivationState>(_statePath);
-        if (_state.Attempt is not null && UpdateStorage.IsProcessAlive(_state.Attempt.ProcessId, _state.Attempt.ProcessStartUtcTicks)) throw new InvalidOperationException("新资源仍在启动验证，请稍后重试。");
+        if (_state.Attempt is not null && UpdateStorage.IsProcessAlive(_state.Attempt.ProcessId, _state.Attempt.ProcessStartUtcTicks)) throw new InvalidOperationException("新リソースはまだ起動検証中です。しばらくしてから再試行してください。");
         UpdateStorage.ValidateId(snapshot.SnapshotId);
         // The stored descriptor always keeps every signed package, so re-selecting a region later is
         // possible even after its downloaded copy was deleted. Narrowing happens when the host is served.
@@ -631,7 +631,7 @@ public sealed class ResourceSnapshotService
         {
             var existing = Rebind(UpdateStorage.Read<ResourceSnapshot>(path));
             if (!SameSignedRelease(existing, snapshot))
-                throw new InvalidDataException("同一资源快照标识已存在不同内容。");
+                throw new InvalidDataException("同じリソーススナップショット識別子に異なる内容がすでに存在します。");
             // The release is the same, but this machine's copies may have moved: a region the player deleted
             // and downloaded again now lives in the update root instead of the program's directory. Rewriting
             // keeps the stored descriptor pointing at bytes that exist, which is what ReadAndValidateAsync
@@ -646,7 +646,7 @@ public sealed class ResourceSnapshotService
         _state.PendingPath = path;
         _state.Attempt = null;
         await UpdateStorage.WriteAsync(_statePath, _state, ct).ConfigureAwait(false);
-        LastNotice = "资源已安装，重启软件后生效。";
+        LastNotice = "リソースをインストールしました。ソフトウェアの再起動後に有効になります。";
     }
 
     /// <summary>
@@ -668,14 +668,14 @@ public sealed class ResourceSnapshotService
     private async Task<ResourceSnapshot> ReadAndValidateAsync(string path, CancellationToken ct, IEnumerable<string>? enabling = null)
     {
         var snapshotRoot = Path.GetFullPath(Path.Combine(Root, "snapshots")) + Path.DirectorySeparatorChar;
-        if (!Path.GetFullPath(path).StartsWith(snapshotRoot, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("资源快照路径超出安装目录。");
+        if (!Path.GetFullPath(path).StartsWith(snapshotRoot, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("リソーススナップショットのパスがインストールディレクトリの範囲外です。");
         UpdateStorage.RejectLink(path);
-        if (!File.Exists(path)) throw new InvalidDataException("资源快照文件缺失。");
+        if (!File.Exists(path)) throw new InvalidDataException("リソーススナップショットのファイルがありません。");
         var snapshot = UpdateStorage.Read<ResourceSnapshot>(path);
-        if (snapshot.BaselineId != _bundled.BaselineId || string.IsNullOrEmpty(snapshot.SnapshotId)) throw new InvalidDataException("资源快照与当前程序不兼容。");
+        if (snapshot.BaselineId != _bundled.BaselineId || string.IsNullOrEmpty(snapshot.SnapshotId)) throw new InvalidDataException("リソーススナップショットは現在のプログラムと互換性がありません。");
         if (snapshot.Bundled)
         {
-            if (snapshot.FormatVersion != 1 || snapshot.SnapshotId != _bundled.SnapshotId) throw new InvalidDataException("程序附带资源标识不符。");
+            if (snapshot.FormatVersion != 1 || snapshot.SnapshotId != _bundled.SnapshotId) throw new InvalidDataException("プログラム付属リソース識別子が一致しません。");
             // The descriptor says which packages the program was packaged with; where each one lives now is a
             // fact about this machine. Returning _bundled verbatim was the last place a recorded location
             // outranked the disk: after the player deleted a shipped copy and downloaded the region, the
@@ -690,36 +690,36 @@ public sealed class ResourceSnapshotService
         }
         // Version 1 external snapshots did not retain the signed application requirements.
         // Fail closed; version 2 also makes older clients reject snapshots they cannot validate.
-        if (snapshot.FormatVersion != 2) throw new InvalidDataException("资源快照缺少可验证的程序版本要求，请重新导入签名资源包。");
+        if (snapshot.FormatVersion != 2) throw new InvalidDataException("リソーススナップショットに検証可能なプログラムバージョン要件がありません。署名済みリソースパッケージを再インポートしてください。");
         var minimum = UpdateSignature.RequireVersion(snapshot.MinAppVersion);
         var maximum = snapshot.MaxAppVersion is null ? null : UpdateSignature.RequireVersion(snapshot.MaxAppVersion);
         if ((maximum is not null && maximum < minimum) || _appVersion < minimum || (maximum is not null && _appVersion > maximum))
-            throw new InvalidDataException("资源快照与当前程序版本不兼容。");
+            throw new InvalidDataException("リソーススナップショットは現在のプログラムバージョンと互換性がありません。");
         snapshot = Rebind(snapshot);
         // Narrow to the player's selection before anything below inspects packages. Every check then
         // describes exactly what the native host will be given, which is what makes a deselected
         // region's downloaded copy removable instead of a reason to fail validation.
         var runtime = ApplySelection(snapshot, enabling);
-        if (runtime.Packages.Count(p => p.Kind == "map-data") != 1) throw new InvalidDataException("资源快照地图数据包无效。");
+        if (runtime.Packages.Count(p => p.Kind == "map-data") != 1) throw new InvalidDataException("リソーススナップショットのマップデータパッケージが無効です。");
         var packagesRoot = Path.GetFullPath(Path.Combine(Root, "packages")) + Path.DirectorySeparatorChar;
         foreach (var package in runtime.Packages)
         {
             var directory = Path.GetFullPath(package.Directory);
             var bundledPackage = FindBundledPackage(package);
-            if (!directory.StartsWith(packagesRoot, StringComparison.OrdinalIgnoreCase) && (bundledPackage is null || directory != Path.GetFullPath(bundledPackage.Directory))) throw new InvalidDataException("资源包路径超出安装目录。");
+            if (!directory.StartsWith(packagesRoot, StringComparison.OrdinalIgnoreCase) && (bundledPackage is null || directory != Path.GetFullPath(bundledPackage.Directory))) throw new InvalidDataException("リソースパッケージのパスがインストールディレクトリの範囲外です。");
             await UpdateStorage.VerifyDirectoryAsync(directory, package.Files, ct).ConfigureAwait(false);
         }
-        if (runtime.MapDataRoot != runtime.Packages.Single(p => p.Kind == "map-data").Directory) throw new InvalidDataException("地图数据目录与资源快照不一致。");
+        if (runtime.MapDataRoot != runtime.Packages.Single(p => p.Kind == "map-data").Directory) throw new InvalidDataException("マップデータディレクトリがリソーススナップショットと一致しません。");
         // The icon package is optional: when the root is empty the icons stay in the map-data
         // root, which is how every snapshot written before the split behaves.
         var iconPackages = runtime.Packages.Where(p => p.Kind == "map-icons").ToList();
-        if (iconPackages.Count > 1) throw new InvalidDataException("资源快照包含多个图标包。");
+        if (iconPackages.Count > 1) throw new InvalidDataException("リソーススナップショットに複数のアイコンパッケージが含まれています。");
         if (!string.IsNullOrEmpty(runtime.MapIconRoot) && (iconPackages.Count != 1 || runtime.MapIconRoot != iconPackages[0].Directory))
-            throw new InvalidDataException("图标目录与资源快照不一致。");
+            throw new InvalidDataException("アイコンディレクトリがリソーススナップショットと一致しません。");
         var featurePackages = runtime.Packages.Where(p => p.Kind == "map-features").ToList();
-        if (featurePackages.Count > 1) throw new InvalidDataException("资源快照包含多个基础地图特征包。");
+        if (featurePackages.Count > 1) throw new InvalidDataException("リソーススナップショットに複数の基本マップ特徴パッケージが含まれています。");
         if (!string.IsNullOrEmpty(runtime.MapFeatureRoot) && (featurePackages.Count != 1 || runtime.MapFeatureRoot != featurePackages[0].Directory))
-            throw new InvalidDataException("基础地图特征目录与资源快照不一致。");
+            throw new InvalidDataException("基本マップ特徴ディレクトリがリソーススナップショットと一致しません。");
         if (_preflight is not null)
         {
             // The trial validates exactly what the native host will be given: the signed snapshot
@@ -791,7 +791,7 @@ public sealed class ResourceSnapshotService
 
     private void EnsureInitialized()
     {
-        if (!_initialized) throw new InvalidOperationException("请先初始化资源快照。");
+        if (!_initialized) throw new InvalidOperationException("先にリソーススナップショットを初期化してください。");
     }
 
     private sealed class ActivationState

@@ -368,7 +368,7 @@ void DrawItemBase::SaveItemPoint(string scene, ItemDatas itemDatas) {
         {"profileId", MarkerProfile()},
         {"nameId", itemDatas.nameId}, {"pointId", itemDatas.itemId},
         {"stateId", itemDatas.layer.stateId > 0 ? itemDatas.layer.stateId : MarkerCompletionStore::SceneState(scene)}, {"completed", true}});
-    if (!result.value("accepted", false)) Notification::AddError(NotificationDatas("保存标记失败：" + result.value("message", ""), 5));
+    if (!result.value("accepted", false)) Notification::AddError(NotificationDatas("マーカーの保存に失敗しました：" + result.value("message", ""), 5));
 }
 
 void DrawItemBase::RemoveSavedItemPoint(string scene, ItemDatas itemDatas) {
@@ -376,7 +376,7 @@ void DrawItemBase::RemoveSavedItemPoint(string scene, ItemDatas itemDatas) {
         {"profileId", MarkerProfile()},
         {"nameId", itemDatas.nameId}, {"pointId", itemDatas.itemId},
         {"stateId", itemDatas.layer.stateId > 0 ? itemDatas.layer.stateId : MarkerCompletionStore::SceneState(scene)}, {"completed", false}});
-    if (!result.value("accepted", false)) Notification::AddError(NotificationDatas("保存标记失败：" + result.value("message", ""), 5));
+    if (!result.value("accepted", false)) Notification::AddError(NotificationDatas("マーカーの保存に失敗しました：" + result.value("message", ""), 5));
 }
 
 vector<string> DrawItemBase::GetFilteredPoints(string scene, string nameId) {
@@ -689,15 +689,15 @@ bool DrawItemBase::IsCollectiblePoint(const std::string& nameId) {
     return refreshableCategories.IsCollectible(nameId);
 }
 void DrawItemBase::PruneFreePointCompletions(const std::string& profile,const std::string& routeId,const std::unordered_set<std::string>& retained) {
-    if(!freeStore||profile!=MarkerProfile())throw std::runtime_error("自由点记录本不可用或已变化");
+    if(!freeStore||profile!=MarkerProfile())throw std::runtime_error("自由地点の記録帳を利用できないか、変化しています");
     freeStore->PruneRoute(profile,routeId,retained);
 }
 void DrawItemBase::RemoveFreePointCompletions(const std::string& profile,const std::string& routeId) {
-    if(!freeStore||profile!=MarkerProfile())throw std::runtime_error("自由点记录本不可用或已变化");
+    if(!freeStore||profile!=MarkerProfile())throw std::runtime_error("自由地点の記録帳を利用できないか、変化しています");
     freeStore->RemoveRoute(profile,routeId);
 }
 json DrawItemBase::SetFreePointCompletion(const std::string& profile,const ItemDatas& item,bool value) {
-    if(!freeStore || profile!=MarkerProfile())return {{"accepted",false},{"message","档案已变化"}};
+    if(!freeStore || profile!=MarkerProfile())return {{"accepted",false},{"message","プロファイルが変化しました"}};
     try {
         freeStore->Set(profile,item,value);
         json point={{"profileId",profile},{"stateId",item.layer.stateId},{"pointId",item.itemId},
@@ -707,13 +707,13 @@ json DrawItemBase::SetFreePointCompletion(const std::string& profile,const ItemD
 }
 
 std::size_t DrawItemBase::ResetRouteDailyCompletions(const std::string& profile,const std::string& scene,const std::vector<ItemDatas>& items) {
-    if(profile!=MarkerProfile()||!farmStore||!freeStore)throw std::runtime_error("完成记录不可用或档案已变化");
+    if(profile!=MarkerProfile()||!farmStore||!freeStore)throw std::runtime_error("完了記録を利用できないか、プロファイルが変化しています");
     std::vector<FarmCompletionStore::Entry> entries;
     for(const auto& item:items)if(!AutoRoute::IsFreeStop(item)&&(IsRefreshablePoint(item.nameId)||IsRefreshablePointId(item.itemId)))
         entries.push_back({item.layer.stateId>0?item.layer.stateId:MarkerCompletionStore::SceneState(scene),item.itemId,false});
     const auto changed=farmStore->SetManyForProfile(profile,entries);
     try {const auto freeChanged=freeStore->ResetDaily(profile,items);ClearMarkerCandidates(true);return changed+freeChanged;}
-    catch(const std::exception& e){ClearMarkerCandidates(true);throw std::runtime_error("官方点位已重置 "+std::to_string(changed)+" 个，自由点保存失败，可重试："+e.what());}
+    catch(const std::exception& e){ClearMarkerCandidates(true);throw std::runtime_error("公式地点をリセットしました（"+std::to_string(changed)+" 件）。自由地点の保存に失敗しました。再試行できます："+e.what());}
 }
 
 bool DrawItemBase::IsRefreshablePoint(const std::string& nameId) {
@@ -726,7 +726,7 @@ bool DrawItemBase::IsRefreshablePointId(const std::string& pointId) {
 
 json DrawItemBase::SetFarmPointCompletion(const std::string& profile,const ItemDatas& item) {
     if(!farmStore||profile!=MarkerProfile()||(!IsRefreshablePoint(item.nameId)&&!IsRefreshablePointId(item.itemId)))
-        return {{"accepted",false},{"message","目标或档案已变化"}};
+        return {{"accepted",false},{"message","目標またはプロファイルが変化しました"}};
     farmStore->SetForProfile(profile,item.layer.stateId,item.itemId,true);
     return {{"accepted",true},{"data",{{"point",{{"stateId",item.layer.stateId},{"pointId",item.itemId},{"completed",true},{"dailyRefresh",true}}}}}};
 }
@@ -795,7 +795,7 @@ bool DrawItemBase::ReportFarmLedgerExpiry() {
     try {freeExpired=freeStore&&freeStore->TakeExpired(MarkerProfile());}catch(const std::exception&){}
     if (!farmStore || !farmStore->TakeExpired()) return freeExpired;
     StructuredLogger::Record("info", "farm", "ledger-expired",
-        "epoch=" + std::to_string(farmStore->Epoch()) + " (the game refilled every 采集物 and 敌人; this ledger was cleared)");
+        "epoch=" + std::to_string(farmStore->Epoch()) + "（ゲームがすべての採取物と敵を補充したため、この記録はクリアされました）");
     return true;
 }
 
