@@ -1,7 +1,10 @@
 # Personal Japanese-localization build.
-# Fork this repository (private fork is fine), push the Japanese patch to a
-# branch, then run this workflow manually from the Actions tab.
-# It builds the full Windows x64 package and uploads it as an artifact.
+# Fork this repository, push the Japanese patch to a branch, then run this
+# workflow manually from the Actions tab (the workflow file must also exist
+# on the default branch for GitHub to offer it).
+# It builds the full Windows x64 package via the same release-candidate
+# script upstream CI uses (no Paddle runtime; native payload is
+# IMao-CoreHost + OpenCV) and uploads it as an artifact.
 # It does not publish a release and does not touch upstream.
 name: Build Japanese localization
 
@@ -28,20 +31,30 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.424
+      - uses: actions/cache@v4
+        with:
+          path: third_party/downloads
+          key: dependency-archives-${{ hashFiles('.github/dependencies.lock.json') }}
+      - uses: actions/cache@v4
+        with:
+          path: third_party/nuget-packages
+          key: nuget-dotnet80424-${{ hashFiles('**/*.csproj') }}
       - name: Bootstrap locked native dependencies
         run: ./scripts/Initialize-CiDependencies.ps1
-      - name: Build IMao (WinUI + CoreHost, self-contained)
+      - name: Build release candidate (WinUI + CoreHost + launcher, self-contained)
+        run: ./scripts/Build-ReleaseCandidate.ps1 -OutputRoot out/ja-build -SourceCommit $env:GITHUB_SHA -NativeConfigurationDirectory out/ci-native-config
+      - name: Verify package layout
         run: |
-          . ./scripts/Enter-DevEnvironment.ps1
-          ./scripts/Test-BuildPrerequisites.ps1
-          ./scripts/Build-IMao.ps1 -Parallel 4
-      - name: Verify self-contained runtime
-        run: |
-          $config = Get-Content x64/Release/IMao-WinUI.runtimeconfig.json -Raw
-          if ($config -notmatch 'includedFrameworks') { throw 'Not self-contained' }
-          Get-ChildItem x64/Release | Select-Object Name, Length
-      - name: Zip package
-        run: Compress-Archive -Path x64/Release/* -DestinationPath IMao-ja-windows-x64.zip
+          $zip = Get-ChildItem out/ja-build/program -Filter 'IMao-v*-windows-x64.zip' | Select-Object -First 1
+          if (-not $zip) { throw 'Program zip not produced' }
+          $app = Get-ChildItem out/ja-build/program -Directory -Filter 'IMao-v*-windows-x64' | Select-Object -First 1
+          foreach ($required in 'IMao-Launcher.exe','IMao-WinUI.exe','IMao-CoreHost.exe') {
+            if (-not (Get-ChildItem $app.FullName -Recurse -Filter $required)) { throw "Missing $required in package" }
+          }
+          $config = Get-ChildItem $app.FullName -Recurse -Filter 'IMao-WinUI.runtimeconfig.json' | Select-Object -First 1
+          if ((Get-Content $config.FullName -Raw) -notmatch 'includedFrameworks') { throw 'Not self-contained' }
+          Copy-Item $zip.FullName IMao-ja-windows-x64.zip
+          Get-Item IMao-ja-windows-x64.zip | Select-Object Name, Length
       - uses: actions/upload-artifact@v4
         with:
           name: IMao-ja-windows-x64
