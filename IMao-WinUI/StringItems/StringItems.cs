@@ -203,7 +203,7 @@ class StringItem
                         break;
                     }
                 }
-                else if (fallbackToId)
+                if (translation == null && fallbackToId)
                 {
                     translation = item.Name;
                 }
